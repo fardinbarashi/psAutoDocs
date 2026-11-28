@@ -2,8 +2,9 @@
 <#
     Autodoc
     ------------------------------------------------------------------
-    Launcher for the documentation modules. Product logic lives under a
-    per-product folder next to this script
+    Documents a Microsoft Entra ID tenant with read-only Microsoft Graph
+    calls: step 1 collects the data (JSON, CSV, Excel), step 2 builds the
+    reports (Excel, SVG maps + PDF, HTML, Word, recommendations).
 
     Run modes:
       .\Autodoc.ps1                        # shows the GUI ( collect / Report)
@@ -11,21 +12,25 @@
       .\Autodoc.ps1 -Collectors UserInformation,ConditionalAccess    # collect only these datasets
       .\Autodoc.ps1 -All -Formats Excel    # collect everything, Excel output only
       .\Autodoc.ps1 -Mode Report           # step 2: build Excel charts from latest export
-      .\Autodoc.ps1 -Mode Hunt             # workload identity hunt into the latest export
-      .\Autodoc.ps1 -Mode Hunt -ExportFolder <path>   # ...into this export (new folder if none exists)
+      .\Autodoc.ps1 -Mode UpdatePowerShell # install or update PowerShell 7 with winget
+      .\Autodoc.ps1 -WindowsPowerShell     # stay in Windows PowerShell 5.1 (Graph 2.33.0 only)
+
+    Started in Windows PowerShell 5.1, Autodoc starts itself again in
+    PowerShell 7 with the same parameters (and offers to install it with
+    winget when it is missing). Microsoft Graph 2.34 and later do not work
+    in Windows PowerShell 5.1.
 
     Author : Fardin Barashi
-    GitHub : https://github.com/fardinbarashi/psAutoDocs
     Requires -Version 7.4
 #>
 
 param(
-    [ValidateSet('Collect','Report','Hunt')][string]$Mode,   # bypass the GUI
+    [ValidateSet('Collect','Report','UpdatePowerShell')][string]$Mode,   # bypass the GUI
     [string[]]$Collectors,   # collect only these registry keys
     [string[]]$Formats,      # any of: Csv, Json, Excel (default: all three)
     [switch]$All,            # collect everything without the GUI
     [switch]$NoGui,          # headless full collect (same as -All)
-    [string]$ExportFolder    # -Mode Hunt: export folder to write into (default: latest)
+    [switch]$WindowsPowerShell   # stay in Windows PowerShell 5.1 instead of restarting in PowerShell 7
 )
 
 $ErrorActionPreference = 'Continue'
@@ -43,8 +48,19 @@ if ($env:OS -eq 'Windows_NT') {   # $IsWindows does not exist in Windows PowerSh
 }
 
 # --- Windows PowerShell 5.1: allow TLS 1.2 for downloads (Microsoft Learn, GitHub)
+# and raise the function / variable limits (default 4096): the Microsoft Graph
+# modules can exceed it ("function capacity 4096 has been exceeded").
 if ($PSVersionTable.PSEdition -eq 'Desktop') {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $global:MaximumFunctionCount = 32768; $global:MaximumVariableCount = 32768
+    $script:MaximumFunctionCount = 32768; $script:MaximumVariableCount = 32768
+}
+
+# --- PowerShell 7: started in Windows PowerShell 5.1, start again in pwsh ----
+if ($PSVersionTable.PSEdition -eq 'Desktop' -and -not $WindowsPowerShell -and $Mode -ne 'UpdatePowerShell') {
+    foreach ($f in 'Read-AutodocAnswer.ps1', 'Update-AutodocPowerShell.ps1', 'Start-AutodocInPowerShell7.ps1') { . (Join-Path $EntraRoot "Functions\Core\$f") }
+    $relaunchArgs = @{}; foreach ($k in $PSBoundParameters.Keys) { $relaunchArgs[$k] = $PSBoundParameters[$k] }
+    if (Start-AutodocInPowerShell7 -ScriptPath $PSCommandPath -BoundParameters $relaunchArgs) { return }
 }
 
 # --- Load configuration + functions from the Entra module -----------------
@@ -64,7 +80,7 @@ $runAction = {
         'ReportDocs' {
             $fmts = @($request.Formats)
             if (-not $fmts -or $fmts.Count -eq 0) {
-                Write-Host "No formats selected - tick at least one (Excel, SVG, HTML, Word, Security)." -ForegroundColor Yellow
+                Write-Host "No formats selected - tick at least one (Excel, SVG, HTML, Word, Recommendations)." -ForegroundColor Yellow
             } else {
                 foreach ($fmt in $fmts) {
                     Invoke-AutodocReport -EntraRoot $EntraRoot -Kind $fmt -SourceFolder $request.SourceFolder `
@@ -72,30 +88,24 @@ $runAction = {
                 }
             }
         }
-        'Hunt' {
-            Invoke-AutodocHunt -EntraRoot $EntraRoot -Settings $Settings -TargetFolder $request.TargetFolder `
-                -NewFolder:([bool]$request.NewFolder) -HuntSettings $request.HuntSettings -BuildReport:([bool]$request.BuildReport) `
-                -Language $(if ($request.Language) { $request.Language } else { 'sv' }) `
-                -ConsultantLogo $request.WordCompanyLogo -CustomerLogo $request.WordClientLogo | Out-Null
-        }
+        'UpdatePowerShell' { Update-AutodocPowerShell }
+        'Connect' { Connect-AutodocGraph -EntraRoot $EntraRoot -Settings $Settings }
         default {
             Invoke-AutodocCollect -EntraRoot $EntraRoot -Settings $Settings -Registry $registry `
-                                  -Selected $request.Collectors -Formats $request.Formats
+                                  -Selected @($request.Collectors) -Formats $request.Formats -TargetFolder $request.TargetFolder
         }
     }
 }
 
 # --- Headless modes (no GUI) ----------------------------------------------
-if     ($Mode -eq 'Hunt') {
-    $target = Resolve-AutodocSource -SourceFolder $ExportFolder -ExportsRoot $ExportsRoot
-    & $runAction ([pscustomobject]@{ Action = 'Hunt'; TargetFolder = $target; NewFolder = (-not $target) }); return
-}
+if     ($Mode -eq 'UpdatePowerShell') { & $runAction ([pscustomobject]@{ Action = 'UpdatePowerShell' }); return }
 elseif ($Mode -eq 'Report') { & $runAction ([pscustomobject]@{ Action = 'ReportDocs'; Formats = @('Excel') }); return }
 elseif ($Collectors)        { & $runAction ([pscustomobject]@{ Action = 'Collect'; Collectors = @($Collectors);   Formats = $selectedFormats }); return }
 elseif ($All -or $NoGui -or $Mode -eq 'Collect') {
                               & $runAction ([pscustomobject]@{ Action = 'Collect'; Collectors = @($registry.Key); Formats = $selectedFormats }); return }
 
 # --- GUI mode: window stays open, Run calls back into $runAction ----------
+$script:AutodocGuiShown = $false
 try {
     Show-CollectorPicker -Registry $registry `
                          -XamlPath (Join-Path $ScriptRoot 'Config\CollectorPicker.xaml') `
@@ -103,6 +113,14 @@ try {
                          -OnRun $runAction
 }
 catch {
-    Write-Host "GUI unavailable ($($_.Exception.Message)) - collecting all sections." -ForegroundColor Yellow
-    & $runAction ([pscustomobject]@{ Action = 'Collect'; Collectors = @($registry.Key); Formats = $selectedFormats })
+    if ($script:AutodocGuiShown) {
+        # the window was open: report why it closed, never start a new collection on its own
+        Write-Host "The Autodoc window closed because of an error: $(Get-AutodocErrorDetail $_)" -ForegroundColor Red
+        if ($_.ScriptStackTrace) { Write-Host $_.ScriptStackTrace -ForegroundColor DarkGray }
+        Write-Host "Files already written are in $ExportsRoot. Start Autodoc again to continue." -ForegroundColor Yellow
+    }
+    else {
+        Write-Host "GUI unavailable ($($_.Exception.Message)) - collecting all sections." -ForegroundColor Yellow
+        & $runAction ([pscustomobject]@{ Action = 'Collect'; Collectors = @($registry.Key); Formats = $selectedFormats })
+    }
 }
