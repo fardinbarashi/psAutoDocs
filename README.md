@@ -46,7 +46,6 @@ psAutoDocs connects to Microsoft Graph, saves a **read-only** snapshot of the te
 1. **Download Data** connects to Microsoft Graph and saves each selected area to `Entra\files\exports\<timestamp>\`.
 2. **Generate Documents** builds the chosen formats from the JSON in an export.
 
-![Excel dashboard](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/Excel%20dashboard.jpg)
 
 ---
 
@@ -105,55 +104,12 @@ Switch to **Generate Documents**, select the formats and click **Run**.
 | 12 RBAC | Active and eligible role assignments |
 | 13 Limits & recommendations | Usage against Entra service limits |
 
-<details>
-<summary><b>Show Excel screenshots</b></summary>
-
-**01 Licenses**
-![Licenses](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/Excel1.jpg)
-
-**02 Users per licence**
-![Users per licence](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/Excel2.jpg)
-
-**03 Assigned vs Free**
-![Assigned vs Free](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel3.jpg)
-
-**04 Per department**
-![Per department](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel%204.jpg)
-
-**05 Top 10 SKU**
-![Top 10 SKU](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel5.jpg)
-
-**06 Per office**
-![Per office](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel6.jpg)
-
-**07 Multi-licence users**
-![Multi-licence users](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel7.jpg)
-
-**08 Groups overview**
-![Groups overview](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel8.jpg)
-
-**09 Conditional Access**
-![Conditional Access](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel9.jpg)
-
-**10 App registrations**
-![App registrations](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel10.jpg)
-
-**11 Enterprise apps**
-![Enterprise apps](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel11.jpg)
-
-**12 RBAC**
-![RBAC](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel12.jpg)
-
-**13 Limits & recommendations**
-![Limits and recommendations](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/excel13.jpg)
-
-</details>
 
 ---
 
 ## SVG maps
 
-![Tenant overview hub](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/EntraID%20-%20Hub.jpg)
+![Tenant overview hub](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/EntraID%20-%20Hub.jpg)
 
 | Map | Content |
 |---|---|
@@ -178,69 +134,7 @@ Switch to **Generate Documents**, select the formats and click **Run**.
 <summary><b>Show SVG screenshots</b></summary>
 
 **Tenant overview, tree**
-![Tenant overview tree](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/EntraID%20-%20Overview%20tree.jpg)
-
-**Users**
-![Users 1](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Entra%20ID%20-%20Users%20(types%2C%20domains%2C%20auth%2C%20titles)%201.jpg)
-![Users 2](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Entra%20ID%20-%20Users%20(types%2C%20domains%2C%20auth%2C%20titles)%202.jpg)
-
-**Groups**
-![Groups](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Group%20All.jpg)
-
-**Group owners**
-![Group owners](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/GroupOwners.jpg)
-
-**Groups by department**
-![Groups by department](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Group%20member%20by%20department.jpg)
-
-**Groups x departments**
-![Groups x departments](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/GroupDepartemnsLetter.jpg)
-
-**Organization chart**
-![Organization chart](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Org%20Department%20office%20location%20chart.jpg)
-
-**Licenses**
-![Licenses 1](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Lic1.jpg)
-![Licenses 2](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Lic2.jpg)
-
-**Conditional Access**
-![Conditional Access 1](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/CA1.jpg)
-![Conditional Access 2](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/CA2.jpg)
-![Conditional Access 3](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/CA3.jpg)
-![Conditional Access 4](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/CA4.jpg)
-
-**App registrations**
-![App registrations 1](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Appreg%201.jpg)
-![App registrations 2](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Appreg%202.jpg)
-![App registrations 3](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Appreg%203.jpg)
-
-**Enterprise apps**
-![Enterprise apps 1](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/EnterpriseApps%201.jpg)
-![Enterprise apps 2](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/EnterpriseApps%202.jpg)
-![Enterprise apps 3](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/EnterpriseApps%203.jpg)
-
-**RBAC roles by category**
-![RBAC by category 1](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/RBAC%20roles%20by%20category%201.jpg)
-![RBAC by category 2](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/RBAC%20roles%20by%20category%202.jpg)
-
-**RBAC matrix**
-![RBAC matrix 1](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/RBAC%20matrix%20roles%20x%20people%201.jpg)
-![RBAC matrix 2](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/RBAC%20matrix%20roles%20x%20people%202.jpg)
-![RBAC matrix 3](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/RBAC%20matrix%20roles%20x%20people%203.jpg)
-
-**Domains**
-![Domains 1](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Domain%201.jpg)
-![Domains 2](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Domain%202.jpg)
-
-**Self-service password reset**
-![SSPR](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/SSPR.jpg)
-
-**Service limits**
-![Service limits](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/svg/Servicelimit.jpg)
-
-</details>
-
-Sample SVG files from a lab tenant are in [data-mock (Lab Contoso)](https://github.com/fardinbarashi/psAutoDocsEntraID/tree/main/githubRepoContentDeleteIfYouWant/data-mock%20(Lab%20Contoso)).
+![Tenant overview tree](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/EntraID%20-%20Overview%20tree.jpg)
 
 ---
 
