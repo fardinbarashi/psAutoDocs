@@ -10,8 +10,10 @@ function Invoke-AutodocCollect {
         [Parameter(Mandatory)][string]$EntraRoot,
         [Parameter(Mandatory)][hashtable]$Settings,
         [Parameter(Mandatory)]$Registry,
-        [Parameter(Mandatory)][string[]]$Selected,
-        [string[]]$Formats = @('Csv','Json','Excel')
+        [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$Selected,
+        [string[]]$Formats = @('Csv','Json','Excel'),
+        # write into this existing export instead of a new folder
+        [string]$TargetFolder
     )
 
     if (-not $Selected -or $Selected.Count -eq 0) { Write-Host "No sections selected." -ForegroundColor Yellow; return }
@@ -20,15 +22,30 @@ function Invoke-AutodocCollect {
     Write-Host "Sections: $($Selected -join ', ')" -ForegroundColor Cyan
     Write-Host "Formats : $($Formats  -join ', ')" -ForegroundColor Cyan
 
-    $Paths = New-AutodocPaths -Root $EntraRoot
+    $useExisting = $TargetFolder -and (Test-Path $TargetFolder)
+    $Paths = if ($useExisting) { New-AutodocPaths -Root $EntraRoot -ExportFolder $TargetFolder } else { New-AutodocPaths -Root $EntraRoot }
     $Paths.Formats = @($Formats)
+    Write-Host "Export folder: $($Paths.Export)$(if (-not $useExisting) { '  (new)' })" -ForegroundColor Cyan
     Start-Transcript -Path $Paths.TranscriptFile -Force | Out-Null
 
     try {
+        try {
         Initialize-Modules -RequiredModules $Settings.RequiredModules `
-                           -TargetGraphVersion ([version]$Settings.TargetGraphVersion)
+                           -TargetGraphVersion ([version]$Settings.TargetGraphVersion) -MaxGraphVersion $(if ($Settings.MaxGraphVersion) { [version]$Settings.MaxGraphVersion } else { [version]'99.0' }) -MaxGraphVersionDesktop $(if ($Settings.MaxGraphVersionDesktop) { [version]$Settings.MaxGraphVersionDesktop } else { [version]'2.33.0' })
 
-        Connect-EntraGraph -Scopes $Settings.Scopes | Out-Null
+        $scopes = @($Settings.Scopes)
+        }
+        catch {
+            Write-Host "ERROR: The module check failed: $(Get-AutodocErrorDetail $_)" -ForegroundColor Red
+            Write-Host "Collection stopped - nothing was collected." -ForegroundColor Red
+            throw
+        }
+        # the sign-in and a test read: when they fail the collection stops here (Connect-EntraGraph writes why)
+        try { Connect-EntraGraph -Scopes @($scopes | Select-Object -Unique) | Out-Null }
+        catch {
+            Write-Host "Collection stopped - not connected to Microsoft Graph, nothing was collected." -ForegroundColor Red
+            throw
+        }
 
         Get-MsLearnConfig -ConfigPath $Paths.MsLearnConfig -CacheFolder $Paths.Cache
 

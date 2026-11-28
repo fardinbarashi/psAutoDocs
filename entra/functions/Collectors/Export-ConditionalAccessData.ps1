@@ -36,14 +36,14 @@ function Export-ConditionalAccessData {
         Write-Host "Build lookup tables..." -ForegroundColor Yellow
 
         $userLookup = @{}
-        foreach ($user in (Get-MgUser -All -Property "Id,DisplayName,UserPrincipalName")) {
+        foreach ($user in (Get-MgUser -All -PageSize 999 -Property "Id,DisplayName,UserPrincipalName")) {
             if (-not [string]::IsNullOrWhiteSpace([string]$user.Id)) {
                 $userLookup[[string]$user.Id] = if ($user.UserPrincipalName) { "$($user.DisplayName) <$($user.UserPrincipalName)>" } else { $user.DisplayName }
             }
         }
 
         $groupLookup = @{}
-        foreach ($group in (Get-MgGroup -All -Property "Id,DisplayName")) {
+        foreach ($group in (Get-MgGroup -All -PageSize 999 -Property "Id,DisplayName")) {
             if (-not [string]::IsNullOrWhiteSpace([string]$group.Id)) { $groupLookup[[string]$group.Id] = $group.DisplayName }
         }
 
@@ -53,13 +53,13 @@ function Export-ConditionalAccessData {
         }
 
         $appLookup = @{}
-        foreach ($app in (Get-MgApplication -All -Property "Id,AppId,DisplayName")) {
+        foreach ($app in (Get-MgApplication -All -PageSize 999 -Property "Id,AppId,DisplayName")) {
             if (-not [string]::IsNullOrWhiteSpace([string]$app.AppId)) { $appLookup[[string]$app.AppId] = $app.DisplayName }
             if (-not [string]::IsNullOrWhiteSpace([string]$app.Id))    { $appLookup[[string]$app.Id]    = $app.DisplayName }
         }
 
         $servicePrincipalLookup = @{}
-        foreach ($sp in (Get-MgServicePrincipal -All -Property "Id,AppId,DisplayName")) {
+        foreach ($sp in (Get-MgServicePrincipal -All -PageSize 999 -Property "Id,AppId,DisplayName")) {
             if (-not [string]::IsNullOrWhiteSpace([string]$sp.AppId)) { $servicePrincipalLookup[[string]$sp.AppId] = $sp.DisplayName }
             if (-not [string]::IsNullOrWhiteSpace([string]$sp.Id))    { $servicePrincipalLookup[[string]$sp.Id]    = $sp.DisplayName }
         }
@@ -316,6 +316,6 @@ function Export-ConditionalAccessData {
     }
     catch {
         Write-Host "ERROR on $Section" -ForegroundColor Red
-        Write-Host "ERROR:" $_.Exception.Message
+        Write-Host "ERROR:" (Get-AutodocErrorDetail $_)
     }
 }

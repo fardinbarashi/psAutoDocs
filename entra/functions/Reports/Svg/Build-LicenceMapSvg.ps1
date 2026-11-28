@@ -1,119 +1,94 @@
 ﻿# Autodoc v1.0
 function Build-LicenceMapSvg {
     <#
-        Builds the SVG licence map.
-
-        SVG can do per-line bold within one shape, so the tenant and legend use
-        the rich Lines model (no split shapes needed). Icons appear here.
+        Licences: purchased products sorted by utilisation, with the friendly
+        product name (SKU code underneath), a usage bar, used / total, free
+        units and a status. Free and trial products are listed at the bottom.
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory)][string]$SourceFolder,
-        [int]$PerRow = 6
+        [Parameter(Mandatory)][string]$SourceFolder
     )
 
-    $data = Get-LicenceMapData -SourceFolder $SourceFolder
-    if (-not $data) { Write-Host "No licence data in this export." -ForegroundColor Yellow; return }
-    $tenant = $data.Tenant; $purchased = $data.Purchased; $viral = $data.Viral
+    $f = Get-AdFacts -SourceFolder $SourceFolder
+    $l = $f.Licences
+    if (-not $l) { Write-Host "No licence data in this export." -ForegroundColor Yellow; return }
+    $AC = $script:AdC; $n = { param($v) Format-AdNum $v }
 
-    $iconFolder = Get-MapIconFolder -BuilderRoot $PSScriptRoot
-    $iconSet     = Get-MapIconSet -Folder $iconFolder
-    $iconMap     = Get-IconMap
-    $tenantIcon  = Get-MapIcon -IconSet $iconSet -Sku 'Azure-Active-Directory' -IconMap $iconMap -PreferSvg
-    $genericIcon = Get-MapIcon -IconSet $iconSet -Sku 'SKU' -IconMap $iconMap -PreferSvg
+    $m = New-AdMap -Facts $f -Area 'Licences' -Sub "$($l.Products.Count) purchased products · $($l.FreeTrial.Count) free or trial products"
+    $sb = $m.Sb; $x0 = $m.X; $y = $m.Y; $gap = 16
 
-    $nodeW = 2.55; $nodeH = 0.85; $gapX = 0.28; $gapY = 0.65
-    $tenantH = 1.25; $bandH = 0.6; $marginTop = 0.5; $marginBottom = 0.6; $legendH = (Get-LegendHeight -LineCount 4)
-    $cols  = [math]::Min($PerRow, [math]::Max($purchased.Count, 1))
-    $pageW = [math]::Max(11, [math]::Max(5.6, $cols * ($nodeW + $gapX) + $gapX + 1))
+    # status from the share of free units: <= 10 % critical, <= 30 % watch
+    $status = {
+        param($p)
+        if ($p.Enabled -le 0) { return @('No units', $AC.Neutral, 'none') }
+        $freePct = 100 * $p.Free / $p.Enabled
+        if ($freePct -le 10) { return @('Critical', $AC.Bad, 'crit') }
+        if ($freePct -le 30) { return @('Watch', $AC.WarnText, 'watch') }
+        @('OK', $AC.Good, 'ok')
+    }
+    $crit = @($l.Products | Where-Object { $_.Enabled -gt 0 -and (100 * $_.Free / $_.Enabled) -le 10 })
 
-    # shared "Data source" block (JSON path only) at the very top
-    $dsW = [math]::Max(6.0, $pageW - 1)
-    $dsBlock = Get-MapDataSourceBlock -SourceFolder $SourceFolder -BaseName 'LicensesInformation' -WidthIn $dsW -FontSize 10 -PathOnly
-    $dsH = $dsBlock.Height
-    $rowsP = if ($purchased) { [math]::Ceiling($purchased.Count / $cols) } else { 0 }
-    $rowsV = if ($viral)     { [math]::Ceiling($viral.Count / $cols) }     else { 0 }
-    $vSpan = $marginTop + $dsH + $gapY + $tenantH + $gapY + $legendH + $gapY
-    if ($purchased) { $vSpan += $bandH + $gapY + $rowsP * $nodeH + ($rowsP - 1) * $gapY + $gapY }
-    if ($viral)     { $vSpan += $bandH + $gapY + $rowsV * $nodeH + ($rowsV - 1) * $gapY }
-    $vSpan += $marginBottom
-    $pageH = [math]::Max(8.5, $vSpan)
+    $w3 = ($m.Inner - 2 * $gap) / 3
+    $pUsed = if ($l.Units) { 100 * $l.Used / $l.Units } else { 0 }
+    # the cards and the legend filter the product table (in a browser)
+    Open-AdFilter $sb 'lic' '*' 'Click to show every product'
+    Add-AdKpi $sb $x0 $y $w3 130 'Units in use' (Format-AdPct $l.Used $l.Units) "$(& $n $l.Used) of $(& $n $l.Units) units" '' $pUsed (Get-AdStatusColor $pUsed)
+    Close-AdFilter $sb
+    Open-AdFilter $sb 'lic' 'unused' 'Click to show only products with unused units - click again to show all'
+    Add-AdKpi $sb ($x0 + $w3 + $gap) $y $w3 130 'Unused units' (& $n ($l.Units - $l.Used)) 'purchased but not assigned'
+    Close-AdFilter $sb
+    Open-AdFilter $sb 'lic' 'crit' 'Click to show only the products close to the limit - click again to show all'
+    Add-AdKpi $sb ($x0 + 2 * ($w3 + $gap)) $y $w3 130 'Close to the limit' "$($crit.Count)" '10% or fewer units free' $(if ($crit.Count) { $AC.Bad } else { '' })
+    Close-AdFilter $sb
+    $y += 130 + 28
 
-    $shapes = @(); $links = @()
-    $topY   = $pageH - $marginTop - $tenantH / 2
-    $dsY  = $topY - $tenantH / 2 - $gapY - $dsH / 2
-    $today = Get-Date -Format 'yyyy-MM-dd'
+    # legend
+    $lx = $x0
+    foreach ($s in @(@('Critical · 10% or fewer free', $AC.Bad, 'crit'), @('Watch · 11–30% free', $AC.Warn, 'watch'), @('OK · more than 30% free', $AC.Good, 'ok'))) {
+        Add-AdLegendFilter $sb $lx $y 'lic' $s[2] $s[0] $s[1] 230
+        $lx += 260
+    }
+    Add-AdFilterInfo $sb ($x0 + $m.Inner) $y 'lic' 'Click a box or a status to show only those products'
+    $y += 20
 
-    # tenant: one shape, per-line bold via Lines (SVG handles it)
-    $allSkus = @($purchased) + @($viral)
-    $enabledCount = @($allSkus | Where-Object { $_.Status -eq 'Enabled' }).Count
-    $tenantLines = if ($tenant) {
-        @(
-            @{ Text = "$($tenant.TenantName)";          Bold = $true;  Align = 'start' }
-            @{ Text = "$($tenant.PrimaryDomain)";       Bold = $false; Align = 'start' }
-            @{ Text = (Get-TenantHybridLabel -Tenant $tenant); Bold = $false; Align = 'start' }
-            @{ Text = "Licences: $enabledCount of $($allSkus.Count) Enabled"; Bold = $false; Align = 'start' }
-            @{ Text = "Generated $today";               Bold = $false; Align = 'start' }
-        )
-    } else { @(@{ Text = 'Tenant'; Bold = $true; Align = 'start' }) }
-    $shapes += @{ Id='datasource'; Kind='Rectangle'; Lines=$dsBlock.Lines; LinesTop=$true; TopInset=0.10
-                  X=$pageW/2; Y=$dsY; W=$dsW; H=$dsH; Fill='#F7F7F7'; Line='#888888'; FontSize=10 }
-
-    $shapes += @{ Id='tenant'; Kind='Rectangle'; Lines=$tenantLines
-                  X=$pageW/2; Y=$topY; W=$dsW; H=$tenantH; Fill='#0F6CBD'; Line='#0B4C87'; FontSize=11; Icon=$tenantIcon }
-
-    # colour legend: one dashed shape, bold keyword prefix per line
-    $legendY = $dsY - $dsH / 2 - $gapY - $legendH / 2
-    $legendLines = @(
-        @{ BoldPrefix = 'Numbers: '; Text = 'Used / Total  (percent used)'; Align = 'start' }
-        @{ BoldPrefix = 'Red: ';     Text = '10% or fewer licences free';   Align = 'start' }
-        @{ BoldPrefix = 'Yellow: ';  Text = '11-30% of licences free';      Align = 'start' }
-        @{ BoldPrefix = 'Green: ';   Text = '31-100% of licences free';     Align = 'start' }
-    )
-    $shapes += @{ Id='legend'; Kind='Rectangle'; Lines=$legendLines; Dashed=$true
-                  X=$pageW/2; Y=$legendY; W=5.2; H=$legendH; Fill='#FFFFFF'; Line='#888888'; FontSize=9 }
-
-    function Add-BandS([string]$BandId, [string]$BandText, [double]$BandY, [string]$BandFill) {
-        @{ Id=$BandId; Kind='Rectangle'; Lines=@(@{ Text=$BandText; Bold=$true; Align='middle' }); TopInset=0.14
-           X=$pageW/2; Y=$BandY; W=2.6; H=0.6; Fill=$BandFill; Line='#666666'; FontSize=11 }
+    # table
+    $cols = @(@{ H = 'Product'; W = 460 }, @{ H = 'Utilisation'; W = 380 }, @{ H = 'Used / total'; W = 180; A = 'end' }, @{ H = 'Free'; W = 120; A = 'end' }, @{ H = 'Status'; W = 164 })
+    $tw = 0; foreach ($c in $cols) { $tw += $c.W }
+    [void](Add-AdTable $sb $x0 $y $cols @() 0)
+    $y += 32
+    $rowH = 52; $i = 0
+    foreach ($p in $l.Products) {
+        $st = & $status $p
+        Open-AdRow $sb 'lic' "$($st[2])$(if ($p.Free -gt 0) { ' unused' })" $y $rowH
+        Add-AdStripe $sb $x0 $y $tw $rowH ($i % 2 -eq 1)
+        Add-AdText $sb ($x0 + 12) ($y + 22) $p.Name 14 '' '600' 'start' 52
+        Add-AdText $sb ($x0 + 12) ($y + 40) $p.Sku 11 $AC.Muted 'normal' 'start' 60
+        $bx = $x0 + 460 + 12
+        Add-AdBar $sb $bx ($y + 21) 290 10 $p.Util (Get-AdStatusColor $p.Util)
+        Add-AdText $sb ($bx + 356) ($y + 31) "$($p.Util)%" 13 '' '600' 'end'
+        Add-AdText $sb ($x0 + 460 + 380 + 180 - 12) ($y + 31) "$(& $n $p.Consumed) / $(& $n $p.Enabled)" 13 '' 'normal' 'end'
+        Add-AdText $sb ($x0 + 460 + 380 + 180 + 120 - 12) ($y + 31) (& $n $p.Free) 13 '' '600' 'end'
+        Add-AdRect $sb ($x0 + 1140 + 12) ($y + 21) 10 10 $st[1] 2
+        Add-AdText $sb ($x0 + 1140 + 30) ($y + 31) $st[0] 13 $st[1] '600'
+        [void]$sb.AppendLine("<line x1='$x0' y1='$($y + $rowH)' x2='$($x0 + $tw)' y2='$($y + $rowH)' stroke='$($AC.Line)'/>")
+        Close-AdRow $sb
+        $y += $rowH; $i++
     }
 
-    $y = $legendY - $legendH / 2 - $gapY - $bandH / 2
-    if ($purchased) {
-        $shapes += (Add-BandS 'band-p' "Purchased  ($($purchased.Count))" $y '#DCE7F3')
-        $y -= $bandH / 2 + $gapY + $nodeH / 2
-        $gridW = $cols * $nodeW + ($cols - 1) * $gapX; $left = ($pageW - $gridW) / 2
-        for ($i = 0; $i -lt $purchased.Count; $i++) {
-            $p = $purchased[$i]; $row = [math]::Floor($i / $cols); $col = $i % $cols
-            $x = $left + $col * ($nodeW + $gapX) + $nodeW / 2
-            # icon present -> text stays left of the icon (SVG renderer handles this)
-            $shapes += @{ Id="p$i"; Kind='Rectangle'; Text="$($p.Sku)`n$($p.Consumed)/$($p.Enabled)  ($($p.Util)%)"
-                          X=$x; Y=($y - $row * ($nodeH + $gapY)); W=$nodeW; H=$nodeH
-                          Fill=(Get-LicenceFreeFill $p.PercentFree); Line='#555555'; FontSize=9; Icon=$genericIcon }
+    if ($l.FreeTrial.Count) {
+        $y += 30
+        Add-AdText $sb $x0 $y 'Free and trial products' 15 '' '700'
+        $y += 14; $cx = $x0
+        foreach ($p in $l.FreeTrial) {
+            $label = "$($p.Name) · $(& $n $p.Consumed) users"
+            $w = [math]::Round($label.Length * 13 * 0.56 + 28)
+            if ($cx + $w -gt $x0 + $m.Inner) { $cx = $x0; $y += 40 }
+            [void](Add-AdChip $sb $cx $y $label $AC.BlueSoft $AC.PrimaryDark)
+            $cx += $w + 10
         }
-        $y -= ($rowsP - 1) * ($nodeH + $gapY) + $nodeH / 2 + $gapY + $bandH / 2
-    }
-    if ($viral) {
-        $shapes += (Add-BandS 'band-v' "Free / viral  ($($viral.Count))" $y '#EEEEEE')
-        $y -= $bandH / 2 + $gapY + $nodeH / 2
-        $gridW = $cols * $nodeW + ($cols - 1) * $gapX; $left = ($pageW - $gridW) / 2
-        for ($i = 0; $i -lt $viral.Count; $i++) {
-            $v = $viral[$i]; $row = [math]::Floor($i / $cols); $col = $i % $cols
-            $x = $left + $col * ($nodeW + $gapX) + $nodeW / 2
-            # no icon -> centre the text
-            $shapes += @{ Id="v$i"; Kind='Rectangle'; Text="$($v.Sku)`n$($v.Consumed) used"; CenterText=$true
-                          X=$x; Y=($y - $row * ($nodeH + $gapY)); W=$nodeW; H=$nodeH
-                          Fill='#F2F2F2'; Line='#999999'; FontSize=9 }
-        }
+        $y += 31
     }
 
-    $stamp = Get-Date -Format 'yyyy-MM-dd_HH.mm.ss'
-    $svgDir = Join-Path $SourceFolder 'Report\svg'
-    if (-not (Test-Path $svgDir)) { New-Item -Path $svgDir -ItemType Directory -Force | Out-Null }
-    $svg = Join-Path $svgDir "Entra ID - Licenses (SKUs) $stamp.svg"
-    Export-MapAsSvg -Path $svg -Shape $shapes -Connector $links -PageWidth $pageW -PageHeight $pageH | Out-Null
-
-    $matched = @($shapes | Where-Object { $_.Icon }).Count
-    Write-Host "  SVG: 1 tenant, $($purchased.Count) purchased, $($viral.Count) free/viral, $matched icons" -ForegroundColor DarkGray
-    return $svg
+    Complete-AdMap -Map $m -Bottom $y -Source 'LicensesInformation, sorted by utilisation' -MapLabel 'Licences' -FileName 'Entra ID - Licenses (SKUs)' -RemovePattern '*Licenses*.svg' -SourceFolder $SourceFolder
 }

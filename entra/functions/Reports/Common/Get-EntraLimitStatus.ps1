@@ -6,7 +6,7 @@ function Get-EntraLimitStatus {
         file (Config/EntraServiceLimits.json, transcribed from Microsoft Learn);
         the current values are counted from the exported JSON.
 
-        Returns one object per metric: Area, Metric, Current, Limit, Type,
+        Returns one object per limit: Area, Label, Current, Limit, Type,
         PercentUsed, Status (OK/Watch/Near/Over), Color, Note, SourceUrl.
 
         Thresholds: OK < 60 %, Watch 60-85 %, Near >= 85 %, Over above the limit.
@@ -34,6 +34,17 @@ function Get-EntraLimitStatus {
         return
     }
     $config = Read-AutodocJson -Path $ConfigPath
+    if (-not ($config.PSObject.Properties.Name -contains 'limits')) {
+        # Written by an older Autodoc version - recreate it in the current format.
+        try {
+            Update-EntraServiceLimits -OutputPath $ConfigPath | Out-Null
+            $config = Read-AutodocJson -Path $ConfigPath
+        }
+        catch {
+            Write-Host "Service-limits config could not be recreated: $(Get-AutodocErrorDetail $_)" -ForegroundColor Yellow
+            return
+        }
+    }
 
     # ---- gather the raw counts once ----
     $ti    = @(Get-AutodocExportData -ExportFolder $SourceFolder -BaseName 'TenantInformation') | Select-Object -First 1
@@ -49,7 +60,7 @@ function Get-EntraLimitStatus {
     $aregN = if ($ti -and $ti.AppRegistrations) { [int]$ti.AppRegistrations } else { @(Get-AutodocExportData -ExportFolder $SourceFolder -BaseName 'AppRegEnterpriseApps').Count }
     $caPolicies = if ($caObj -and $caObj.PSObject.Properties.Name -contains 'ConditionalAccessPolicies') { @($caObj.ConditionalAccessPolicies) } else { @() }
 
-    # ---- current value per metric key ----
+    # ---- current value per limit key ----
     $current = @{
         DirectoryObjects      = $usersN + $groupsN + $aregN + $eapp.Count
         Users                 = $usersN
@@ -61,7 +72,7 @@ function Get-EntraLimitStatus {
         RoleAssignableGroups  = @($groups | Where-Object { "$($_.IsAssignableToRole)" -eq 'True' }).Count
     }
 
-    $results = foreach ($m in $config.metrics) {
+    $results = foreach ($m in $config.limits) {
         if (-not $current.ContainsKey($m.key)) { continue }
         $cur = [int]$current[$m.key]
         $lim = [int]$m.limit
@@ -79,7 +90,7 @@ function Get-EntraLimitStatus {
         }
         [pscustomobject]@{
             Area        = $m.area
-            Metric      = $m.label
+            Label       = $m.label
             Current     = $cur
             Limit       = $lim
             Type        = $m.type

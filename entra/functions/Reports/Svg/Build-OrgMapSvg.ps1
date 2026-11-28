@@ -1,117 +1,66 @@
 ﻿# Autodoc v1.0
 function Build-OrgMapSvg {
     <#
-        Builds the SVG organisation map.
-        Cards use the rich Lines model (bold header + normal unit lines in one
-        shape) since SVG renders per-line bold correctly.
+        Organisation: members by department (rows) and office (columns) as a
+        heat map, with totals. Departments and offices come from the user
+        attributes Department and OfficeLocation; guests are left out.
     #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$SourceFolder,
-        [int]$MaxUnitsPerWorkplace = 0,
-        [int]$PerRow = 6
+        [int]$MaxRows = 16,
+        [int]$MaxColumns = 12
     )
 
-    $data = Get-OrgMapData -SourceFolder $SourceFolder
-    if (-not $data) { Write-Host "No user data in this export." -ForegroundColor Yellow; return }
-    $tenant = $data.Tenant; $tree = $data.Tree; $workplaces = $data.Workplaces; $userCount = $data.UserCount
+    $f = Get-AdFacts -SourceFolder $SourceFolder
+    $u = $f.Users
+    if (-not $u -or -not $u.Members) { Write-Host "No user data in this export." -ForegroundColor Yellow; return }
+    $AC = $script:AdC; $n = { param($v) Format-AdNum $v }
 
-    $iconFolder = Get-MapIconFolder -BuilderRoot $PSScriptRoot
-    $iconSet    = Get-MapIconSet -Folder $iconFolder
-    $iconMap    = Get-IconMap
-    $wpIcon     = Get-MapIcon -IconSet $iconSet -Sku 'Azure-Active-Directory' -IconMap $iconMap -PreferSvg
+    $depts = @($u.Departments | Select-Object -First $MaxRows)
+    $offs = @($u.Offices | Select-Object -First $MaxColumns | Sort-Object Name)
+    $max = 1; $min = [int]::MaxValue
+    foreach ($d in $depts) { foreach ($o in $offs) { $v = [int]$u.Org["$($d.Name)`t$($o.Name)"]; $max = [math]::Max($max, $v); if ($v -gt 0) { $min = [math]::Min($min, $v) } } }
+    if ($min -ge $max) { $min = 0 }
+    $scale = { param($v) if ($v -le 0) { 0 } else { [math]::Max(0.01, ($v - $min) / [math]::Max(1, $max - $min)) } }
 
-    $gapX = 0.3; $gapY = 0.4
-    $tenantH = 1.25; $marginTop = 0.5; $marginBottom = 0.6
-    $cols = [math]::Max(1, [math]::Min($PerRow, 4))
-    $lineH = 0.185; $cardPad = 0.12
-    $pageW = 13.0
+    $sub = "$(& $n $u.Members) members by department and office · $(& $n $u.Guests) guests are not included"
+    $m = New-AdMap -Facts $f -Area 'Organisation' -Sub $sub
+    $sb = $m.Sb; $x0 = $m.X; $y = $m.Y
+    $labelW = 230; $totW = 90; $cellW = ($m.Inner - $labelW - $totW) / [math]::Max(1, $offs.Count); $cellH = 40
 
-    # shared "Data source" block (JSON path only) at the very top
-    $dsW = [math]::Max(6.0, $pageW - 1)
-    $dsBlock = Get-MapDataSourceBlock -SourceFolder $SourceFolder -BaseName 'UserInformation' -WidthIn $dsW -FontSize 10 -PathOnly
-    $dsH = $dsBlock.Height
-    $nodeW = ($pageW - 2 - ($cols - 1) * $gapX) / $cols
-    $innerW = $nodeW - 2 * $cardPad
-
-    $cards = @()
-    foreach ($wp in $workplaces) {
-        $units = @($tree[$wp].GetEnumerator() | Sort-Object Value -Descending)
-        $total = ($tree[$wp].Values | Measure-Object -Sum).Sum
-        if ($MaxUnitsPerWorkplace -gt 0) { $shown = @($units | Select-Object -First $MaxUnitsPerWorkplace); $hidden = $units.Count - $shown.Count }
-        else { $shown = $units; $hidden = 0 }
-        $lines = @($shown | ForEach-Object { "$($_.Key)  ($($_.Value))" })
-        if ($hidden -gt 0) { $lines += "+$hidden more units" }
-        $headText = "$wp  -  $total users"
-        $visualLines = [math]::Max(1, [math]::Ceiling((Measure-MapTextWidth $headText 9) * 1.05 / $innerW))
-        foreach ($ln in $lines) { $visualLines += [math]::Max(1, [math]::Ceiling((Measure-MapTextWidth $ln 9) / $innerW)) }
-        $cardH = $cardPad + $visualLines * $lineH + $cardPad
-        $cards += [pscustomobject]@{ Name = $wp; Total = $total; Lines = $lines; Height = $cardH }
+    # office names turned 35 degrees so long names do not run into each other
+    $headH = Add-AdColumnHeads $sb ($x0 + $labelW) $y $cellW @($offs | ForEach-Object { $_.Name })
+    $y += $headH - 26
+    Add-AdText $sb $x0 ($y + 14) 'Department' 12 $AC.Muted '700'
+    Add-AdText $sb ($x0 + $m.Inner - 8) ($y + 14) 'Total' 12 $AC.Muted '700' 'end'
+    $y += 26
+    foreach ($d in $depts) {
+        Add-AdText $sb $x0 ($y + 26) $d.Name 13 '' '600' 'start' 30
+        for ($j = 0; $j -lt $offs.Count; $j++) {
+            $v = [int]$u.Org["$($d.Name)`t$($offs[$j].Name)"]
+            $hc = Get-AdHeatColor (& $scale $v)
+            Add-AdRect $sb ($x0 + $labelW + $j * $cellW + 2) $y ($cellW - 4) ($cellH - 4) $hc[0] 4
+            Add-AdText $sb ($x0 + $labelW + $j * $cellW + $cellW / 2) ($y + 24) (& $n $v) 12 $hc[1] 'normal' 'middle'
+        }
+        Add-AdText $sb ($x0 + $m.Inner - 8) ($y + 24) (& $n $d.Count) 13 '' '700' 'end'
+        $y += $cellH
     }
+    [void]$sb.AppendLine("<line x1='$x0' y1='$($y + 4)' x2='$($x0 + $m.Inner)' y2='$($y + 4)' stroke='$($AC.Navy)'/>")
+    Add-AdText $sb $x0 ($y + 28) 'Total' 13 '' '700'
+    for ($j = 0; $j -lt $offs.Count; $j++) { Add-AdText $sb ($x0 + $labelW + $j * $cellW + $cellW / 2) ($y + 28) (& $n $offs[$j].Count) 13 '' '700' 'middle' }
+    Add-AdText $sb ($x0 + $m.Inner - 8) ($y + 28) (& $n $u.Members) 13 '' '700' 'end'
+    $y += 56
 
-    $colHeights = @(0) * $cols; $placement = @()
-    foreach ($card in $cards) {
-        $c = 0; for ($k = 1; $k -lt $cols; $k++) { if ($colHeights[$k] -lt $colHeights[$c]) { $c = $k } }
-        $placement += [pscustomobject]@{ Col = $c; TopOffset = $colHeights[$c] }
-        $colHeights[$c] += $card.Height + $gapY
-    }
-    $tallestCol = ($colHeights | Measure-Object -Maximum).Maximum
-    $orgLegendH = 1.15
-    $vSpan = $marginTop + $dsH + $gapY + $tenantH + $gapY + $orgLegendH + $gapY + 0.6 + $tallestCol + $marginBottom
-    $pageH = [math]::Max(8.5, $vSpan)
+    # scale
+    Add-AdText $sb $x0 ($y + 12) 'Users' 12 $AC.Muted
+    for ($k = 0; $k -lt 5; $k++) { $hc = Get-AdHeatColor ($k / 4.0 * 0.99); Add-AdRect $sb ($x0 + 50 + $k * 34) $y 30 16 $hc[0] 3 }
+    Add-AdText $sb ($x0 + 230) ($y + 12) "$(& $n $min) → $(& $n $max) users per cell" 12 $AC.Muted
+    $more = @()
+    if ($u.Departments.Count -gt $depts.Count) { $more += "$($u.Departments.Count - $depts.Count) smaller departments" }
+    if ($u.Offices.Count -gt $offs.Count) { $more += "$($u.Offices.Count - $offs.Count) smaller offices" }
+    if ($more) { Add-AdText $sb ($x0 + $m.Inner) ($y + 12) ("Not shown: " + ($more -join ' and ') + ' – see Excel sheets 03 and 04') 12 $AC.Muted 'normal' 'end' }
+    $y += 20
 
-    $shapes = @(); $links = @()
-    $topY   = $pageH - $marginTop - $tenantH / 2
-    $dsY  = $topY - $tenantH / 2 - $gapY - $dsH / 2
-    $today = Get-Date -Format 'yyyy-MM-dd'
-
-    # tenant: one shape with per-line bold
-    $tenantLines = if ($tenant) {
-        @(
-            @{ Text = "$($tenant.TenantName)"; Bold = $true; Align = 'start' }
-            @{ Text = "$($tenant.PrimaryDomain)"; Bold = $false; Align = 'start' }
-            @{ Text = (Get-TenantHybridLabel -Tenant $tenant); Bold = $false; Align = 'start' }
-            @{ Text = "Users: $userCount   Workplaces: $($workplaces.Count)"; Bold = $false; Align = 'start' }
-            @{ Text = "Generated $today"; Bold = $false; Align = 'start' }
-        )
-    } else { @(@{ Text = 'Tenant'; Bold = $true; Align = 'start' }) }
-    $shapes += @{ Id='datasource'; Kind='Rectangle'; Lines=$dsBlock.Lines; LinesTop=$true; TopInset=0.10
-                  X=$pageW/2; Y=$dsY; W=$dsW; H=$dsH; Fill='#F7F7F7'; Line='#888888'; FontSize=10 }
-
-    $shapes += @{ Id='tenant'; Kind='Rectangle'; Lines=$tenantLines
-                  X=$pageW/2; Y=$topY; W=$dsW; H=$tenantH; Fill='#0F6CBD'; Line='#0B4C87'; FontSize=11; Icon=$wpIcon }
-
-    # legend: one dashed shape with bold heading + bold-prefix rows
-    $orgLegendY = $dsY - $dsH / 2 - $gapY - $orgLegendH / 2
-    $orgLegendLines = @(
-        @{ Text = 'How to read this map'; Bold = $true; Align = 'start' }
-        @{ Text = 'Users grouped by their CompanyName and Department fields'; Bold = $false; Align = 'start' }
-        @{ BoldPrefix = 'Block = '; Text = 'CompanyName (total users)'; Align = 'start' }
-        @{ BoldPrefix = 'Line = ';  Text = 'Department (users)';        Align = 'start' }
-    )
-    $shapes += @{ Id='orglegend'; Kind='Rectangle'; Lines=$orgLegendLines; LinesTop=$true; Dashed=$true; TopInset=0.14
-                  X=$pageW/2; Y=$orgLegendY; W=6.0; H=$orgLegendH; Fill='#FFFFFF'; Line='#888888'; FontSize=9 }
-
-    # cards: one shape each, bold header line + normal unit lines
-    $palette = @('#DCE7F3','#E7F0DC','#F3E7DC','#EDDCF3','#DCF3EF','#F3DCE4','#F0F3DC','#DCE9F3')
-    $gridW = $cols * $nodeW + ($cols - 1) * $gapX; $left = ($pageW - $gridW) / 2
-    $gridTop = $orgLegendY - $orgLegendH / 2 - $gapY - 0.6
-    for ($i = 0; $i -lt $cards.Count; $i++) {
-        $card = $cards[$i]; $pl = $placement[$i]; $cardH = $card.Height
-        $cx = $left + $pl.Col * ($nodeW + $gapX) + $nodeW / 2
-        $cy = $gridTop - $pl.TopOffset - $cardH / 2
-        $cardLines = @(@{ Text = "$($card.Name)  -  $($card.Total) users"; Bold = $true; Align = 'start' })
-        foreach ($ln in $card.Lines) { $cardLines += @{ Text = $ln; Bold = $false; Align = 'start' } }
-        $shapes += @{ Id="wp$i"; Kind='Rectangle'; Lines=$cardLines; LinesTop=$true
-                      X=$cx; Y=$cy; W=$nodeW; H=$cardH; Fill=$palette[$i % $palette.Count]; Line='#888888'; FontSize=9 }
-    }
-
-    $stamp = Get-Date -Format 'yyyy-MM-dd_HH.mm.ss'
-    $svgDir = Join-Path $SourceFolder 'Report\svg'
-    if (-not (Test-Path $svgDir)) { New-Item -Path $svgDir -ItemType Directory -Force | Out-Null }
-    $svg = Join-Path $svgDir "Entra ID - Organization Department Officelocation chart $stamp.svg"
-    Export-MapAsSvg -Path $svg -Shape $shapes -Connector $links -PageWidth $pageW -PageHeight $pageH | Out-Null
-
-    Write-Host "  SVG: 1 tenant, $($workplaces.Count) workplaces" -ForegroundColor DarkGray
-    return $svg
+    Complete-AdMap -Map $m -Bottom $y -Source 'UserInformation' -MapLabel 'Organisation' -FileName 'Entra ID - Organization Department Officelocation chart' -RemovePattern '*Organization*.svg' -SourceFolder $SourceFolder
 }

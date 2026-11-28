@@ -15,24 +15,26 @@ function Build-EntraSvgMaps {
     $svgDir = Join-Path $SourceFolder 'Report\svg'
     if (Test-Path $svgDir) { Get-ChildItem -Path $svgDir -Filter '*.svg' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue }
 
-    Build-KpiDashboardSvg         -SourceFolder $SourceFolder | Out-Null   # KPI charts (Excel graphs as doughnuts)
-    Build-LicenceMapSvg           -SourceFolder $SourceFolder | Out-Null   # licences
-    Build-OrgMapSvg               -SourceFolder $SourceFolder | Out-Null   # organisation
-    Build-GroupsMapSvg            -SourceFolder $SourceFolder | Out-Null   # groups by category + mail
-    Build-GroupOwnerMapSvg        -SourceFolder $SourceFolder | Out-Null   # group ownership
-    Build-GroupDeptListSvg        -SourceFolder $SourceFolder | Out-Null   # group -> department (list)
-    Build-GroupDeptMatrixSvg      -SourceFolder $SourceFolder | Out-Null   # group x department (matrix)
-    Build-ConditionalAccessMapSvg -SourceFolder $SourceFolder | Out-Null   # CA policies
-    Build-AppRegMapSvg            -SourceFolder $SourceFolder | Out-Null   # app registrations
-    Build-EnterpriseAppMapSvg     -SourceFolder $SourceFolder | Out-Null   # enterprise apps (SSO)
-    Build-DomainMapSvg            -SourceFolder $SourceFolder | Out-Null   # verified domains
-    Build-RbacMapSvg              -SourceFolder $SourceFolder | Out-Null   # RBAC roles (bands)
-    Build-RbacMatrixSvg           -SourceFolder $SourceFolder | Out-Null   # RBAC role x principal matrix
-    Build-UsersMapSvg             -SourceFolder $SourceFolder | Out-Null   # user breakdowns
-    Build-PasswordResetMapSvg     -SourceFolder $SourceFolder | Out-Null   # SSPR configuration
-    Build-LimitsMapSvg            -SourceFolder $SourceFolder | Out-Null   # service limits & recommendations
+    Build-KpiDashboardSvg         -SourceFolder $SourceFolder | Out-Null   # dashboard (headline figures + area cards)
     Build-OverviewMapSvg          -SourceFolder $SourceFolder -Style hub  | Out-Null   # one-page overview (hub)
-    Build-OverviewMapSvg          -SourceFolder $SourceFolder -Style tree | Out-Null   # full expanded tree
+    Build-OverviewMapSvg          -SourceFolder $SourceFolder -Style tree | Out-Null   # overview index
+    Build-UsersMapSvg             -SourceFolder $SourceFolder | Out-Null   # users
+    Build-LicenceMapSvg           -SourceFolder $SourceFolder | Out-Null   # licences
+    Build-OrgMapSvg               -SourceFolder $SourceFolder | Out-Null   # department x office heat map
+    Build-GroupsMapSvg            -SourceFolder $SourceFolder | Out-Null   # groups
+    Build-GroupOwnerMapSvg        -SourceFolder $SourceFolder | Out-Null   # group owners
+    Build-GroupDeptMapSvg         -SourceFolder $SourceFolder | Out-Null   # largest groups x departments heat map
+    Build-ConditionalAccessMapSvg -SourceFolder $SourceFolder | Out-Null   # Conditional Access
+    Build-RbacMapSvg              -SourceFolder $SourceFolder | Out-Null   # directory roles by category
+    Build-RbacPrivilegedMapSvg    -SourceFolder $SourceFolder | Out-Null   # privileged access
+    Build-AppRegMapSvg            -SourceFolder $SourceFolder | Out-Null   # app registrations
+    Build-EnterpriseAppMapSvg     -SourceFolder $SourceFolder | Out-Null   # enterprise apps
+    Build-DomainMapSvg            -SourceFolder $SourceFolder | Out-Null   # domains (+ mail records)
+    Build-PasswordResetMapSvg     -SourceFolder $SourceFolder | Out-Null   # SSPR
+    Build-LimitsMapSvg            -SourceFolder $SourceFolder | Out-Null   # service limits
+
+    # links between the maps (cards on the dashboard, hub and overview index)
+    Set-AdMapLinks -SvgDir $svgDir
 
     return (Join-Path $SourceFolder 'Report\svg')
 }

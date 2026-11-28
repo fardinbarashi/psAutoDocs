@@ -1,0 +1,1966 @@
+﻿{
+  "About": "Texts and rules for the 'Entra ID recommendations' report (Word, Excel, map and JSON). Each entry under Rules is checked against the export; {0} is the number of objects found and {1} an extra value (share, threshold, list). Edit the texts freely; Severity is CRITICAL, HIGH, MEDIUM or INFO.",
+  "Text": {
+    "FileName": {
+      "sv": "Rekommendation",
+      "en": "Recommendation"
+    },
+    "DocType": {
+      "sv": "Rekommendationer",
+      "en": "Recommendations"
+    },
+    "Intro_H": {
+      "sv": "Inledning",
+      "en": "Introduction"
+    },
+    "Intro_p1": {
+      "sv": "Detta dokument samlar rekommendationer för Microsoft Entra ID i {0}: felkonfigurationer, säkerhetsbrister och förbättringar. Underlaget kommer från samma export som systemdokumentationen och, om den har körts, från jakten efter missbrukade app-credentials (workload identity hunt).",
+      "en": "This document collects recommendations for Microsoft Entra ID in {0}: misconfigurations, security gaps and improvements. The input is the same export as the system documentation and, when it has been run, the workload identity hunt for abused app credentials."
+    },
+    "Intro_p2": {
+      "sv": "Rekommendationerna är prioriterade efter allvarlighetsgrad. Varje rekommendation har ett fynd, en åtgärd och en referens till Microsoft Learn. Detaljerna (alla berörda objekt) finns i Excel-filen med samma namn.",
+      "en": "The recommendations are ranked by severity. Each one has a finding, an action and a reference to Microsoft Learn. The details (every affected object) are in the Excel file with the same name."
+    },
+    "Intro_p3": {
+      "sv": "Exporten: {0}. Genererad: {1}.",
+      "en": "Export: {0}. Generated: {1}."
+    },
+    "Summary_H": {
+      "sv": "Sammanfattning",
+      "en": "Summary"
+    },
+    "Summary_p": {
+      "sv": "Antal rekommendationer och fynd per allvarlighetsgrad.",
+      "en": "Number of recommendations and findings per severity."
+    },
+    "Summary_Area": {
+      "sv": "Antal rekommendationer per område.",
+      "en": "Number of recommendations per area."
+    },
+    "Prio_H": {
+      "sv": "Prioriterade åtgärder",
+      "en": "Priority actions"
+    },
+    "Prio_p": {
+      "sv": "Rekommendationer med allvarlighetsgrad Kritisk eller Hög. Börja här.",
+      "en": "Recommendations with severity Critical or High. Start here."
+    },
+    "Prio_None": {
+      "sv": "Inga rekommendationer med allvarlighetsgrad Kritisk eller Hög hittades.",
+      "en": "No recommendations with severity Critical or High were found."
+    },
+    "Impr_H": {
+      "sv": "Rekommendationer per område",
+      "en": "Recommendations per area"
+    },
+    "Impr_p": {
+      "sv": "Alla rekommendationer, grupperade per område.",
+      "en": "All recommendations, grouped by area."
+    },
+    "Finding": {
+      "sv": "Fynd",
+      "en": "Finding"
+    },
+    "Recommendation": {
+      "sv": "Åtgärd",
+      "en": "Action"
+    },
+    "Reference": {
+      "sv": "Referens",
+      "en": "Reference"
+    },
+    "Severity": {
+      "sv": "Allvarlighetsgrad",
+      "en": "Severity"
+    },
+    "Area": {
+      "sv": "Område",
+      "en": "Area"
+    },
+    "Count": {
+      "sv": "Antal",
+      "en": "Count"
+    },
+    "Proposal": {
+      "sv": "Rekommendation",
+      "en": "Recommendation"
+    },
+    "Total": {
+      "sv": "Totalt",
+      "en": "Total"
+    },
+    "Next_H": {
+      "sv": "Nästa steg",
+      "en": "Next steps"
+    },
+    "Next_p1": {
+      "sv": "Gå igenom de prioriterade åtgärderna och utse en ansvarig för varje rekommendation.",
+      "en": "Go through the priority actions and name an owner for each recommendation."
+    },
+    "Next_p2": {
+      "sv": "Kör Autodoc igen efter åtgärderna och jämför med detta dokument.",
+      "en": "Run Autodoc again after the changes and compare with this document."
+    },
+    "Next_p3": {
+      "sv": "Rekommendationerna bygger på den data som exporten innehåller. Kontroller som kräver mer behörighet eller licens (till exempel Identity Protection) visas bara när datan finns.",
+      "en": "The recommendations are based on the data in the export. Checks that need more permissions or licences (for example Identity Protection) only show when the data is there."
+    },
+    "NoData": {
+      "sv": "Ingen data i exporten för detta område.",
+      "en": "No data in the export for this area."
+    },
+    "Map_Title": {
+      "sv": "Rekommendationer Entra ID",
+      "en": "Entra ID recommendations"
+    },
+    "Map_Legend": {
+      "sv": "Färg = högsta allvarlighetsgrad i området.",
+      "en": "Colour = highest severity in the area."
+    },
+    "Sev_CRITICAL": {
+      "sv": "Kritisk",
+      "en": "Critical"
+    },
+    "Sev_HIGH": {
+      "sv": "Hög",
+      "en": "High"
+    },
+    "Sev_MEDIUM": {
+      "sv": "Medel",
+      "en": "Medium"
+    },
+    "Sev_INFO": {
+      "sv": "Info",
+      "en": "Info"
+    },
+    "Sev_OK": {
+      "sv": "Inga rekommendationer",
+      "en": "No recommendations"
+    },
+    "Console_Done": {
+      "sv": "Rekommendation är klar: Word, Excel och karta.",
+      "en": "Recommendation is ready: Word, Excel and map."
+    },
+    "Object": {
+      "sv": "Objekt",
+      "en": "Object"
+    },
+    "Detail": {
+      "sv": "Detalj",
+      "en": "Detail"
+    },
+    "Sheet_Summary": {
+      "sv": "Sammanfattning",
+      "en": "Summary"
+    },
+    "Sheet_Proposals": {
+      "sv": "Rekommendationer",
+      "en": "Recommendations"
+    },
+    "Sheet_Objects": {
+      "sv": "Berörda objekt",
+      "en": "Affected objects"
+    },
+    "Chart_Areas": {
+      "sv": "Förslag per område och allvarlighetsgrad",
+      "en": "Proposals per area and severity"
+    },
+    "Excel_Note": {
+      "sv": "Underlag: export {0}. Regler och texter: Entra\\Config\\Recommendations.json.",
+      "en": "Source: export {0}. Rules and texts: Entra\\Config\\Recommendations.json."
+    },
+    "Manual_H": {
+      "sv": "Manuella kontroller",
+      "en": "Manual checks"
+    },
+    "Manual_p": {
+      "sv": "Följande inställningar går inte att läsa via Microsoft Graph och behöver kontrolleras i portalen.",
+      "en": "These settings cannot be read through Microsoft Graph and need checking in the portal."
+    },
+    "Where": {
+      "sv": "Var",
+      "en": "Where"
+    },
+    "Why": {
+      "sv": "Varför",
+      "en": "Why"
+    },
+    "Sheet_Manual": {
+      "sv": "Manuella kontroller",
+      "en": "Manual checks"
+    },
+    "Cover_Eyebrow": {
+      "sv": "Rekommendation",
+      "en": "Recommendation"
+    },
+    "Cover_Sub": {
+      "sv": "Förslag och rekommendationer",
+      "en": "Suggestions and recommendations"
+    },
+    "Cover_Scope": {
+      "sv": "Microsoft Entra ID",
+      "en": "Microsoft Entra ID"
+    },
+    "Cover_File": {
+      "sv": "Fil",
+      "en": "File"
+    },
+    "Cover_Customer": {
+      "sv": "Kund",
+      "en": "Customer"
+    },
+    "Cover_Tenant": {
+      "sv": "Tenant",
+      "en": "Tenant"
+    },
+    "Cover_Basis": {
+      "sv": "Underlag",
+      "en": "Basis"
+    },
+    "Cover_By": {
+      "sv": "Upprättad av",
+      "en": "Prepared by"
+    },
+    "Cover_Class": {
+      "sv": "Informationsklass",
+      "en": "Classification"
+    },
+    "Cover_ClassDefault": {
+      "sv": "[Konfidentiell]",
+      "en": "[Confidential]"
+    },
+    "Cover_Brief": {
+      "sv": "Rekommendationer i korthet",
+      "en": "Recommendations at a glance"
+    },
+    "Cover_Belongs": {
+      "sv": "Hör till Systemdokumentation Entra ID",
+      "en": "Belongs to the Entra ID system documentation"
+    },
+    "Brief_Total": {
+      "sv": "totalt",
+      "en": "in total"
+    },
+    "Sum_Auto": {
+      "sv": "Genomgången gav {0} rekommendationer, varav {1} med hög prioritet.",
+      "en": "The review produced {0} recommendations, {1} of them high priority."
+    },
+    "High_H": {
+      "sv": "Hög prioritet",
+      "en": "High priority"
+    },
+    "Area_H": {
+      "sv": "Per område",
+      "en": "Per area"
+    },
+    "Card_Finding": {
+      "sv": "Iakttagelse",
+      "en": "Finding"
+    },
+    "Card_Rec": {
+      "sv": "Rekommendation",
+      "en": "Recommendation"
+    },
+    "Card_Objects": {
+      "sv": "Berörda",
+      "en": "Affected"
+    },
+    "Card_More": {
+      "sv": "och {0} till",
+      "en": "and {0} more"
+    },
+    "Card_ReadMore": {
+      "sv": "Läs mer",
+      "en": "Read more"
+    },
+    "Card_InExcel": {
+      "sv": "Alla berörda objekt finns i Excel-filen, fliken Berörda objekt.",
+      "en": "Every affected object is in the Excel file, sheet Affected objects."
+    },
+    "Col_Status": {
+      "sv": "Status",
+      "en": "Status"
+    },
+    "Col_Owner": {
+      "sv": "Ansvarig",
+      "en": "Owner"
+    },
+    "Col_Done": {
+      "sv": "Klart",
+      "en": "Done"
+    },
+    "Col_Link": {
+      "sv": "Länk",
+      "en": "Link"
+    },
+    "Status_NotStarted": {
+      "sv": "Ej påbörjad",
+      "en": "Not started"
+    },
+    "Status_InProgress": {
+      "sv": "Pågår",
+      "en": "In progress"
+    },
+    "Status_Done": {
+      "sv": "Klar",
+      "en": "Done"
+    },
+    "Status_Accepted": {
+      "sv": "Accepterad risk",
+      "en": "Risk accepted"
+    },
+    "List_Sub": {
+      "sv": "Alla {0}, sorterade efter prioritet · kolumnerna Status, Ansvarig och Klart fylls i av kunden och följer med när filen delas",
+      "en": "All {0}, sorted by priority · the Status, Owner and Done columns are filled in by the customer and travel with the file"
+    },
+    "List_Note": {
+      "sv": "Status är en lista: Ej påbörjad · Pågår · Klar · Accepterad risk. Raden blir grön när Status = Klar.",
+      "en": "Status is a list: Not started · In progress · Done · Risk accepted. The row turns green when Status = Done."
+    },
+    "Back_Summary": {
+      "sv": "← Sammanfattning",
+      "en": "← Summary"
+    },
+    "Created": {
+      "sv": "Skapad {0}",
+      "en": "Created {0}"
+    },
+    "Basis_Line": {
+      "sv": "underlag: export {0}",
+      "en": "basis: export {0}"
+    },
+    "Kpi_Areas": {
+      "sv": "{0} områden",
+      "en": "{0} areas"
+    },
+    "Kpi_High": {
+      "sv": "åtgärda först",
+      "en": "act first"
+    },
+    "Kpi_Medium": {
+      "sv": "planera in",
+      "en": "plan in"
+    },
+    "Kpi_Info": {
+      "sv": "att känna till",
+      "en": "good to know"
+    },
+    "Tabs_H": {
+      "sv": "Flikar",
+      "en": "Sheets"
+    },
+    "Tab_List": {
+      "sv": "Rekommendationer – alla {0}, en rad var →",
+      "en": "Recommendations – all {0}, one row each →"
+    },
+    "Tab_Objects": {
+      "sv": "Berörda objekt – en rad per objekt →",
+      "en": "Affected objects – one row per object →"
+    },
+    "Tab_Manual": {
+      "sv": "Manuella kontroller →",
+      "en": "Manual checks →"
+    },
+    "Objects_Sub": {
+      "sv": "En rad per objekt bakom varje rekommendation",
+      "en": "One row per object behind each recommendation"
+    },
+    "Manual_Sub": {
+      "sv": "Inställningar som Graph inte kan läsa och som kontrolleras i respektive portal",
+      "en": "Settings Graph cannot read, checked in each portal"
+    }
+  },
+  "Areas": {
+    "Users": {
+      "sv": "Användare och MFA",
+      "en": "Users and MFA"
+    },
+    "PrivilegedAccess": {
+      "sv": "Privilegierad åtkomst",
+      "en": "Privileged access"
+    },
+    "ConditionalAccess": {
+      "sv": "Conditional Access",
+      "en": "Conditional Access"
+    },
+    "Authentication": {
+      "sv": "Autentisering och lösenord",
+      "en": "Authentication and passwords"
+    },
+    "ExternalCollaboration": {
+      "sv": "Gäster och externt samarbete",
+      "en": "Guests and external collaboration"
+    },
+    "AppConsent": {
+      "sv": "Appmedgivanden (consent)",
+      "en": "App consent"
+    },
+    "AppRegistrations": {
+      "sv": "App registrations",
+      "en": "App registrations"
+    },
+    "EnterpriseApps": {
+      "sv": "Enterprise apps",
+      "en": "Enterprise apps"
+    },
+    "Devices": {
+      "sv": "Enheter",
+      "en": "Devices"
+    },
+    "PasswordReset": {
+      "sv": "Lösenordsåterställning (SSPR)",
+      "en": "Password reset (SSPR)"
+    },
+    "Groups": {
+      "sv": "Grupper",
+      "en": "Groups"
+    },
+    "TenantSettings": {
+      "sv": "Tenant-inställningar och partners",
+      "en": "Tenant settings and partners"
+    },
+    "Licenses": {
+      "sv": "Licenser",
+      "en": "Licenses"
+    }
+  },
+  "Rules": {
+    "MFA_PASSWORD_ONLY": {
+      "Area": "Users",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Användare utan MFA-metod",
+        "en": "Users without an MFA method"
+      },
+      "Finding": {
+        "sv": "{0} aktiva medlemskonton har bara lösenord registrerat ({1} av de aktiva medlemmarna).",
+        "en": "{0} enabled member accounts have only a password registered ({1} of the enabled members)."
+      },
+      "Recommendation": {
+        "sv": "Kräv registrering av en stark metod (Microsoft Authenticator, FIDO2/passkey) och tvinga MFA med Conditional Access för alla användare.",
+        "en": "Require registration of a strong method (Microsoft Authenticator, FIDO2/passkey) and enforce MFA with Conditional Access for all users."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods-manage"
+    },
+    "USERS_DISABLED_LICENSED": {
+      "Area": "Users",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Inaktiverade konton med licens",
+        "en": "Disabled accounts with licences"
+      },
+      "Finding": {
+        "sv": "{0} inaktiverade konton har fortfarande licenser tilldelade.",
+        "en": "{0} disabled accounts still have licences assigned."
+      },
+      "Recommendation": {
+        "sv": "Ta bort licenserna från inaktiverade konton (gärna via gruppbaserad licensiering) och radera konton som inte längre behövs.",
+        "en": "Remove the licences from disabled accounts (preferably through group-based licensing) and delete accounts that are no longer needed."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/license-users-groups"
+    },
+    "GUESTS_REVIEW": {
+      "Area": "Users",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Gästkonton att granska",
+        "en": "Guest accounts to review"
+      },
+      "Finding": {
+        "sv": "Det finns {0} gästkonton ({1} av alla konton).",
+        "en": "There are {0} guest accounts ({1} of all accounts)."
+      },
+      "Recommendation": {
+        "sv": "Inför återkommande åtkomstgranskningar (access reviews) för gäster och ta bort gäster som inte används.",
+        "en": "Set up recurring access reviews for guests and remove guests that are not in use."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview"
+    },
+    "GA_TOO_MANY": {
+      "Area": "PrivilegedAccess",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "För många globala administratörer",
+        "en": "Too many Global Administrators"
+      },
+      "Finding": {
+        "sv": "{0} aktiva tilldelningar av rollen Global Administrator (Microsoft rekommenderar färre än {1}).",
+        "en": "{0} active Global Administrator assignments (Microsoft recommends fewer than {1})."
+      },
+      "Recommendation": {
+        "sv": "Minska antalet globala administratörer, använd mindre privilegierade roller för det dagliga arbetet och behåll två nödkonton (break glass).",
+        "en": "Reduce the number of Global Administrators, use less privileged roles for daily work and keep two emergency access (break glass) accounts."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/best-practices"
+    },
+    "GA_TOO_FEW": {
+      "Area": "PrivilegedAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "För få globala administratörer",
+        "en": "Too few Global Administrators"
+      },
+      "Finding": {
+        "sv": "Bara {0} aktiv tilldelning av rollen Global Administrator.",
+        "en": "Only {0} active Global Administrator assignment."
+      },
+      "Recommendation": {
+        "sv": "Ha minst två globala administratörer, varav nödkonton (break glass) som är undantagna från vanliga CA-policyer.",
+        "en": "Keep at least two Global Administrators, including emergency access (break glass) accounts excluded from regular CA policies."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access"
+    },
+    "PIM_NOT_USED": {
+      "Area": "PrivilegedAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Privilegierade roller är permanent aktiva",
+        "en": "Privileged roles are permanently active"
+      },
+      "Finding": {
+        "sv": "{0} privilegierade rolltilldelningar är permanent aktiva, mot {1} berättigade (eligible) i PIM.",
+        "en": "{0} privileged role assignments are permanently active, against {1} eligible in PIM."
+      },
+      "Recommendation": {
+        "sv": "Gör privilegierade roller berättigade (eligible) i Privileged Identity Management med aktivering vid behov, MFA och godkännande.",
+        "en": "Make privileged roles eligible in Privileged Identity Management with just-in-time activation, MFA and approval."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"
+    },
+    "PRIV_SERVICE_PRINCIPAL": {
+      "Area": "PrivilegedAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Service principals med privilegierade roller",
+        "en": "Service principals with privileged roles"
+      },
+      "Finding": {
+        "sv": "{0} privilegierade rolltilldelningar går till service principals.",
+        "en": "{0} privileged role assignments are held by service principals."
+      },
+      "Recommendation": {
+        "sv": "Kontrollera att varje app behöver rollen, begränsa med administrativa enheter eller smalare roller och skydda appens credentials.",
+        "en": "Check that each app needs the role, narrow it with administrative units or smaller roles, and protect the app's credentials."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/best-practices"
+    },
+    "CA_NO_MFA_ALL": {
+      "Area": "ConditionalAccess",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Ingen CA-policy kräver MFA för alla användare",
+        "en": "No CA policy requires MFA for all users"
+      },
+      "Finding": {
+        "sv": "Ingen aktiverad Conditional Access-policy kräver MFA eller autentiseringsstyrka för alla användare.",
+        "en": "No enabled Conditional Access policy requires MFA or an authentication strength for all users."
+      },
+      "Recommendation": {
+        "sv": "Skapa en policy som kräver MFA (helst phishing-resistent autentiseringsstyrka) för alla användare och alla appar, med undantag bara för nödkonton.",
+        "en": "Create a policy that requires MFA (preferably a phishing-resistant authentication strength) for all users and all apps, excluding only emergency accounts."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength"
+    },
+    "CA_LEGACY_AUTH": {
+      "Area": "ConditionalAccess",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Äldre autentisering blockeras inte",
+        "en": "Legacy authentication is not blocked"
+      },
+      "Finding": {
+        "sv": "Ingen aktiverad Conditional Access-policy blockerar äldre autentisering (Exchange ActiveSync och andra klienter).",
+        "en": "No enabled Conditional Access policy blocks legacy authentication (Exchange ActiveSync and other clients)."
+      },
+      "Recommendation": {
+        "sv": "Blockera äldre autentisering med en Conditional Access-policy. Äldre protokoll kan inte göra MFA.",
+        "en": "Block legacy authentication with a Conditional Access policy. Legacy protocols cannot do MFA."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication"
+    },
+    "CA_RISK_POLICIES": {
+      "Area": "ConditionalAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Inga riskbaserade policyer",
+        "en": "No risk-based policies"
+      },
+      "Finding": {
+        "sv": "Ingen aktiverad Conditional Access-policy använder inloggningsrisk eller användarrisk.",
+        "en": "No enabled Conditional Access policy uses sign-in risk or user risk."
+      },
+      "Recommendation": {
+        "sv": "Om licensen finns (Entra ID P2): kräv MFA vid medel/hög inloggningsrisk och säkert lösenordsbyte vid hög användarrisk.",
+        "en": "When licensed (Entra ID P2): require MFA for medium/high sign-in risk and a secure password change for high user risk."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-configure-risk-policies"
+    },
+    "CA_REPORT_ONLY": {
+      "Area": "ConditionalAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Policyer i report-only",
+        "en": "Policies in report-only"
+      },
+      "Finding": {
+        "sv": "{0} policyer står i report-only och skyddar inte.",
+        "en": "{0} policies are in report-only mode and do not protect."
+      },
+      "Recommendation": {
+        "sv": "Utvärdera report-only-policyerna i inloggningsloggarna och aktivera dem, eller ta bort dem.",
+        "en": "Evaluate the report-only policies in the sign-in logs and enable or remove them."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only"
+    },
+    "CA_DISABLED": {
+      "Area": "ConditionalAccess",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Avstängda policyer",
+        "en": "Disabled policies"
+      },
+      "Finding": {
+        "sv": "{0} policyer är avstängda.",
+        "en": "{0} policies are disabled."
+      },
+      "Recommendation": {
+        "sv": "Ta bort avstängda policyer som inte ska användas, så att policylistan blir lätt att granska.",
+        "en": "Remove disabled policies that will not be used, so the policy list stays easy to review."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/plan-conditional-access"
+    },
+    "CA_EXCLUSIONS": {
+      "Area": "ConditionalAccess",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Policyer med undantag",
+        "en": "Policies with exclusions"
+      },
+      "Finding": {
+        "sv": "{0} aktiverade policyer har undantag (användare, grupper, roller, appar eller platser).",
+        "en": "{0} enabled policies have exclusions (users, groups, roles, apps or locations)."
+      },
+      "Recommendation": {
+        "sv": "Granska undantagen regelbundet, till exempel med åtkomstgranskning av undantagsgrupperna.",
+        "en": "Review the exclusions regularly, for example with access reviews of the exclusion groups."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/plan-conditional-access"
+    },
+    "APP_HIGH_RISK": {
+      "Area": "AppRegistrations",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Appar med hög risk",
+        "en": "High-risk apps"
+      },
+      "Finding": {
+        "sv": "{0} app registrations har hög risk (utgångna credentials eller saknar ägare men har Graph-behörigheter).",
+        "en": "{0} app registrations are high risk (expired credentials, or no owner while holding Graph permissions)."
+      },
+      "Recommendation": {
+        "sv": "Utse ägare, ta bort utgångna credentials och minska behörigheterna till det som behövs.",
+        "en": "Assign owners, remove expired credentials and reduce permissions to what is needed."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity-platform/security-best-practices-for-app-registration"
+    },
+    "APP_NO_OWNER": {
+      "Area": "AppRegistrations",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "App registrations utan ägare",
+        "en": "App registrations without an owner"
+      },
+      "Finding": {
+        "sv": "{0} app registrations saknar ägare.",
+        "en": "{0} app registrations have no owner."
+      },
+      "Recommendation": {
+        "sv": "Utse minst två ägare per app så att någon ansvarar för credentials och behörigheter.",
+        "en": "Assign at least two owners per app so someone is responsible for credentials and permissions."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity-platform/security-best-practices-for-app-registration"
+    },
+    "APP_CRED_EXPIRED": {
+      "Area": "AppRegistrations",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Utgångna credentials",
+        "en": "Expired credentials"
+      },
+      "Finding": {
+        "sv": "{0} app registrations har utgångna secrets eller certifikat.",
+        "en": "{0} app registrations have expired secrets or certificates."
+      },
+      "Recommendation": {
+        "sv": "Ta bort utgångna credentials. Ta bort appen om den inte används.",
+        "en": "Remove expired credentials. Remove the app if it is not in use."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity-platform/security-best-practices-for-app-registration"
+    },
+    "APP_CRED_EXPIRING": {
+      "Area": "AppRegistrations",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Credentials som går ut inom 30 dagar",
+        "en": "Credentials expiring within 30 days"
+      },
+      "Finding": {
+        "sv": "{0} app registrations har credentials som går ut inom 30 dagar.",
+        "en": "{0} app registrations have credentials expiring within 30 days."
+      },
+      "Recommendation": {
+        "sv": "Förnya i tid och meddela ägarna, annars slutar integrationerna fungera.",
+        "en": "Renew in time and notify the owners, otherwise the integrations stop working."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity-platform/security-best-practices-for-app-registration"
+    },
+    "APP_SECRETS": {
+      "Area": "AppRegistrations",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Appar som använder client secrets",
+        "en": "Apps using client secrets"
+      },
+      "Finding": {
+        "sv": "{0} app registrations använder client secrets.",
+        "en": "{0} app registrations use client secrets."
+      },
+      "Recommendation": {
+        "sv": "Gå över till managed identity, workload identity federation eller certifikat. Blockera sedan nya secrets med en app management policy.",
+        "en": "Move to managed identities, workload identity federation or certificates. Then block new secrets with an app management policy."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview"
+    },
+    "EAPP_INACTIVE": {
+      "Area": "EnterpriseApps",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Oanvända appar med giltiga credentials",
+        "en": "Unused apps with valid credentials"
+      },
+      "Finding": {
+        "sv": "{0} enterprise apps från denna tenant har credentials men ingen inloggning på {1} dagar.",
+        "en": "{0} enterprise apps from this tenant have credentials but no sign-in for {1} days."
+      },
+      "Recommendation": {
+        "sv": "Ta bort credentials eller hela appen om den inte används. Oanvända credentials är ett vanligt mål.",
+        "en": "Remove the credentials, or the whole app, when it is not in use. Unused credentials are a common target."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity-platform/security-best-practices-for-app-registration"
+    },
+    "EAPP_ASSIGNMENT_NOT_REQUIRED": {
+      "Area": "EnterpriseApps",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "SSO-appar utan krav på tilldelning",
+        "en": "SSO apps without required assignment"
+      },
+      "Finding": {
+        "sv": "{0} SSO-appar från denna tenant kräver inte tilldelning, så alla användare kan logga in.",
+        "en": "{0} SSO apps from this tenant do not require assignment, so every user can sign in."
+      },
+      "Recommendation": {
+        "sv": "Slå på \"Assignment required\" och tilldela appen till grupper.",
+        "en": "Turn on \"Assignment required\" and assign the app to groups."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/assign-user-or-group-access-portal"
+    },
+    "SSPR_NOT_ALL": {
+      "Area": "PasswordReset",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "SSPR är inte påslaget för alla",
+        "en": "SSPR is not enabled for everyone"
+      },
+      "Finding": {
+        "sv": "Självbetjäning för lösenordsåterställning gäller: {1}.",
+        "en": "Self-service password reset scope: {1}."
+      },
+      "Recommendation": {
+        "sv": "Slå på SSPR för alla användare och använd den kombinerade registreringen för MFA och SSPR.",
+        "en": "Enable SSPR for all users and use combined registration for MFA and SSPR."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks"
+    },
+    "SSPR_FEW_METHODS": {
+      "Area": "PasswordReset",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Få metoder för lösenordsåterställning",
+        "en": "Few password reset methods"
+      },
+      "Finding": {
+        "sv": "Bara {0} metod är tillgänglig för användarna: {1}.",
+        "en": "Only {0} method is available to users: {1}."
+      },
+      "Recommendation": {
+        "sv": "Erbjud minst två metoder, med Microsoft Authenticator som förstahandsval.",
+        "en": "Offer at least two methods, with Microsoft Authenticator as the first choice."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks"
+    },
+    "SSPR_SECURITY_QUESTIONS": {
+      "Area": "PasswordReset",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Säkerhetsfrågor är påslagna",
+        "en": "Security questions are enabled"
+      },
+      "Finding": {
+        "sv": "Säkerhetsfrågor kan användas för att återställa lösenord.",
+        "en": "Security questions can be used to reset passwords."
+      },
+      "Recommendation": {
+        "sv": "Stäng av säkerhetsfrågor. De är den svagaste metoden.",
+        "en": "Turn off security questions. They are the weakest method."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-sspr-howitworks"
+    },
+    "GROUPS_NO_OWNER": {
+      "Area": "Groups",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Molngrupper utan ägare",
+        "en": "Cloud groups without an owner"
+      },
+      "Finding": {
+        "sv": "{0} molngrupper saknar ägare.",
+        "en": "{0} cloud groups have no owner."
+      },
+      "Recommendation": {
+        "sv": "Utse ägare så att medlemskap kan granskas, eller ta bort grupper som inte används.",
+        "en": "Assign owners so memberships can be reviewed, or remove groups that are not in use."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview"
+    },
+    "GROUPS_EMPTY": {
+      "Area": "Groups",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Tomma grupper",
+        "en": "Empty groups"
+      },
+      "Finding": {
+        "sv": "{0} grupper har inga medlemmar.",
+        "en": "{0} groups have no members."
+      },
+      "Recommendation": {
+        "sv": "Ta bort tomma grupper som inte används för behörigheter eller policyer.",
+        "en": "Remove empty groups that are not used for permissions or policies."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/users/groups-lifecycle"
+    },
+    "LICENSE_UNUSED": {
+      "Area": "Licenses",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Oanvända licenser",
+        "en": "Unused licences"
+      },
+      "Finding": {
+        "sv": "{0} köpta licenser är inte tilldelade.",
+        "en": "{0} purchased licences are not assigned."
+      },
+      "Recommendation": {
+        "sv": "Justera antalet vid nästa förnyelse eller tilldela licenserna.",
+        "en": "Adjust the quantity at the next renewal or assign the licences."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/license-users-groups"
+    },
+    "USERS_STALE": {
+      "Area": "Users",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Inaktiva användarkonton",
+        "en": "Inactive user accounts"
+      },
+      "Finding": {
+        "sv": "{0} aktiva medlemskonton har inte loggat in på {1} dagar.",
+        "en": "{0} enabled member accounts have not signed in for {1} days."
+      },
+      "Recommendation": {
+        "sv": "Inaktivera och ta sedan bort konton som inte används. Inför gärna en åtkomstgranskning för inaktiva konton.",
+        "en": "Disable and then delete accounts that are not in use. Consider an access review for inactive accounts."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-manage-inactive-user-accounts"
+    },
+    "GUESTS_STALE": {
+      "Area": "ExternalCollaboration",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Inaktiva gästkonton",
+        "en": "Inactive guest accounts"
+      },
+      "Finding": {
+        "sv": "{0} gästkonton har inte loggat in på {1} dagar eller har aldrig loggat in.",
+        "en": "{0} guest accounts have not signed in for {1} days or have never signed in."
+      },
+      "Recommendation": {
+        "sv": "Ta bort gäster som inte används och inför återkommande åtkomstgranskning av gäster.",
+        "en": "Remove guests that are not in use and set up recurring access reviews for guests."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/users/clean-up-stale-guest-accounts"
+    },
+    "USERS_PASSWORD_NEVER_EXPIRES": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Konton undantagna från lösenordsutgång",
+        "en": "Accounts exempt from password expiry"
+      },
+      "Finding": {
+        "sv": "{0} molnkonton har \"lösenordet går aldrig ut\" satt, trots att tenantens lösenordspolicy har utgång.",
+        "en": "{0} cloud accounts have \"password never expires\" set although the tenant password policy expires passwords."
+      },
+      "Recommendation": {
+        "sv": "Kontrollera att undantagen är medvetna (till exempel tjänstekonton) och att kontona har starka lösenord och MFA eller ersätts av managed identities.",
+        "en": "Check that the exemptions are deliberate (for example service accounts) and that the accounts have strong passwords and MFA, or replace them with managed identities."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/set-password-expiration-policy"
+    },
+    "ADMINS_NOT_MFA_REGISTERED": {
+      "Area": "PrivilegedAccess",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Administratörer utan registrerad MFA",
+        "en": "Administrators without MFA registered"
+      },
+      "Finding": {
+        "sv": "{0} administratörer har ingen MFA-metod registrerad.",
+        "en": "{0} administrators have no MFA method registered."
+      },
+      "Recommendation": {
+        "sv": "Kräv att alla administratörer registrerar en phishing-resistent metod (passkey/FIDO2 eller Windows Hello) innan rollen används.",
+        "en": "Require every administrator to register a phishing-resistant method (passkey/FIDO2 or Windows Hello) before using the role."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-admin-phish-resistant-mfa"
+    },
+    "ADMINS_SYNCED": {
+      "Area": "PrivilegedAccess",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Administratörer som synkas från lokala AD",
+        "en": "Administrators synced from on-premises AD"
+      },
+      "Finding": {
+        "sv": "{0} privilegierade rolltilldelningar går till konton som synkas från lokala AD.",
+        "en": "{0} privileged role assignments are held by accounts synced from on-premises AD."
+      },
+      "Recommendation": {
+        "sv": "Använd separata molnkonton (cloud-only) för administration, så att ett intrång i lokala AD inte ger kontroll över Entra ID.",
+        "en": "Use separate cloud-only accounts for administration, so a compromise of on-premises AD does not give control of Entra ID."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-planning"
+    },
+    "ADMINS_LICENSED": {
+      "Area": "PrivilegedAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Administratörskonton med licenser",
+        "en": "Administrator accounts with licences"
+      },
+      "Finding": {
+        "sv": "{0} konton med privilegierade roller har licenser (brevlåda, Teams och liknande), vilket tyder på att de också används för vardagsarbete.",
+        "en": "{0} accounts with privileged roles have licences (mailbox, Teams and similar), which suggests they are also used for daily work."
+      },
+      "Recommendation": {
+        "sv": "Använd separata adminkonton utan e-post och produktivitetslicenser. Vardagskontot ska inte ha administrativa roller.",
+        "en": "Use separate admin accounts without mail and productivity licences. The daily account should hold no admin roles."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/best-practices"
+    },
+    "EMERGENCY_ACCESS_MISSING": {
+      "Area": "PrivilegedAccess",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Inget nödkonto hittades",
+        "en": "No emergency access account found"
+      },
+      "Finding": {
+        "sv": "Inget konto med rollen Global Administrator är undantaget från alla aktiverade Conditional Access-policyer.",
+        "en": "No Global Administrator account is excluded from all enabled Conditional Access policies."
+      },
+      "Recommendation": {
+        "sv": "Skapa två nödkonton (break glass): molnkonton med Global Administrator, phishing-resistent MFA, undantagna från CA-policyerna och övervakade vid inloggning.",
+        "en": "Create two emergency access (break glass) accounts: cloud-only Global Administrators with phishing-resistant MFA, excluded from the CA policies and monitored on sign-in."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access"
+    },
+    "PRIV_ROLE_MANY_MEMBERS": {
+      "Area": "PrivilegedAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Privilegierade roller med många medlemmar",
+        "en": "Privileged roles with many members"
+      },
+      "Finding": {
+        "sv": "{0} privilegierade roller har fler än {1} aktiva medlemmar.",
+        "en": "{0} privileged roles have more than {1} active members."
+      },
+      "Recommendation": {
+        "sv": "Minska antalet medlemmar, använd mindre privilegierade roller eller administrativa enheter, och gör tilldelningarna berättigade (eligible) i PIM.",
+        "en": "Reduce the members, use less privileged roles or administrative units, and make the assignments eligible in PIM."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/best-practices"
+    },
+    "SYNC_ACCOUNTS_REVIEW": {
+      "Area": "TenantSettings",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Flera synkroniseringskonton",
+        "en": "Several directory synchronization accounts"
+      },
+      "Finding": {
+        "sv": "{0} konton har rollen Directory Synchronization Accounts.",
+        "en": "{0} accounts hold the Directory Synchronization Accounts role."
+      },
+      "Recommendation": {
+        "sv": "Kontrollera att varje konto hör till en synkserver som används. Ta bort konton från gamla eller avvecklade servrar.",
+        "en": "Check that each account belongs to a sync server in use. Remove accounts from old or retired servers."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-whatis"
+    },
+    "SYNC_STALE": {
+      "Area": "TenantSettings",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Synkroniseringen från lokala AD har stannat",
+        "en": "Directory synchronization has stopped"
+      },
+      "Finding": {
+        "sv": "Senaste synkroniseringen från lokala AD var {1} ({0} dagar sedan).",
+        "en": "The last synchronization from on-premises AD was {1} ({0} days ago)."
+      },
+      "Recommendation": {
+        "sv": "Kontrollera synkservern (Entra Connect / Cloud Sync) direkt. Ändringar i lokala AD, till exempel inaktiverade konton, når annars inte Entra ID.",
+        "en": "Check the sync server (Entra Connect / Cloud Sync) now. Otherwise changes in on-premises AD, such as disabled accounts, do not reach Entra ID."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sync-whatis"
+    },
+    "NO_BASELINE_PROTECTION": {
+      "Area": "ConditionalAccess",
+      "Severity": "CRITICAL",
+      "Title": {
+        "sv": "Varken Security Defaults eller Conditional Access",
+        "en": "Neither security defaults nor Conditional Access"
+      },
+      "Finding": {
+        "sv": "Security Defaults är avstängt och det finns ingen aktiverad Conditional Access-policy. Tenanten har inget grundskydd med MFA.",
+        "en": "Security defaults are off and there is no enabled Conditional Access policy. The tenant has no baseline MFA protection."
+      },
+      "Recommendation": {
+        "sv": "Slå på Security Defaults direkt, eller (med Entra ID P1) skapa Conditional Access-policyer för MFA och blockering av äldre autentisering.",
+        "en": "Turn on security defaults now or, with Entra ID P1, create Conditional Access policies for MFA and for blocking legacy authentication."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/security-defaults"
+    },
+    "SECURITY_DEFAULTS_WITH_P1": {
+      "Area": "ConditionalAccess",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Security Defaults används trots Entra ID P1",
+        "en": "Security defaults used despite Entra ID P1"
+      },
+      "Finding": {
+        "sv": "Tenanten har Entra ID P1 men skyddas av Security Defaults.",
+        "en": "The tenant has Entra ID P1 but is protected by security defaults."
+      },
+      "Recommendation": {
+        "sv": "Gå över till Conditional Access-policyer. De ger samma grundskydd men kan anpassas med undantag, platser och enhetskrav.",
+        "en": "Move to Conditional Access policies. They give the same baseline but can be tuned with exclusions, locations and device requirements."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/security-defaults"
+    },
+    "CA_NO_MFA_ADMINS": {
+      "Area": "ConditionalAccess",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Ingen CA-policy kräver MFA för administratörer",
+        "en": "No CA policy requires MFA for administrators"
+      },
+      "Finding": {
+        "sv": "Ingen aktiverad Conditional Access-policy kräver MFA för alla användare eller för administratörsrollerna.",
+        "en": "No enabled Conditional Access policy requires MFA for all users or for the administrator roles."
+      },
+      "Recommendation": {
+        "sv": "Skapa en policy som kräver phishing-resistent MFA för alla privilegierade roller.",
+        "en": "Create a policy that requires phishing-resistant MFA for all privileged roles."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-admin-phish-resistant-mfa"
+    },
+    "ADMINS_NO_PHISHING_RESISTANT": {
+      "Area": "ConditionalAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Administratörer kräver inte phishing-resistent MFA",
+        "en": "Administrators are not required to use phishing-resistant MFA"
+      },
+      "Finding": {
+        "sv": "Ingen aktiverad policy kräver autentiseringsstyrkan \"Phishing-resistant MFA\" för administratörsroller.",
+        "en": "No enabled policy requires the \"Phishing-resistant MFA\" authentication strength for administrator roles."
+      },
+      "Recommendation": {
+        "sv": "Kräv autentiseringsstyrkan Phishing-resistant MFA (passkey/FIDO2, Windows Hello, certifikat) för privilegierade roller.",
+        "en": "Require the Phishing-resistant MFA authentication strength (passkey/FIDO2, Windows Hello, certificate) for privileged roles."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-admin-phish-resistant-mfa"
+    },
+    "CA_DEVICE_CODE_NOT_BLOCKED": {
+      "Area": "ConditionalAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Device code flow blockeras inte",
+        "en": "Device code flow is not blocked"
+      },
+      "Finding": {
+        "sv": "Ingen aktiverad Conditional Access-policy blockerar device code flow, som ofta används i nätfiske.",
+        "en": "No enabled Conditional Access policy blocks the device code flow, which is often abused in phishing."
+      },
+      "Recommendation": {
+        "sv": "Blockera device code flow för alla användare och undanta bara de enheter eller konton som verkligen behöver det.",
+        "en": "Block the device code flow for all users and exclude only the devices or accounts that really need it."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-authentication-flows"
+    },
+    "CA_ADMIN_SIGNIN_FREQUENCY": {
+      "Area": "ConditionalAccess",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Ingen begränsad sessionslängd för administratörer",
+        "en": "No session lifetime limit for administrators"
+      },
+      "Finding": {
+        "sv": "Ingen aktiverad policy sätter inloggningsfrekvens (sign-in frequency) för administratörsroller.",
+        "en": "No enabled policy sets a sign-in frequency for administrator roles."
+      },
+      "Recommendation": {
+        "sv": "Sätt inloggningsfrekvens (till exempel 4-12 timmar) och icke beständiga webbläsarsessioner för administratörer.",
+        "en": "Set a sign-in frequency (for example 4-12 hours) and non-persistent browser sessions for administrators."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-session-lifetime"
+    },
+    "AUTH_WEAK_METHODS": {
+      "Area": "Authentication",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Svaga inloggningsmetoder är påslagna",
+        "en": "Weak sign-in methods are enabled"
+      },
+      "Finding": {
+        "sv": "Följande metoder är påslagna: {1}.",
+        "en": "These methods are enabled: {1}."
+      },
+      "Recommendation": {
+        "sv": "Stäng av SMS och röstsamtal där det går, eller begränsa dem till de användare som saknar alternativ. Använd Microsoft Authenticator eller passkeys.",
+        "en": "Turn off SMS and voice call where possible, or limit them to users without an alternative. Use Microsoft Authenticator or passkeys."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods-manage"
+    },
+    "AUTH_AUTHENTICATOR_OFF": {
+      "Area": "Authentication",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Microsoft Authenticator är avstängd",
+        "en": "Microsoft Authenticator is turned off"
+      },
+      "Finding": {
+        "sv": "Microsoft Authenticator är inte påslagen i policyn för autentiseringsmetoder.",
+        "en": "Microsoft Authenticator is not enabled in the authentication methods policy."
+      },
+      "Recommendation": {
+        "sv": "Slå på Microsoft Authenticator för alla användare.",
+        "en": "Turn on Microsoft Authenticator for all users."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods-manage"
+    },
+    "AUTH_PASSKEY_OFF": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Passkeys (FIDO2) är avstängda",
+        "en": "Passkeys (FIDO2) are turned off"
+      },
+      "Finding": {
+        "sv": "Passkeys/FIDO2 är inte påslaget, så användare kan inte registrera phishing-resistenta nycklar.",
+        "en": "Passkeys/FIDO2 are not enabled, so users cannot register phishing-resistant keys."
+      },
+      "Recommendation": {
+        "sv": "Slå på passkeys (FIDO2), minst för administratörer.",
+        "en": "Turn on passkeys (FIDO2), at least for administrators."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-passkeys-fido2"
+    },
+    "AUTH_REGISTRATION_CAMPAIGN_OFF": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Registreringskampanjen är avstängd",
+        "en": "The registration campaign is off"
+      },
+      "Finding": {
+        "sv": "Användare uppmanas inte att registrera Microsoft Authenticator vid inloggning.",
+        "en": "Users are not prompted to register Microsoft Authenticator at sign-in."
+      },
+      "Recommendation": {
+        "sv": "Slå på registreringskampanjen så att användare med svagare metoder flyttas till Authenticator.",
+        "en": "Turn on the registration campaign so users with weaker methods move to Authenticator."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-registration-campaign"
+    },
+    "AUTH_SYSTEM_PREFERRED_OFF": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Systemprefererad MFA är avstängd",
+        "en": "System-preferred MFA is off"
+      },
+      "Finding": {
+        "sv": "Systemprefererad MFA är inte påslagen.",
+        "en": "System-preferred MFA is not enabled."
+      },
+      "Recommendation": {
+        "sv": "Slå på systemprefererad MFA, så att den starkaste registrerade metoden används vid inloggning.",
+        "en": "Turn on system-preferred MFA, so the strongest registered method is used at sign-in."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods-manage"
+    },
+    "AUTH_POLICY_NOT_MIGRATED": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Äldre MFA/SSPR-policyer är inte migrerade",
+        "en": "Legacy MFA/SSPR policies are not migrated"
+      },
+      "Finding": {
+        "sv": "Migreringen till policyn för autentiseringsmetoder har status {1}.",
+        "en": "The migration to the authentication methods policy has status {1}."
+      },
+      "Recommendation": {
+        "sv": "Slutför migreringen så att alla metoder styrs från policyn för autentiseringsmetoder.",
+        "en": "Complete the migration so every method is managed in the authentication methods policy."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-authentication-methods-manage"
+    },
+    "PASSWORD_PROTECTION_CUSTOM": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Ingen egen lista med förbjudna lösenord",
+        "en": "No custom banned password list"
+      },
+      "Finding": {
+        "sv": "Lösenordsskyddet har ingen egen lista med förbjudna ord (till exempel företagsnamn och produkter).",
+        "en": "Password protection has no custom banned password list (for example company name and products)."
+      },
+      "Recommendation": {
+        "sv": "Lägg in företagsnamn, varumärken, orter och liknande i listan med förbjudna lösenord.",
+        "en": "Add company names, brands, locations and similar to the custom banned password list."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad"
+    },
+    "PASSWORD_PROTECTION_ONPREM": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Lösenordsskydd för lokala AD tvingas inte",
+        "en": "Password protection for on-premises AD is not enforced"
+      },
+      "Finding": {
+        "sv": "Tenanten synkar från lokala AD men lösenordsskyddet för lokala AD är {1}.",
+        "en": "The tenant syncs from on-premises AD but password protection for on-premises AD is {1}."
+      },
+      "Recommendation": {
+        "sv": "Installera Entra Password Protection i lokala AD och sätt läget till Enforce.",
+        "en": "Install Entra Password Protection in on-premises AD and set the mode to Enforce."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/authentication/concept-password-ban-bad-on-premises"
+    },
+    "PASSWORD_EXPIRY_ON": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Lösenord går ut",
+        "en": "Passwords expire"
+      },
+      "Finding": {
+        "sv": "{0} domäner har lösenordsutgång ({1}).",
+        "en": "{0} domains have password expiry ({1})."
+      },
+      "Recommendation": {
+        "sv": "Microsoft rekommenderar att lösenord inte går ut när MFA används. Sätt lösenorden att aldrig gå ut och fokusera på MFA och lösenordsskydd.",
+        "en": "Microsoft recommends that passwords do not expire when MFA is used. Set passwords to never expire and focus on MFA and password protection."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/set-password-expiration-policy"
+    },
+    "KMSI_SHOWN": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "\"Förbli inloggad?\" visas",
+        "en": "\"Stay signed in?\" is shown"
+      },
+      "Finding": {
+        "sv": "Frågan \"Förbli inloggad?\" visas vid inloggning.",
+        "en": "The \"Stay signed in?\" prompt is shown at sign-in."
+      },
+      "Recommendation": {
+        "sv": "Dölj frågan om datorer delas, och styr sessionslängden med Conditional Access i stället.",
+        "en": "Hide the prompt if computers are shared, and control session lifetime with Conditional Access instead."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/how-to-manage-stay-signed-in-prompt"
+    },
+    "IDLE_TIMEOUT_OFF": {
+      "Area": "Authentication",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Ingen tidsgräns för inaktiva sessioner i Microsoft 365 på webben",
+        "en": "No idle session timeout for Microsoft 365 on the web"
+      },
+      "Finding": {
+        "sv": "Ingen policy loggar ut inaktiva användare i Microsoft 365-apparna på webben.",
+        "en": "No policy signs out idle users in the Microsoft 365 web apps."
+      },
+      "Recommendation": {
+        "sv": "Slå på idle session timeout (till exempel 1-3 timmar), särskilt om datorer delas.",
+        "en": "Turn on idle session timeout (for example 1-3 hours), especially when computers are shared."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/idle-session-timeout-web-apps"
+    },
+    "GUEST_ACCESS_SAME_AS_MEMBERS": {
+      "Area": "ExternalCollaboration",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Gäster har samma åtkomst som medlemmar",
+        "en": "Guests have the same access as members"
+      },
+      "Finding": {
+        "sv": "Gästanvändare har samma läsrättigheter i katalogen som medlemmar.",
+        "en": "Guest users have the same directory read access as members."
+      },
+      "Recommendation": {
+        "sv": "Begränsa gästers åtkomst till \"Guest user access is restricted to properties and memberships of their own directory objects\".",
+        "en": "Restrict guest access to \"Guest user access is restricted to properties and memberships of their own directory objects\"."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/users/users-restrict-guest-permissions"
+    },
+    "GUEST_ACCESS_LIMITED": {
+      "Area": "ExternalCollaboration",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Gästers åtkomst kan begränsas mer",
+        "en": "Guest access can be restricted further"
+      },
+      "Finding": {
+        "sv": "Gäster har begränsad åtkomst (standard) men kan fortfarande se andra användare och grupper.",
+        "en": "Guests have limited access (the default) but can still see other users and groups."
+      },
+      "Recommendation": {
+        "sv": "Överväg den mest begränsade nivån, där gäster bara ser sina egna objekt.",
+        "en": "Consider the most restrictive level, where guests only see their own objects."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/users/users-restrict-guest-permissions"
+    },
+    "GUEST_INVITE_EVERYONE": {
+      "Area": "ExternalCollaboration",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Alla, även gäster, kan bjuda in gäster",
+        "en": "Everyone, including guests, can invite guests"
+      },
+      "Finding": {
+        "sv": "Inställningen för gästinbjudningar tillåter alla, inklusive gäster.",
+        "en": "The guest invite setting allows everyone, including guests."
+      },
+      "Recommendation": {
+        "sv": "Begränsa inbjudningar till administratörer och rollen Guest Inviter, eller minst till medlemmar.",
+        "en": "Limit invitations to admins and the Guest Inviter role, or at least to members."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/external-id/external-collaboration-settings-configure"
+    },
+    "GUEST_INVITE_MEMBERS": {
+      "Area": "ExternalCollaboration",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Alla medlemmar kan bjuda in gäster",
+        "en": "All members can invite guests"
+      },
+      "Finding": {
+        "sv": "Alla medlemmar (inklusive icke-administratörer) kan bjuda in gäster.",
+        "en": "All members (including non-admins) can invite guests."
+      },
+      "Recommendation": {
+        "sv": "Begränsa inbjudningar till administratörer och rollen Guest Inviter, och styr gäster med åtkomstgranskningar.",
+        "en": "Limit invitations to admins and the Guest Inviter role, and govern guests with access reviews."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/external-id/external-collaboration-settings-configure"
+    },
+    "SELF_SERVICE_SIGNUP": {
+      "Area": "ExternalCollaboration",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Självregistrering via e-post är påslagen",
+        "en": "Email self-service sign-up is enabled"
+      },
+      "Finding": {
+        "sv": "Personer med en e-postadress i era domäner kan gå med i tenanten på egen hand.",
+        "en": "People with an email address in your domains can join the tenant on their own."
+      },
+      "Recommendation": {
+        "sv": "Stäng av självregistrering (AllowEmailVerifiedUsersToJoinOrganization).",
+        "en": "Turn off self-service sign-up (AllowEmailVerifiedUsersToJoinOrganization)."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/users/directory-self-service-signup"
+    },
+    "USER_CONSENT_ALL": {
+      "Area": "AppConsent",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Användare kan ge medgivande till alla appar",
+        "en": "Users can consent to any app"
+      },
+      "Finding": {
+        "sv": "Användare får ge appar åtkomst till organisationens data utan att en administratör godkänner det.",
+        "en": "Users may give apps access to organisation data without an administrator approving it."
+      },
+      "Recommendation": {
+        "sv": "Tillåt bara medgivande för verifierade utgivare och lågriskbehörigheter, eller stäng av användarmedgivande och använd arbetsflödet för administratörsmedgivande.",
+        "en": "Allow consent only for verified publishers and low-risk permissions, or turn off user consent and use the admin consent workflow."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent"
+    },
+    "GROUP_OWNER_CONSENT": {
+      "Area": "AppConsent",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Gruppägare kan ge appar åtkomst till gruppdata",
+        "en": "Group owners can let apps access group data"
+      },
+      "Finding": {
+        "sv": "Gruppägare får ge appar åtkomst till data i sina grupper och team.",
+        "en": "Group owners may give apps access to data in their groups and teams."
+      },
+      "Recommendation": {
+        "sv": "Stäng av gruppägares medgivande eller begränsa det till en utvald grupp.",
+        "en": "Turn off group owner consent or limit it to a selected group."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent"
+    },
+    "ADMIN_CONSENT_WORKFLOW_OFF": {
+      "Area": "AppConsent",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Arbetsflödet för administratörsmedgivande är avstängt",
+        "en": "The admin consent workflow is off"
+      },
+      "Finding": {
+        "sv": "Användare kan inte begära godkännande när en app kräver administratörsmedgivande.",
+        "en": "Users cannot request approval when an app needs admin consent."
+      },
+      "Recommendation": {
+        "sv": "Slå på arbetsflödet för administratörsmedgivande och utse granskare.",
+        "en": "Turn on the admin consent workflow and assign reviewers."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-admin-consent-workflow"
+    },
+    "CONSENT_UNVERIFIED_PUBLISHER": {
+      "Area": "AppConsent",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Medgivanden till appar från overifierade utgivare",
+        "en": "Consent to apps from unverified publishers"
+      },
+      "Finding": {
+        "sv": "{0} appar från andra organisationer utan verifierad utgivare har fått åtkomst genom användarmedgivande.",
+        "en": "{0} apps from other organisations without a verified publisher have been granted access through user consent."
+      },
+      "Recommendation": {
+        "sv": "Granska apparna och behörigheterna. Ta bort medgivanden som inte behövs och begränsa användarmedgivande till verifierade utgivare.",
+        "en": "Review the apps and permissions. Remove consent that is not needed and limit user consent to verified publishers."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview"
+    },
+    "APP_DANGEROUS_PERMISSIONS": {
+      "Area": "AppRegistrations",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Appar som begär mycket kraftfulla behörigheter",
+        "en": "Apps requesting highly privileged permissions"
+      },
+      "Finding": {
+        "sv": "{0} app registrations begär applikationsbehörigheter som kan ge kontroll över tenanten eller all data.",
+        "en": "{0} app registrations request application permissions that can give control of the tenant or all data."
+      },
+      "Recommendation": {
+        "sv": "Kontrollera att behörigheterna behövs, ersätt med smalare behörigheter och skydda appens credentials särskilt noga.",
+        "en": "Check that the permissions are needed, replace them with narrower ones and protect the app's credentials carefully."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/graph/permissions-reference"
+    },
+    "DEVICE_JOIN_ALL": {
+      "Area": "Devices",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Alla användare kan ansluta enheter till Entra ID",
+        "en": "All users can join devices to Entra ID"
+      },
+      "Finding": {
+        "sv": "Alla användare får ansluta (Entra join) enheter.",
+        "en": "All users may Entra-join devices."
+      },
+      "Recommendation": {
+        "sv": "Begränsa till en grupp, till exempel IT, eller använd Autopilot.",
+        "en": "Limit it to a group, for example IT, or use Autopilot."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/devices/manage-device-identities"
+    },
+    "DEVICE_JOIN_NO_MFA": {
+      "Area": "Devices",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "MFA krävs inte för att registrera enheter",
+        "en": "MFA is not required to register devices"
+      },
+      "Finding": {
+        "sv": "Varken enhetsinställningen eller en Conditional Access-policy kräver MFA för att registrera eller ansluta enheter.",
+        "en": "Neither the device setting nor a Conditional Access policy requires MFA to register or join devices."
+      },
+      "Recommendation": {
+        "sv": "Kräv MFA med Conditional Access (user action \"Register or join devices\").",
+        "en": "Require MFA with Conditional Access (user action \"Register or join devices\")."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/devices/manage-device-identities"
+    },
+    "DEVICE_LAPS_OFF": {
+      "Area": "Devices",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Windows LAPS är avstängt",
+        "en": "Windows LAPS is off"
+      },
+      "Finding": {
+        "sv": "Windows LAPS (lokala administratörslösenord i Entra ID) är inte påslaget.",
+        "en": "Windows LAPS (local administrator passwords in Entra ID) is not enabled."
+      },
+      "Recommendation": {
+        "sv": "Slå på Windows LAPS så att lokala administratörslösenord blir unika och roteras.",
+        "en": "Turn on Windows LAPS so local administrator passwords are unique and rotated."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/devices/howto-manage-local-admin-passwords"
+    },
+    "USERS_CREATE_APPS": {
+      "Area": "TenantSettings",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Användare kan registrera appar",
+        "en": "Users can register apps"
+      },
+      "Finding": {
+        "sv": "Alla användare får skapa app registrations.",
+        "en": "All users may create app registrations."
+      },
+      "Recommendation": {
+        "sv": "Stäng av och låt rollen Application Developer eller IT skapa appar.",
+        "en": "Turn it off and let the Application Developer role or IT create apps."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/users-default-permissions"
+    },
+    "USERS_CREATE_TENANTS": {
+      "Area": "TenantSettings",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Användare kan skapa nya tenanter",
+        "en": "Users can create new tenants"
+      },
+      "Finding": {
+        "sv": "Alla användare får skapa nya Entra-tenanter.",
+        "en": "All users may create new Entra tenants."
+      },
+      "Recommendation": {
+        "sv": "Stäng av så att bara administratörer kan skapa tenanter.",
+        "en": "Turn it off so only administrators can create tenants."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/users-default-permissions"
+    },
+    "USERS_CREATE_SECURITY_GROUPS": {
+      "Area": "TenantSettings",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Användare kan skapa säkerhetsgrupper",
+        "en": "Users can create security groups"
+      },
+      "Finding": {
+        "sv": "Alla användare får skapa säkerhetsgrupper.",
+        "en": "All users may create security groups."
+      },
+      "Recommendation": {
+        "sv": "Stäng av om grupper ska skapas på ett styrt sätt.",
+        "en": "Turn it off if groups should be created in a controlled way."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/users-default-permissions"
+    },
+    "USERS_CREATE_M365_GROUPS": {
+      "Area": "TenantSettings",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Alla kan skapa Microsoft 365-grupper och team",
+        "en": "Everyone can create Microsoft 365 groups and teams"
+      },
+      "Finding": {
+        "sv": "Skapandet av Microsoft 365-grupper (och därmed team) är inte begränsat.",
+        "en": "Creation of Microsoft 365 groups (and so teams) is not restricted."
+      },
+      "Recommendation": {
+        "sv": "Begränsa till en grupp, eller inför namnpolicy, utgångspolicy och ägaransvar.",
+        "en": "Limit it to a group, or set a naming policy, an expiration policy and owner responsibility."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/microsoft-365/solutions/manage-creation-of-groups"
+    },
+    "BRANDING_MISSING": {
+      "Area": "TenantSettings",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Inget företagsanpassat inloggningsfönster",
+        "en": "No company branding on the sign-in page"
+      },
+      "Finding": {
+        "sv": "Inloggningssidan har ingen företagsanpassning (company branding).",
+        "en": "The sign-in page has no company branding."
+      },
+      "Recommendation": {
+        "sv": "Lägg in logotyp och text, så att användare lättare känner igen en falsk inloggningssida.",
+        "en": "Add a logo and text, so users more easily recognise a fake sign-in page."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/fundamentals/how-to-customize-branding"
+    },
+    "PARTNER_GDAP_GA": {
+      "Area": "TenantSettings",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Partner har Global Administrator via GDAP",
+        "en": "A partner has Global Administrator through GDAP"
+      },
+      "Finding": {
+        "sv": "{0} aktiva GDAP-relationer ger partnern rollen Global Administrator: {1}.",
+        "en": "{0} active GDAP relationships give the partner the Global Administrator role: {1}."
+      },
+      "Recommendation": {
+        "sv": "Begränsa partnerns roller till det som behövs och sätt ett slutdatum. Global Administrator ska bara användas undantagsvis.",
+        "en": "Limit the partner's roles to what is needed and set an end date. Global Administrator should only be used in exceptional cases."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/partner-center/customers/gdap-introduction"
+    },
+    "PARTNER_RELATIONSHIPS": {
+      "Area": "TenantSettings",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Partnerrelationer att granska",
+        "en": "Partner relationships to review"
+      },
+      "Finding": {
+        "sv": "Tenanten har {0} partnerrelationer: {1}.",
+        "en": "The tenant has {0} partner relationships: {1}."
+      },
+      "Recommendation": {
+        "sv": "Gå igenom vilka partners som har åtkomst och ta bort relationer som inte längre används.",
+        "en": "Review which partners have access and remove relationships no longer in use."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/partner-center/customers/gdap-introduction"
+    },
+    "READ_ERRORS": {
+      "Area": "TenantSettings",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Inställningar som inte kunde läsas",
+        "en": "Settings that could not be read"
+      },
+      "Finding": {
+        "sv": "{0} inställningar kunde inte läsas vid insamlingen: {1}. Kontrollerna för dem är överhoppade.",
+        "en": "{0} settings could not be read during collection: {1}. Their checks were skipped."
+      },
+      "Recommendation": {
+        "sv": "Kontrollera behörigheter och licens (vissa kräver Entra ID P1/P2) och kör insamlingen igen.",
+        "en": "Check permissions and licence (some need Entra ID P1/P2) and run the collection again."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/graph/permissions-reference"
+    },
+    "PIM_ACTIVATION_NO_MFA": {
+      "Area": "PrivilegedAccess",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Aktivering av adminroll kräver inte MFA",
+        "en": "Activating an admin role does not require MFA"
+      },
+      "Finding": {
+        "sv": "{0} privilegierade roller med berättigade tilldelningar kan aktiveras i PIM utan MFA eller autentiseringskontext.",
+        "en": "{0} privileged roles with eligible assignments can be activated in PIM without MFA or an authentication context."
+      },
+      "Recommendation": {
+        "sv": "Kräv MFA (helst en Conditional Access-autentiseringskontext med phishing-resistent MFA) vid aktivering i PIM-inställningarna för rollerna.",
+        "en": "Require MFA (preferably a Conditional Access authentication context with phishing-resistant MFA) on activation in the PIM settings for the roles."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings"
+    },
+    "PIM_ACTIVATION_NO_APPROVAL": {
+      "Area": "PrivilegedAccess",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Global admin aktiveras utan godkännande",
+        "en": "Global admin is activated without approval"
+      },
+      "Finding": {
+        "sv": "{0} av rollerna Global Administrator / Privileged Role Administrator kan aktiveras utan godkännande.",
+        "en": "{0} of the Global Administrator / Privileged Role Administrator roles can be activated without approval."
+      },
+      "Recommendation": {
+        "sv": "Kräv godkännande av en annan administratör när de mest privilegierade rollerna aktiveras.",
+        "en": "Require approval by another administrator when the most privileged roles are activated."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings"
+    },
+    "PIM_ACTIVATION_LONG": {
+      "Area": "PrivilegedAccess",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Lång aktiveringstid för adminroller",
+        "en": "Long activation time for admin roles"
+      },
+      "Finding": {
+        "sv": "{0} privilegierade roller kan vara aktiva längre än 8 timmar per aktivering.",
+        "en": "{0} privileged roles can stay active for more than 8 hours per activation."
+      },
+      "Recommendation": {
+        "sv": "Sätt maximal aktiveringstid till 8 timmar eller kortare (standard är 8 timmar).",
+        "en": "Set the maximum activation duration to 8 hours or less (the default is 8 hours)."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings"
+    },
+    "PIM_PERMANENT_ACTIVE_ALLOWED": {
+      "Area": "PrivilegedAccess",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Permanenta aktiva tilldelningar tillåts",
+        "en": "Permanent active assignments are allowed"
+      },
+      "Finding": {
+        "sv": "PIM tillåter permanent aktiv tilldelning för {0} av de mest privilegierade rollerna.",
+        "en": "PIM allows permanent active assignment for {0} of the most privileged roles."
+      },
+      "Recommendation": {
+        "sv": "Kräv slutdatum för aktiva tilldelningar och använd berättigade tilldelningar; undanta bara nödkonton.",
+        "en": "Require an end date for active assignments and use eligible assignments; exempt only emergency access accounts."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings"
+    },
+    "RISKY_USERS_OPEN": {
+      "Area": "Users",
+      "Severity": "HIGH",
+      "Title": {
+        "sv": "Riskfyllda användare som inte har hanterats",
+        "en": "Risky users that have not been handled"
+      },
+      "Finding": {
+        "sv": "{0} användare har risknivå kvar (atRisk eller confirmedCompromised) i Identity Protection.",
+        "en": "{0} users still have an open risk (atRisk or confirmedCompromised) in Identity Protection."
+      },
+      "Recommendation": {
+        "sv": "Utred användarna, återställ lösenord och återkalla sessioner, och markera sedan risken som åtgärdad eller avfärdad. Använd riskbaserad Conditional Access så att det sker automatiskt.",
+        "en": "Investigate the users, reset passwords and revoke sessions, then remediate or dismiss the risk. Use risk-based Conditional Access so this happens automatically."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-remediate-unblock"
+    },
+    "RISKY_USERS_NOT_READ": {
+      "Area": "Users",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Riskfyllda användare lästes inte",
+        "en": "Risky users were not read"
+      },
+      "Finding": {
+        "sv": "Tenanten har Entra ID P2 men inloggningen saknade behörigheten IdentityRiskyUser.Read.All, så riskfyllda användare kontrollerades inte.",
+        "en": "The tenant has Entra ID P2 but the sign-in did not hold IdentityRiskyUser.Read.All, so risky users were not checked."
+      },
+      "Recommendation": {
+        "sv": "Granska riskfyllda användare i Entra-portalen (Identity Protection).",
+        "en": "Review risky users in the Entra portal (Identity Protection)."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/graph/api/riskyuser-list"
+    },
+    "ACCESS_REVIEW_GUESTS": {
+      "Area": "ExternalCollaboration",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Gäster granskas inte",
+        "en": "Guests are not reviewed"
+      },
+      "Finding": {
+        "sv": "Tenanten har {0} gäster men ingen aktiv åtkomstgranskning (access review) omfattar gäster.",
+        "en": "The tenant has {0} guests but no active access review covers guests."
+      },
+      "Recommendation": {
+        "sv": "Skapa en återkommande åtkomstgranskning för gäster (t.ex. per kvartal) som tar bort åtkomst som inte bekräftas.",
+        "en": "Create a recurring access review for guests (for example quarterly) that removes access that is not confirmed."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview"
+    },
+    "ACCESS_REVIEW_ROLES": {
+      "Area": "PrivilegedAccess",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Adminroller granskas inte",
+        "en": "Admin roles are not reviewed"
+      },
+      "Finding": {
+        "sv": "Ingen aktiv åtkomstgranskning omfattar privilegierade roller.",
+        "en": "No active access review covers privileged roles."
+      },
+      "Recommendation": {
+        "sv": "Skapa en återkommande granskning av adminroller i PIM så att roller som inte behövs tas bort.",
+        "en": "Create a recurring review of admin roles in PIM so roles that are not needed are removed."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview"
+    },
+    "INTUNE_NO_COMPLIANCE": {
+      "Area": "Devices",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Inga efterlevnadspolicyer i Intune",
+        "en": "No compliance policies in Intune"
+      },
+      "Finding": {
+        "sv": "Intune hanterar {0} enheter men det finns inga efterlevnadspolicyer (compliance policies).",
+        "en": "Intune manages {0} devices but there are no compliance policies."
+      },
+      "Recommendation": {
+        "sv": "Skapa efterlevnadspolicyer per plattform (kryptering, OS-version, lösenord, Defender) och använd dem i Conditional Access.",
+        "en": "Create compliance policies per platform (encryption, OS version, password, Defender) and use them in Conditional Access."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/security/zero-trust/manage-devices-with-intune-require-compliance"
+    },
+    "CA_NO_COMPLIANT_DEVICE": {
+      "Area": "Devices",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Conditional Access kräver inte en godkänd enhet",
+        "en": "Conditional Access does not require a compliant device"
+      },
+      "Finding": {
+        "sv": "Det finns {0} efterlevnadspolicyer men ingen påslagen CA-policy kräver en enhet som följer kraven eller är hybrid-ansluten.",
+        "en": "There are {0} compliance policies but no enabled CA policy requires a compliant or hybrid joined device."
+      },
+      "Recommendation": {
+        "sv": "Kräv en godkänd (compliant) eller hybrid-ansluten enhet i Conditional Access, först för administratörer och sedan för alla.",
+        "en": "Require a compliant or hybrid joined device in Conditional Access, first for administrators and then for everyone."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance"
+    },
+    "INTUNE_NOT_ENCRYPTED": {
+      "Area": "Devices",
+      "Severity": "MEDIUM",
+      "Title": {
+        "sv": "Datorer utan diskkryptering",
+        "en": "Computers without disk encryption"
+      },
+      "Finding": {
+        "sv": "{0} Windows- eller macOS-datorer i Intune är inte krypterade.",
+        "en": "{0} Windows or macOS computers in Intune are not encrypted."
+      },
+      "Recommendation": {
+        "sv": "Slå på BitLocker (Windows) och FileVault (macOS) med Intune och spara återställningsnycklarna i Entra ID.",
+        "en": "Turn on BitLocker (Windows) and FileVault (macOS) with Intune and escrow the recovery keys in Entra ID."
+      },
+      "Reference": "https://learn.microsoft.com/mem/intune/protect/encrypt-devices"
+    },
+    "INTUNE_NONCOMPLIANT": {
+      "Area": "Devices",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Enheter som inte följer kraven",
+        "en": "Devices that are not compliant"
+      },
+      "Finding": {
+        "sv": "{0} enheter i Intune följer inte efterlevnadspolicyerna.",
+        "en": "{0} devices in Intune do not meet the compliance policies."
+      },
+      "Recommendation": {
+        "sv": "Gå igenom orsakerna per enhet och se till att Conditional Access blockerar enheter som inte följer kraven.",
+        "en": "Review the reasons per device and make sure Conditional Access blocks devices that are not compliant."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance"
+    },
+    "INTUNE_STALE": {
+      "Area": "Devices",
+      "Severity": "INFO",
+      "Title": {
+        "sv": "Enheter som inte har synkat på 90 dagar",
+        "en": "Devices that have not synced in 90 days"
+      },
+      "Finding": {
+        "sv": "{0} enheter i Intune har inte checkat in på över 90 dagar.",
+        "en": "{0} devices in Intune have not checked in for more than 90 days."
+      },
+      "Recommendation": {
+        "sv": "Rensa gamla enheter med en rensningsregel i Intune och ta bort dem i Entra ID.",
+        "en": "Clean up old devices with an Intune device clean-up rule and remove them from Entra ID."
+      },
+      "Reference": "https://learn.microsoft.com/en-us/intune/governance/configure-cleanup-rules"
+    }
+  },
+  "ManualChecks": [
+    {
+      "Title": {
+        "sv": "Tidsgräns för inaktivitet i Azure-portalen",
+        "en": "Idle timeout in the Azure portal"
+      },
+      "Why": {
+        "sv": "Loggar ut administratörer som lämnat portalen öppen.",
+        "en": "Signs out administrators who left the portal open."
+      },
+      "Where": {
+        "sv": "Azure-portalen > Inställningar (kugghjulet) > Sign out + notifications > Directory-level timeout",
+        "en": "Azure portal > Settings (gear) > Sign out + notifications > Directory-level timeout"
+      }
+    },
+    {
+      "Title": {
+        "sv": "Begränsa åtkomst till Entra admin center",
+        "en": "Restrict access to the Entra admin center"
+      },
+      "Why": {
+        "sv": "Hindrar vanliga användare från att bläddra i katalogen i portalen. Det är inget säkerhetsskydd mot API:er men minskar exponeringen.",
+        "en": "Stops regular users from browsing the directory in the portal. Not a protection against APIs, but it reduces exposure."
+      },
+      "Where": {
+        "sv": "Entra admin center > Users > User settings > Restrict access to Microsoft Entra admin center",
+        "en": "Entra admin center > Users > User settings > Restrict access to Microsoft Entra admin center"
+      }
+    },
+    {
+      "Title": {
+        "sv": "Äldre MFA-inställningar: betrodda IP-adresser och \"kom ihåg MFA\"",
+        "en": "Legacy MFA settings: trusted IPs and \"remember MFA\""
+      },
+      "Why": {
+        "sv": "Betrodda IP-adresser och \"remember MFA on trusted devices\" i den äldre MFA-portalen kan hoppa över MFA. Använd named locations och inloggningsfrekvens i Conditional Access i stället.",
+        "en": "Trusted IPs and \"remember MFA on trusted devices\" in the legacy MFA portal can skip MFA. Use named locations and sign-in frequency in Conditional Access instead."
+      },
+      "Where": {
+        "sv": "Entra admin center > Protection > Multifactor authentication > Additional cloud-based multifactor authentication settings",
+        "en": "Entra admin center > Protection > Multifactor authentication > Additional cloud-based multifactor authentication settings"
+      }
+    },
+    {
+      "Title": {
+        "sv": "Test av nödkonton",
+        "en": "Emergency account test"
+      },
+      "Why": {
+        "sv": "Nödkonton måste fungera när de behövs. Testa inloggning regelbundet och kontrollera att larm skickas.",
+        "en": "Emergency accounts must work when needed. Test sign-in regularly and check that alerts are sent."
+      },
+      "Where": {
+        "sv": "Logga in med nödkontot och kontrollera inloggningsloggen och larmet",
+        "en": "Sign in with the emergency account and check the sign-in log and the alert"
+      }
+    }
+  ]
+}

@@ -29,13 +29,27 @@ function Export-UserData {
             'jobTitle','department','officeLocation','companyName'
         ) -join ','
 
-        $users = Get-MgUser -All -Property $userProperties -ExpandProperty "manager(`$select=id,userPrincipalName,displayName)"
+        # a progress line per 1000 users while the pages arrive, so the terminal and the window show the work
+        $readCount = 0
+        $users = @(Get-MgUser -All -Property $userProperties -ExpandProperty "manager(`$select=id,userPrincipalName,displayName)" | ForEach-Object {
+            $readCount++
+            if ($readCount % 1000 -eq 0) { Write-Host "  Read $readCount users..." }
+            $_
+        })
+        Write-Host "  Read $($users.Count) users in total."
         if ($users -isnot [System.Collections.IEnumerable] -or $users -is [string]) { $users = @($users) }
 
-        $userData = foreach ($userObject in $users) {
-            Write-Host "Process user: $($userObject.UserPrincipalName)"
+        # authentication methods: 20 users per Graph batch request instead of one call per user
+        Write-Host "Get authentication methods ($($users.Count) users, 20 per Graph batch request)..."
+        $authRequests = @($users | Where-Object { $_.Id } | ForEach-Object { [pscustomobject]@{ Id = "$($_.Id)"; Url = "/users/$($_.Id)/authentication/methods" } })
+        $authResults = Invoke-AutodocGraphBatch -Requests $authRequests -ProgressLabel 'authentication methods' -ProgressUnit 'users'
 
-            $managerInfo = Get-ManagerInfo -User $userObject
+        $processed = 0
+        $userData = foreach ($userObject in $users) {
+            $processed++
+            if ($processed % 1000 -eq 0 -or $processed -eq $users.Count) { Write-Host "Progress: processing users $processed of $($users.Count) users" }
+
+            $managerInfo = Get-ManagerInfo -User $userObject -Expanded   # read with -ExpandProperty manager above
 
             $licenseNames = @()
             foreach ($lic in $userObject.AssignedLicenses) {
@@ -52,7 +66,7 @@ function Export-UserData {
             $licenseNames = $licenseNames | Sort-Object -Unique
             $planNames    = $planNames    | Sort-Object -Unique
 
-            $authInfo = Get-UserAuthenticationMethodInfo -UserId $userObject.Id
+            $authInfo = ConvertTo-AutodocAuthMethodInfo -Result $authResults["$($userObject.Id)"] -UserName "$($userObject.UserPrincipalName)"
 
             [pscustomobject]@{
                 Id                        = $userObject.Id
@@ -92,6 +106,7 @@ function Export-UserData {
     }
     catch {
         Write-Host "ERROR on $Section" -ForegroundColor Red
-        Write-Host "ERROR:" $_.Exception.Message
+        Write-Host "ERROR:" (Get-AutodocErrorDetail $_)
     }
+    finally { Write-AutodocGraphWarningSummary }
 }

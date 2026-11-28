@@ -1,154 +1,65 @@
 ﻿# Autodoc v1.0
 function Build-GroupsMapSvg {
     <#
-        SVG map of the tenant's groups: tenant at the top, a dashed legend, then
-        one band per group category (Security, M365) with the groups as blocks.
-
-        Encoding (agreed with the user):
-          Fill   = source:  blue  = cloud-native,  grey = synced from on-prem AD
-          Border = health:  red border if the group has no owner OR is empty
-          Text   = name, member count, and a short "no owner"/"empty" note
-
-        Scale guard: a real tenant has thousands of groups. Every category is
-        shown, but only the largest groups per category are drawn individually;
-        the rest collapse into a single "+N more groups" block.
+        Groups: totals and housekeeping figures, type, source, members per
+        group, visibility of Microsoft 365 groups and other properties. The
+        full list of groups is in the Excel workbook.
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory)][string]$SourceFolder,
-        [int]$PerRow = 6,
-        [int]$MaxPerCategory = 0     # 0 = show every group
+        [Parameter(Mandatory)][string]$SourceFolder
     )
 
-    $data = Get-GroupsMapData -SourceFolder $SourceFolder
-    if (-not $data) { Write-Host "No group data in this export." -ForegroundColor Yellow; return }
-    $tenant = $data.Tenant; $cats = $data.Categories
+    $f = Get-AdFacts -SourceFolder $SourceFolder
+    $g = $f.Groups
+    if (-not $g) { Write-Host "No group data in this export." -ForegroundColor Yellow; return }
+    $AC = $script:AdC; $n = { param($v) Format-AdNum $v }
 
-    $iconFolder = Get-MapIconFolder -BuilderRoot $PSScriptRoot
-    $iconSet    = Get-MapIconSet -Folder $iconFolder
-    $iconMap    = Get-IconMap
-    $tenantIcon = Get-MapIcon -IconSet $iconSet -Sku 'Azure-Active-Directory' -IconMap $iconMap -PreferSvg
-    $iconSecurity = Get-MapIcon -IconSet $iconSet -Sku 'groups' -IconMap $iconMap -PreferSvg
-    $iconM365     = Get-MapIcon -IconSet $iconSet -Sku 'groups' -IconMap $iconMap -PreferSvg
+    $m = New-AdMap -Facts $f -Area 'Groups' -Sub "$(& $n $g.Total) groups · summary and housekeeping – the full list is in the Excel workbook"
+    $sb = $m.Sb; $x0 = $m.X; $y = $m.Y; $gap = 16
+    $w4 = ($m.Inner - 3 * $gap) / 4
+    Add-AdKpi $sb $x0 $y $w4 120 'Groups' (& $n $g.Total) "$(Format-AdPct $g.OnPrem $g.Total) synced from on-premises AD"
+    Add-AdKpi $sb ($x0 + ($w4 + $gap)) $y $w4 120 'Without owner' (& $n $g.NoOwner) "$(Format-AdPct $g.NoOwner $g.Total) of all groups" $(if ($g.NoOwner) { $AC.Bad } else { '' })
+    Add-AdKpi $sb ($x0 + 2 * ($w4 + $gap)) $y $w4 120 'Empty (0 members)' (& $n $g.Empty) "$(Format-AdPct $g.Empty $g.Total) of all groups" $(if ($g.Empty) { $AC.Bad } else { '' })
+    Add-AdKpi $sb ($x0 + 3 * ($w4 + $gap)) $y $w4 120 'Role-assignable' (& $n $g.RoleAssignable) 'limit 500 per tenant'
+    $y += 120 + 24
 
-    # colours
-    $cloudFill = '#0F6CBD'   # Azure blue = cloud-native
-    $syncFill  = '#B8BFC7'   # steel grey = synced from on-prem
-    $warnLine  = '#C81E1E'   # red border = no owner or empty
-    $okLine    = '#555555'
+    $w3 = ($m.Inner - 2 * $gap) / 3; $ph = 300
+    # by type
+    Add-AdCard $sb $x0 $y $w3 $ph
+    Add-AdPanelTitle $sb ($x0 + 24) ($y + 36) 'By type'
+    $ry = $y + 58
+    foreach ($t in @(@('Security', $g.Security), @('Microsoft 365', $g.M365), @('Dynamic', $g.Dynamic), @('Other', $g.Other))) {
+        Add-AdBarRow $sb ($x0 + 24) $ry ($w3 - 48) $t[0] (& $n $t[1]) (100 * $t[1] / [math]::Max(1, $g.Total)); $ry += 44
+    }
+    Add-AdText $sb ($x0 + 24) ($y + $ph - 46) 'Source' 13 $AC.Muted '600'
+    Add-AdStacked $sb ($x0 + 24) ($y + $ph - 36) ($w3 - 48) 10 @(@{ V = $g.Cloud; C = $AC.Primary }, @{ V = $g.OnPrem; C = '#8C6D3F' })
+    Add-AdText $sb ($x0 + 24) ($y + $ph - 10) "Cloud · $(& $n $g.Cloud)    Synced from AD · $(& $n $g.OnPrem)" 12 $AC.Muted
 
-    # ---------- layout ----------
-    $nodeW = 2.55; $nodeH = 0.85; $gapX = 0.28; $gapY = 0.65
-    $tenantH = 1.25; $bandH = 0.6; $marginTop = 0.5; $marginBottom = 0.6; $legendH = (Get-LegendHeight -LineCount 4)
-    $cols = $PerRow
-
-    # pre-compute blocks per category (with the +N more collapse)
-    $catBlocks = @()
-    foreach ($c in $cats) {
-        $items = @($c.Group | Sort-Object Members -Descending)
-        if ($MaxPerCategory -gt 0 -and $items.Count -gt $MaxPerCategory) {
-            $shown = @($items | Select-Object -First $MaxPerCategory)
-            $hidden = $items.Count - $shown.Count
-        } else { $shown = $items; $hidden = 0 }
-        $catBlocks += [pscustomobject]@{ Name = $c.Name; Shown = $shown; Hidden = $hidden; Count = $items.Count }
+    # members per group (columns)
+    $xm = $x0 + $w3 + $gap
+    Add-AdCard $sb $xm $y $w3 $ph
+    Add-AdPanelTitle $sb ($xm + 24) ($y + 36) 'Members per group' 'number of groups' ($w3 - 48)
+    $keys = @($g.Sizes.Keys); $max = 1; foreach ($k in $keys) { $max = [math]::Max($max, [int]$g.Sizes[$k]) }
+    $bw = ($w3 - 48) / $keys.Count; $base = $y + $ph - 40; $hmax = 170
+    for ($i = 0; $i -lt $keys.Count; $i++) {
+        $v = [int]$g.Sizes[$keys[$i]]; $h = [math]::Max(3, $hmax * $v / $max)
+        $bx = $xm + 24 + $i * $bw + 4
+        Add-AdRect $sb $bx ($base - $h) ($bw - 8) $h $(if ($keys[$i] -eq '0') { $AC.Bad } else { $AC.Primary }) 3
+        Add-AdText $sb ($bx + ($bw - 8) / 2) ($base - $h - 6) (& $n $v) 11 '' '600' 'middle'
+        Add-AdText $sb ($bx + ($bw - 8) / 2) ($base + 18) $keys[$i] 11 $AC.Muted 'normal' 'middle'
     }
 
-    $pageW = [math]::Max(11, $cols * ($nodeW + $gapX) + $gapX + 1)
+    # visibility + other
+    $xv = $x0 + 2 * ($w3 + $gap)
+    Add-AdCard $sb $xv $y $w3 $ph
+    Add-AdPanelTitle $sb ($xv + 24) ($y + 36) 'Visibility (Microsoft 365 groups)'
+    $ry = $y + 66
+    foreach ($kv in @($g.Visibility.GetEnumerator() | Sort-Object { - $_.Value })) { Add-AdLegendRow $sb ($xv + 24) $ry ($w3 - 48) $AC.Light $kv.Key (& $n $kv.Value); $ry += 26 }
+    $ry += 16
+    Add-AdText $sb ($xv + 24) $ry 'Other' 13 $AC.Muted '600'; $ry += 14
+    foreach ($o in @(@('Mail-enabled', $g.MailEnabled), @('Role-assignable', $g.RoleAssignable), @('Dynamic membership', $g.Dynamic))) { Add-AdLegendRow $sb ($xv + 24) $ry ($w3 - 48) $AC.Neutral $o[0] (& $n $o[1]); $ry += 26 }
+    $y += $ph
 
-    # shared "Data source" block (JSON path only) at the very top
-    $dsW = [math]::Max(6.0, $pageW - 1)
-    $dsBlock = Get-MapDataSourceBlock -SourceFolder $SourceFolder -BaseName 'EntraGroups' -WidthIn $dsW -FontSize 10 -PathOnly
-    $dsH = $dsBlock.Height
-    # height: tenant + legend + for each category [band + its rows]
-    $vSpan = $marginTop + $dsH + $gapY + $tenantH + $gapY + $legendH + $gapY
-    foreach ($cb in $catBlocks) {
-        $n = $cb.Shown.Count + $(if ($cb.Hidden -gt 0) { 1 } else { 0 })
-        $rows = [math]::Max(1, [math]::Ceiling($n / $cols))
-        $vSpan += $bandH + $gapY + $rows * $nodeH + ($rows - 1) * $gapY + $gapY
-    }
-    $vSpan += $marginBottom
-    $pageH = [math]::Max(8.5, $vSpan)
-
-    $shapes = @(); $links = @()
-    $topY   = $pageH - $marginTop - $tenantH / 2
-    $dsY  = $topY - $tenantH / 2 - $gapY - $dsH / 2
-    $today = Get-Date -Format 'yyyy-MM-dd'
-
-    # tenant (SVG: per-line bold via Lines)
-    $tenantLines = if ($tenant) {
-        @(
-            @{ Text = "$($tenant.TenantName)";     Bold = $true;  Align = 'start' }
-            @{ Text = "$($tenant.PrimaryDomain)";  Bold = $false; Align = 'start' }
-            @{ Text = (Get-TenantHybridLabel -Tenant $tenant); Bold = $false; Align = 'start' }
-            @{ Text = "Groups: $($data.Total)";    Bold = $false; Align = 'start' }
-            @{ Text = "Generated $today";          Bold = $false; Align = 'start' }
-        )
-    } else { @(@{ Text = 'Tenant'; Bold = $true; Align = 'start' }) }
-    $shapes += @{ Id='datasource'; Kind='Rectangle'; Lines=$dsBlock.Lines; LinesTop=$true; TopInset=0.10
-                  X=$pageW/2; Y=$dsY; W=$dsW; H=$dsH; Fill='#F7F7F7'; Line='#888888'; FontSize=10 }
-
-    $shapes += @{ Id='tenant'; Kind='Rectangle'; Lines=$tenantLines
-                  X=$pageW/2; Y=$topY; W=$dsW; H=$tenantH; Fill='#0F6CBD'; Line='#0B4C87'; FontSize=11; Icon=$tenantIcon }
-
-    # legend
-    $legendY = $dsY - $dsH / 2 - $gapY - $legendH / 2
-    $legendLines = @(
-        @{ BoldPrefix = 'Blue: ';     Text = 'cloud-native group';              Align = 'start' }
-        @{ BoldPrefix = 'Grey: ';     Text = 'synced from on-prem AD';          Align = 'start' }
-        @{ BoldPrefix = 'Red edge: '; Text = 'no owner or no members';          Align = 'start' }
-        @{ Text = 'Text shows members and mail status (mail-enabled / no mail)'; Bold = $false; Align = 'start' }
-    )
-    $shapes += @{ Id='legend'; Kind='Rectangle'; Lines=$legendLines; Dashed=$true
-                  X=$pageW/2; Y=$legendY; W=5.6; H=$legendH; Fill='#FFFFFF'; Line='#888888'; FontSize=9 }
-
-    $y = $legendY - $legendH / 2 - $gapY - $bandH / 2
-    foreach ($cb in $catBlocks) {
-        # band per category
-        $bandFill = if ($cb.Name -eq 'Security') { '#DCE7F3' } elseif ($cb.Name -eq 'M365') { '#E7F0DC' } else { '#F0F0F0' }
-        $shapes += @{ Id="band-$($cb.Name)"; Kind='Rectangle'; Lines=@(@{ Text="$($cb.Name)  ($($cb.Count))"; Bold=$true; Align='middle' }); TopInset=0.14
-                      X=$pageW/2; Y=$y; W=2.8; H=$bandH; Fill=$bandFill; Line='#666666'; FontSize=11 }
-        $y -= $bandH / 2 + $gapY + $nodeH / 2
-
-        $cells = @($cb.Shown)
-        $total = $cells.Count + $(if ($cb.Hidden -gt 0) { 1 } else { 0 })
-        $gridW = $cols * $nodeW + ($cols - 1) * $gapX
-        $left  = ($pageW - $gridW) / 2
-
-        for ($i = 0; $i -lt $total; $i++) {
-            $row = [math]::Floor($i / $cols); $col = $i % $cols
-            $x = $left + $col * ($nodeW + $gapX) + $nodeW / 2
-            $cy = $y - $row * ($nodeH + $gapY)
-
-            if ($i -lt $cells.Count) {
-                $grp = $cells[$i]
-                $fill = if ($grp.Synced) { $syncFill } else { $cloudFill }
-                $line = if (-not $grp.HasOwner -or $grp.Empty) { $warnLine } else { $okLine }
-                # note line: flag the problems
-                $notes = @()
-                if (-not $grp.HasOwner) { $notes += 'no owner' }
-                if ($grp.Empty)         { $notes += 'empty' }
-                $noteText = if ($notes.Count) { "  [" + ($notes -join ', ') + "]" } else { '' }
-                $mailText = if ($grp.MailOn) { 'mail-enabled' } else { 'no mail' }
-                $blockIcon = if ($cb.Name -eq 'Security') { $iconSecurity } elseif ($cb.Name -eq 'M365') { $iconM365 } else { $null }
-                $shapes += @{ Id="g$row`_$col"; Kind='Rectangle'; CenterText=$true; Icon=$blockIcon
-                              Text="$($grp.Name)`n$($grp.Members) members  -  $mailText$noteText"
-                              X=$x; Y=$cy; W=$nodeW; H=$nodeH; Fill=$fill; Line=$line; FontSize=9 }
-            } else {
-                $shapes += @{ Id="gmore$row`_$col"; Kind='Rectangle'; CenterText=$true
-                              Text="+$($cb.Hidden) more groups"
-                              X=$x; Y=$cy; W=$nodeW; H=$nodeH; Fill='#F2F2F2'; Line='#999999'; FontSize=9 }
-            }
-        }
-        $rows = [math]::Max(1, [math]::Ceiling($total / $cols))
-        $y -= ($rows - 1) * ($nodeH + $gapY) + $nodeH / 2 + $gapY + $bandH / 2
-    }
-
-    $stamp = Get-Date -Format 'yyyy-MM-dd_HH.mm.ss'
-    $svgDir = Join-Path $SourceFolder 'Report\svg'
-    if (-not (Test-Path $svgDir)) { New-Item -Path $svgDir -ItemType Directory -Force | Out-Null }
-    $svg = Join-Path $svgDir "Entra ID - Groups (all) $stamp.svg"
-    Export-MapAsSvg -Path $svg -Shape $shapes -Connector $links -PageWidth $pageW -PageHeight $pageH | Out-Null
-
-    Write-Host "  SVG: 1 tenant, $($data.Total) groups in $($catBlocks.Count) categories" -ForegroundColor DarkGray
-    return $svg
+    Complete-AdMap -Map $m -Bottom $y -Source 'EntraGroups, EntraGroupsBasicInfo' -MapLabel 'Groups' -FileName 'Entra ID - Groups (all)' -RemovePattern '*Groups (all)*.svg' -SourceFolder $SourceFolder
 }

@@ -23,6 +23,6 @@ function Get-AutodocExportData {
         catch { Write-Host "  CSV unreadable for $BaseName ($($_.Exception.Message))." -ForegroundColor Yellow }
     }
 
-    Write-Host "  No data found for $BaseName." -ForegroundColor DarkYellow
+    Write-Host "  No data found for $($BaseName.Trim())." -ForegroundColor DarkYellow
     return @()
 }

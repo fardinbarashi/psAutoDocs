@@ -1,87 +1,72 @@
 ﻿# Autodoc v1.0
 function Build-PasswordResetMapSvg {
     <#
-        SVG card of the tenant's Self-Service Password Reset (SSPR) configuration:
-        one configuration card listing every setting (user scope, methods, admin
-        settings). SSPR is tenant-wide, so this is a single card, not a grid.
+        Self-service password reset: who can reset, with which methods, the
+        administrator policy and how many members have registered.
     #>
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$SourceFolder)
-
-    $data = Get-PasswordResetData -SourceFolder $SourceFolder
-    if (-not $data) { Write-Host "No password reset (SSPR) data in this export." -ForegroundColor Yellow; return }
-    $tenant = $data.Tenant; $cfg = $data.Config
-
-    $iconFolder = Get-MapIconFolder -BuilderRoot $PSScriptRoot
-    $iconSet    = Get-MapIconSet -Folder $iconFolder
-    $iconMap    = Get-IconMap
-    $tenantIcon = Get-MapIcon -IconSet $iconSet -Sku 'Azure-Active-Directory' -IconMap $iconMap -PreferSvg
-
-    $lines = @(Get-PasswordResetLines -Config $cfg)
-
-    $marginTop = 0.5; $marginBottom = 0.6; $tenantH = 1.35; $gapY = 0.6
-    $legendH = (Get-LegendHeight -LineCount 2)
-    $lineH = 0.26; $cardPad = 0.2
-    $cardH = 0.30 + ($lines.Count + 1) * 0.19   # match the rendered LinesTop spacing (was too tall)
-    $pageW = 9.0
-
-    # shared "Data source" block (JSON path only) at the very top
-    $dsW = [math]::Max(6.0, $pageW - 1)
-    $dsBlock = Get-MapDataSourceBlock -SourceFolder $SourceFolder -BaseName 'PasswordReset' -WidthIn $dsW -FontSize 10 -PathOnly
-    $dsH = $dsBlock.Height
-    $pageH = [math]::Max(8.5, $marginTop + $dsH + $gapY + $tenantH + $gapY + $legendH + $gapY + $cardH + $marginBottom)
-
-    $shapes = @()
-    $topY   = $pageH - $marginTop - $tenantH / 2
-    $dsY  = $topY - $tenantH / 2 - $gapY - $dsH / 2
-    $today = Get-Date -Format 'yyyy-MM-dd'
-
-    $shapes += @{ Id='datasource'; Kind='Rectangle'; Lines=$dsBlock.Lines; LinesTop=$true; TopInset=0.10
-                  X=$pageW/2; Y=$dsY; W=$dsW; H=$dsH; Fill='#F7F7F7'; Line='#888888'; FontSize=10 }
-
-    $tenantLines = if ($tenant) {
-        @(
-            @{ Text = "$($tenant.TenantName)"; Bold = $true; Align = 'start' }
-            @{ Text = "$($tenant.PrimaryDomain)"; Bold = $false; Align = 'start' }
-            @{ Text = (Get-TenantHybridLabel -Tenant $tenant); Bold = $false; Align = 'start' }
-            @{ Text = "Self-Service Password Reset (SSPR)"; Bold = $false; Align = 'start' }
-            @{ Text = "Generated $today"; Bold = $false; Align = 'start' }
-        )
-    } else { @(@{ Text = 'Tenant'; Bold = $true; Align = 'start' }) }
-    $shapes += @{ Id='tenant'; Kind='Rectangle'; Lines=$tenantLines
-                  X=$pageW/2; Y=$topY; W=$dsW; H=$tenantH; Fill='#0F6CBD'; Line='#0B4C87'; FontSize=11; Icon=$tenantIcon }
-
-    $legendY = $dsY - $dsH / 2 - $gapY - $legendH / 2
-    $legendLines = @(
-        @{ Text = 'How to read this map'; Bold = $true; Align = 'start' }
-        @{ BoldPrefix = 'Card = '; Text = 'the tenant-wide SSPR configuration'; Align = 'start' }
+    param(
+        [Parameter(Mandatory)][string]$SourceFolder
     )
-    $shapes += @{ Id='legend'; Kind='Rectangle'; Lines=$legendLines; Dashed=$true
-                  X=$pageW/2; Y=$legendY; W=5.6; H=$legendH; Fill='#FFFFFF'; Line='#888888'; FontSize=9 }
 
-    # SSPR config card
-    $cardY = $legendY - $legendH / 2 - $gapY - $cardH / 2
-    $cardLines = @(@{ Text = 'SSPR configuration'; Bold = $true; Align = 'start' })
-    foreach ($l in $lines) {
-        # split "Label: value" so the label can be bold
-        $idx = $l.IndexOf(':')
-        if ($idx -gt 0) {
-            $label = $l.Substring(0, $idx + 1) + ' '
-            $rest  = $l.Substring($idx + 1).Trim()
-            $cardLines += @{ BoldPrefix = $label; Text = $rest; Align = 'start' }
-        } else {
-            $cardLines += @{ Text = $l; Bold = $false; Align = 'start' }
+    $f = Get-AdFacts -SourceFolder $SourceFolder
+    $p = $f.Sspr
+    if (-not $p) { Write-Host "No password reset data in this export." -ForegroundColor Yellow; return }
+    $AC = $script:AdC; $n = { param($v) Format-AdNum $v }
+    $u = $f.Users
+
+    $m = New-AdMap -Facts $f -Area 'Self-service password reset' -Sub 'Who can reset, with which methods, and how many have registered'
+    $sb = $m.Sb; $x0 = $m.X; $y = $m.Y; $gap = 16
+    $w3 = ($m.Inner - 2 * $gap) / 3; $ph = 330
+
+    $scope = "$($p.SsprEnabledScope)"
+    $scopeText = switch -Regex ($scope) { '^All' { 'All users' } '^Selected' { 'Selected group only' } '^None|^$' { 'Off' } default { $scope } }
+    $methods = @("$($p.MethodsAvailableToUsers)" -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $admMethods = @("$($p.AdministratorMethodsAvailable)" -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+
+    $panel = {
+        param($x, $title, $lines, $chips)
+        Add-AdCard $sb $x $y $w3 $ph
+        Add-AdPanelTitle $sb ($x + 24) ($y + 36) $title
+        $ly = $y + 70
+        foreach ($l in $lines) {
+            Add-AdText $sb ($x + 24) $ly $l[0] 13 $AC.Muted
+            Add-AdText $sb ($x + $w3 - 24) $ly $l[1] 13 $(if ($l[2]) { $l[2] } else { $AC.Text }) '700' 'end' 30
+            $ly += 30
+        }
+        $ly += 10
+        Add-AdText $sb ($x + 24) $ly 'Methods available' 13 $AC.Muted '600'
+        $ly += 12; $cx = $x + 24
+        foreach ($c2 in $chips) {
+            $w = [math]::Round($c2.Length * 12 * 0.56 + 28)
+            if ($cx + $w -gt $x + $w3 - 24) { $cx = $x + 24; $ly += 36 }
+            [void](Add-AdChip $sb $cx $ly $c2 $AC.BlueSoft $AC.PrimaryDark 12)
+            $cx += $w + 8
         }
     }
-    $shapes += @{ Id='sspr'; Kind='Rectangle'; Lines=$cardLines; LinesTop=$true; TopInset=0.14
-                  X=$pageW/2; Y=$cardY; W=7.0; H=$cardH; Fill='#EEF2F7'; Line='#888888'; FontSize=10 }
+    $sc = if ($scopeText -eq 'Off') { $AC.Bad } elseif ($scopeText -like 'Selected*') { $AC.WarnText } else { $AC.Good }
+    $userLines = @(, @('Enabled for', $scopeText, $sc))
+    if ($scope -match '^Selected' -and "$($p.SsprSelectedGroupId)") { $userLines += , @('Group', "$($p.SsprSelectedGroupId)", '') }
+    $userLines += , @('Security questions', $(if ("$($p.SecurityQuestionsEnabled)" -eq 'True') { 'On' } else { 'Off' }), '')
+    & $panel $x0 'Users' $userLines $methods
 
-    $stamp = Get-Date -Format 'yyyy-MM-dd_HH.mm.ss'
-    $svgDir = Join-Path $SourceFolder 'Report\svg'
-    if (-not (Test-Path $svgDir)) { New-Item -Path $svgDir -ItemType Directory -Force | Out-Null }
-    $svg = Join-Path $svgDir "Entra ID - Password reset (SSPR) $stamp.svg"
-    Export-MapAsSvg -Path $svg -Shape $shapes -PageWidth $pageW -PageHeight $pageH | Out-Null
+    $xm = $x0 + $w3 + $gap
+    Add-AdCard $sb $xm $y $w3 $ph
+    Add-AdPanelTitle $sb ($xm + 24) ($y + 36) 'Registered for SSPR'
+    if ($u -and $u.HasRegistration -and $u.Members) {
+        $pct = 100 * $u.Sspr / $u.Members
+        Add-AdText $sb ($xm + 24) ($y + 110) (Format-AdPct $u.Sspr $u.Members) 52 (Get-AdMfaColor $pct) '700'
+        Add-AdText $sb ($xm + 24) ($y + 140) "$(& $n $u.Sspr) of $(& $n $u.Members) members" 14 $AC.Muted
+        Add-AdBar $sb ($xm + 24) ($y + 166) ($w3 - 48) 14 $pct (Get-AdMfaColor $pct)
+        Add-AdText $sb ($xm + 24) ($y + 214) "$(& $n ($u.Members - $u.Sspr)) members have not registered." 13
+    }
+    else { Add-AdText $sb ($xm + 24) ($y + 80) 'Registration details were not part of this export.' 13 $AC.Muted }
 
-    Write-Host "  SVG: SSPR configuration ($(@($lines).Count) settings)" -ForegroundColor DarkGray
-    return $svg
+    $xr = $x0 + 2 * ($w3 + $gap)
+    $admLines = @(, @('Admin SSPR', $(if ("$($p.AdministratorSsprEnabled)" -eq 'True') { 'On' } else { 'Off' }), ''))
+    if ("$($p.AdministratorMethodsRequired)") { $admLines += , @('Methods required', "$($p.AdministratorMethodsRequired)", '') }
+    & $panel $xr 'Administrators' $admLines $admMethods
+    $y += $ph
+
+    Complete-AdMap -Map $m -Bottom $y -Source 'PasswordReset, UserRegistrationDetails' -MapLabel 'Password reset' -FileName 'Entra ID - Password reset (SSPR)' -RemovePattern '*Password reset*.svg' -SourceFolder $SourceFolder
 }

@@ -9,7 +9,10 @@ function Get-GraphSkuData {
     param()
 
     Write-Host "Loading subscribed SKUs from Microsoft Graph..."
-    $graphSkus = Get-MgSubscribedSku -All -ErrorAction Stop
+    # a failure here must not stop the collection: names then come from the CSV reference only
+    $graphSkus = @()
+    try { $graphSkus = @(Get-AutodocSubscribedSku) }
+    catch { Write-Host "  $($_.Exception.Message)" -ForegroundColor Red; Write-Host "  Licence names are resolved from the reference file only." -ForegroundColor Yellow }
 
     $skuPartByGuid = @{}
     $skuPartByName = @{}

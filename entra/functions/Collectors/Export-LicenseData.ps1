@@ -14,7 +14,7 @@ function Export-LicenseData {
         Write-Host "Start $Section"
 
         Write-Host "Get license data..."
-        $skus = Get-MgSubscribedSku -All
+        $skus = Get-AutodocSubscribedSku
         $licenseInventory = $skus | ForEach-Object {
             [pscustomobject]@{
                 skuId            = $_.SkuId
@@ -36,6 +36,6 @@ function Export-LicenseData {
     }
     catch {
         Write-Host "ERROR on $Section" -ForegroundColor Red
-        Write-Host "ERROR:" $_.Exception.Message
+        Write-Host "ERROR:" (Get-AutodocErrorDetail $_)
     }
 }

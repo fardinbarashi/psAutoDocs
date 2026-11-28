@@ -79,30 +79,30 @@ function Export-TenantSummary {
         )
 
         $summaryDashboard = @(
-            [pscustomobject]@{ Category = "Tenant";             Metric = "Tenant name";                         Value = $tenantData.TenantName }
-            [pscustomobject]@{ Category = "Tenant";             Metric = "Tenant ID";                           Value = $tenantData.TenantId }
-            [pscustomobject]@{ Category = "Tenant";             Metric = "Primary domain";                      Value = $tenantData.PrimaryDomain }
-            [pscustomobject]@{ Category = "Tenant";             Metric = "Hybrid status";                       Value = $tenantData.HybridStatus }
-            [pscustomobject]@{ Category = "Users";              Metric = "Total users";                         Value = (Get-DataRowCount -Data $userData) }
-            [pscustomobject]@{ Category = "Users";              Metric = "Enabled users";                       Value = @($userData | Where-Object { $_.AccountEnabled -eq $true }).Count }
-            [pscustomobject]@{ Category = "Users";              Metric = "Disabled users";                      Value = @($userData | Where-Object { $_.AccountEnabled -eq $false }).Count }
-            [pscustomobject]@{ Category = "Users";              Metric = "Guest users";                         Value = @($userData | Where-Object { $_.UserType -eq "Guest" }).Count }
-            [pscustomobject]@{ Category = "Groups";             Metric = "Total groups";                        Value = (Get-DataRowCount -Data $entraGroups) }
-            [pscustomobject]@{ Category = "Groups";             Metric = "Dynamic groups";                      Value = @($entraGroups | Where-Object { $_.GroupCategory -eq "Dynamic" }).Count }
-            [pscustomobject]@{ Category = "Groups";             Metric = "M365 groups";                         Value = @($entraGroups | Where-Object { $_.GroupCategory -eq "M365" }).Count }
-            [pscustomobject]@{ Category = "Groups";             Metric = "Security groups";                     Value = @($entraGroups | Where-Object { $_.GroupCategory -eq "Security" }).Count }
-            [pscustomobject]@{ Category = "Licenses";           Metric = "Enabled license units";               Value = (Get-MeasureSum -Data $licenseInventory -PropertyName "enabledUnits") }
-            [pscustomobject]@{ Category = "Licenses";           Metric = "Consumed license units";              Value = (Get-MeasureSum -Data $licenseInventory -PropertyName "consumedUnits") }
-            [pscustomobject]@{ Category = "Licenses";           Metric = "Free license units";                  Value = (Get-MeasureSum -Data $licenseInventory -PropertyName "freeUnits") }
-            [pscustomobject]@{ Category = "Applications";       Metric = "Applications";                        Value = (Get-DataRowCount -Data $appRegEnterprise) }
-            [pscustomobject]@{ Category = "Applications";       Metric = "Applications without owners";         Value = @($appRegEnterprise | Where-Object { $_.OwnerInfo -eq "MissingOwners" }).Count }
-            [pscustomobject]@{ Category = "Applications";       Metric = "Expired credentials";                 Value = @($appRegEnterprise | Where-Object { $_.CredentialExpired -eq "Yes" }).Count }
-            [pscustomobject]@{ Category = "Applications";       Metric = "Credentials expiring within 30 days"; Value = @($appRegEnterprise | Where-Object { $_.CredentialExpiresWithin30Days -eq "Yes" }).Count }
-            [pscustomobject]@{ Category = "Conditional Access"; Metric = "Conditional Access records";          Value = (Get-DataRowCount -Data $conditionalAccess) }
-            [pscustomobject]@{ Category = "RBAC";               Metric = "RBAC records";                        Value = (Get-DataRowCount -Data $rbac) }
-            [pscustomobject]@{ Category = "Password Reset";     Metric = "SSPR enabled scope";                  Value = $passwordReset.SsprEnabledScope }
-            [pscustomobject]@{ Category = "Export";             Metric = "Export generated at";                 Value = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss") }
-            [pscustomobject]@{ Category = "Export";             Metric = "Export folder";                       Value = $exportShort }
+            [pscustomobject]@{ Category = "Tenant";             Item   = "Tenant name";                         Value = $tenantData.TenantName }
+            [pscustomobject]@{ Category = "Tenant";             Item   = "Tenant ID";                           Value = $tenantData.TenantId }
+            [pscustomobject]@{ Category = "Tenant";             Item   = "Primary domain";                      Value = $tenantData.PrimaryDomain }
+            [pscustomobject]@{ Category = "Tenant";             Item   = "Hybrid status";                       Value = $tenantData.HybridStatus }
+            [pscustomobject]@{ Category = "Users";              Item   = "Total users";                         Value = (Get-DataRowCount -Data $userData) }
+            [pscustomobject]@{ Category = "Users";              Item   = "Enabled users";                       Value = @($userData | Where-Object { $_.AccountEnabled -eq $true }).Count }
+            [pscustomobject]@{ Category = "Users";              Item   = "Disabled users";                      Value = @($userData | Where-Object { $_.AccountEnabled -eq $false }).Count }
+            [pscustomobject]@{ Category = "Users";              Item   = "Guest users";                         Value = @($userData | Where-Object { $_.UserType -eq "Guest" }).Count }
+            [pscustomobject]@{ Category = "Groups";             Item   = "Total groups";                        Value = (Get-DataRowCount -Data $entraGroups) }
+            [pscustomobject]@{ Category = "Groups";             Item   = "Dynamic groups";                      Value = @($entraGroups | Where-Object { $_.GroupCategory -eq "Dynamic" }).Count }
+            [pscustomobject]@{ Category = "Groups";             Item   = "M365 groups";                         Value = @($entraGroups | Where-Object { $_.GroupCategory -eq "M365" }).Count }
+            [pscustomobject]@{ Category = "Groups";             Item   = "Security groups";                     Value = @($entraGroups | Where-Object { $_.GroupCategory -eq "Security" }).Count }
+            [pscustomobject]@{ Category = "Licenses";           Item   = "Enabled license units";               Value = (Get-MeasureSum -Data $licenseInventory -PropertyName "enabledUnits") }
+            [pscustomobject]@{ Category = "Licenses";           Item   = "Consumed license units";              Value = (Get-MeasureSum -Data $licenseInventory -PropertyName "consumedUnits") }
+            [pscustomobject]@{ Category = "Licenses";           Item   = "Free license units";                  Value = (Get-MeasureSum -Data $licenseInventory -PropertyName "freeUnits") }
+            [pscustomobject]@{ Category = "Applications";       Item   = "Applications";                        Value = (Get-DataRowCount -Data $appRegEnterprise) }
+            [pscustomobject]@{ Category = "Applications";       Item   = "Applications without owners";         Value = @($appRegEnterprise | Where-Object { $_.OwnerInfo -eq "MissingOwners" }).Count }
+            [pscustomobject]@{ Category = "Applications";       Item   = "Expired credentials";                 Value = @($appRegEnterprise | Where-Object { $_.CredentialExpired -eq "Yes" }).Count }
+            [pscustomobject]@{ Category = "Applications";       Item   = "Credentials expiring within 30 days"; Value = @($appRegEnterprise | Where-Object { $_.CredentialExpiresWithin30Days -eq "Yes" }).Count }
+            [pscustomobject]@{ Category = "Conditional Access"; Item   = "Conditional Access records";          Value = (Get-DataRowCount -Data $conditionalAccess) }
+            [pscustomobject]@{ Category = "RBAC";               Item   = "RBAC records";                        Value = (Get-DataRowCount -Data $rbac) }
+            [pscustomobject]@{ Category = "Password Reset";     Item   = "SSPR enabled scope";                  Value = $passwordReset.SsprEnabledScope }
+            [pscustomobject]@{ Category = "Export";             Item   = "Export generated at";                 Value = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss") }
+            [pscustomobject]@{ Category = "Export";             Item   = "Export folder";                       Value = $exportShort }
         )
 
         $summaryIndexData = foreach ($dataSet in $summaryDataSets) {
@@ -164,6 +164,6 @@ function Export-TenantSummary {
     }
     catch {
         Write-Host "ERROR on $Section" -ForegroundColor Red
-        Write-Host "ERROR:" $_.Exception.Message
+        Write-Host "ERROR:" (Get-AutodocErrorDetail $_)
     }
 }

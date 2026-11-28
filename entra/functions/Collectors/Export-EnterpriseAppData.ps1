@@ -45,13 +45,13 @@ function Export-EnterpriseAppData {
         Write-Host "Indexing app registrations (to flag SP-only apps)..." -ForegroundColor Yellow
         $appRegAppIds = @{}
         try {
-            foreach ($a in (Get-MgApplication -All -Property @("Id","AppId"))) {
+            foreach ($a in (Get-MgApplication -All -PageSize 999 -Property @("Id","AppId"))) {
                 if ($a.AppId) { $appRegAppIds[$a.AppId] = $true }
             }
         } catch { Write-Host "Could not list app registrations: $($_.Exception.Message)" -ForegroundColor Yellow }
 
         Write-Host "Get Enterprise Applications (all service principals)..." -ForegroundColor Yellow
-        $servicePrincipals = Get-MgServicePrincipal -All -Property @(
+        $servicePrincipals = Get-MgServicePrincipal -All -PageSize 999 -Property @(
             "Id","AppId","DisplayName","ServicePrincipalType","AccountEnabled",
             "AppOwnerOrganizationId","Tags","PreferredSingleSignOnMode",
             "AppRoleAssignmentRequired","Homepage","SignInAudience",
@@ -60,17 +60,25 @@ function Export-EnterpriseAppData {
 
         $enterpriseAppData = @()
 
-        foreach ($sp in $servicePrincipals) {
-            Write-Host "Process SP: $($sp.DisplayName)" -ForegroundColor Cyan
+        # owners of every service principal: Graph batch requests (20 per call) instead of one call per app
+        $spList = @($servicePrincipals | Where-Object { $_.Id })
+        Write-Host "Get the owners of $($spList.Count) enterprise applications (Graph batch requests)..."
+        $ownerResults = Invoke-AutodocGraphBatch -Requests @($spList | ForEach-Object { [pscustomobject]@{ Id = "$($_.Id)"; Url = "/servicePrincipals/$($_.Id)/owners" } }) -ProgressLabel 'enterprise application owners' -ProgressUnit 'apps' -ProgressEvery 200
+        $processed = 0
 
-            $owners = @()
-            try { $owners = Get-MgServicePrincipalOwner -ServicePrincipalId $sp.Id -All }
-            catch { $owners = @() }
+        foreach ($sp in $servicePrincipals) {
+            $processed++
+            if ($processed % 200 -eq 0 -or $processed -eq @($servicePrincipals).Count) { Write-Host "Progress: processing enterprise applications $processed of $(@($servicePrincipals).Count) apps" }
+
+            $ownerRes = $ownerResults["$($sp.Id)"]
+            if ($null -eq $ownerRes -or $ownerRes.Error) { Write-AutodocGraphWarning -Kind 'enterprise application owners' -Target "$($sp.DisplayName)" -ErrorRecord $(if ($ownerRes) { "$($ownerRes.Error)" } else { 'No answer from Microsoft Graph.' }) }
+            $owners = @(if ($ownerRes -and -not $ownerRes.Error) { $ownerRes.Value })
             $ownersList = (
                 $owners | ForEach-Object {
-                    if     ($_.AdditionalProperties.userPrincipalName) { $_.AdditionalProperties.userPrincipalName }
-                    elseif ($_.AdditionalProperties.displayName)       { $_.AdditionalProperties.displayName }
-                    else   { $_.Id }
+                    $upn = Get-AutodocItemValue $_ 'userPrincipalName'; $dn = Get-AutodocItemValue $_ 'displayName'
+                    if     ($upn) { $upn }
+                    elseif ($dn)  { $dn }
+                    else   { Get-AutodocItemValue $_ 'id' }
                 }
             ) -join ";"
             $ownerInfo = if ([string]::IsNullOrWhiteSpace($ownersList)) { "MissingOwners" } else { $ownersList }
@@ -187,6 +195,7 @@ function Export-EnterpriseAppData {
     }
     catch {
         Write-Host "ERROR on $Section" -ForegroundColor Red
-        Write-Host "ERROR:" $_.Exception.Message
+        Write-Host "ERROR:" (Get-AutodocErrorDetail $_)
     }
+    finally { Write-AutodocGraphWarningSummary }
 }

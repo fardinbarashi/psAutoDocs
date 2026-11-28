@@ -16,8 +16,6 @@ function Get-CollectorRegistry {
                         LicenseRef, GraphRef, Collected) and returning its
                         dataset hashtable.
         The registry is the single place to add/remove/reorder datasets.
-        The workload identity hunt is not here: it has its own tab and run
-        (Invoke-AutodocHunt) and writes into an existing export.
     #>
     @(
         [pscustomobject]@{
@@ -84,6 +82,21 @@ function Get-CollectorRegistry {
             Key = 'PasswordReset'; Name = 'Password reset (SSPR)'; Owner = 'SSPR'; Slow = $false
             Description = 'Self-service password reset configuration.'
             Invoke = { param($c) Export-PasswordResetData -Paths $c.Paths }
+        }
+        [pscustomobject]@{
+            Key = 'TenantPolicies'; Name = 'Tenant policies and settings'; Owner = 'TenantPolicies'; Slow = $false
+            Description = 'Tenant-wide settings for the recommendations: guest access, consent, security defaults, authentication methods, device join, password protection, branding, partners, cross-tenant access and CA flows.'
+            Invoke = { param($c) Export-TenantPolicies -Paths $c.Paths }
+        }
+        [pscustomobject]@{
+            Key = 'UserSignInActivity'; Name = 'User sign-in activity'; Owner = 'TenantPolicies'; Slow = $true
+            Description = 'Last sign-in per user (needs Entra ID P1), password expiry flag and synced / cloud-only.'
+            Invoke = { param($c) Export-TenantPolicies -Paths $c.Paths }
+        }
+        [pscustomobject]@{
+            Key = 'UserRegistrationDetails'; Name = 'MFA registration per user'; Owner = 'TenantPolicies'; Slow = $true
+            Description = 'MFA, SSPR and passwordless registration per user (needs Entra ID P1).'
+            Invoke = { param($c) Export-TenantPolicies -Paths $c.Paths }
         }
         [pscustomobject]@{
             Key = 'Summary'; Name = 'Consolidated summary'; Owner = 'Summary'; Slow = $false

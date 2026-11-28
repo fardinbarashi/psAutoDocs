@@ -29,17 +29,13 @@ function Build-EntraHtmlReport {
     }
 
     # preferred order (overview first), then anything else alphabetically
-    $order = @('Dashboard', 'Hub', 'Overview tree', 'Users', 'Groups (all)', 'Group owners',
-        'Groups - members by department', 'Groups x departments', 'Organization',
-        'Licenses', 'Conditional Access', 'App registrations', 'Enterprise apps',
-        'RBAC roles', 'RBAC matrix', 'Domains', 'Password reset', 'Service limits')
+    $order = @('Dashboard', 'Hub', 'Overview index', 'Users', 'Licenses', 'Organization',
+        'Groups (all)', 'Group owners', 'Groups x departments', 'Conditional Access',
+        'RBAC roles', 'Privileged access', 'App registrations', 'Enterprise apps',
+        'Domains', 'Password reset', 'Service limits')
     function Get-MapTitle([string]$base) {
         ($base -replace $stampRx, '' -replace '^Entra ID - ', '' -replace '^EntraID - ', '').Trim()
     }
-    # The "Groups x departments - <letter>" matrices are a very granular drill-down
-    # (one huge file per starting letter) and would bloat the single HTML enormously,
-    # so they are left as standalone SVGs and not inlined here.
-    $maps = $maps | Where-Object { (Get-MapTitle $_.BaseName) -notlike 'Groups x departments*' }
     function Get-OrderIndex([string]$title) {
         for ($i = 0; $i -lt $order.Count; $i++) { if ($title -like "$($order[$i])*") { return $i } }
         return 999
@@ -292,9 +288,17 @@ function Build-EntraHtmlReport {
 
     # Maps panel
     [void]$sb.AppendLine('<div id="panel-maps">')
+    # links between maps point to the map's section in this page instead of the .svg file
+    $sectionByMap = @{}
+    foreach ($s in $sections) { $sectionByMap[([System.IO.Path]::GetFileNameWithoutExtension($s.File) -replace $stampRx, '')] = $s.Id }
     foreach ($s in $sections) {
         $svg = Get-Content -Raw -LiteralPath $s.File
         $svg = $svg -replace '(?s)^\s*<\?xml.*?\?>', ''   # drop XML declaration
+        $svg = [regex]::Replace($svg, "<a class='adlink' data-map='([^']*)'(?: href='[^']*')?>", [System.Text.RegularExpressions.MatchEvaluator]{
+                param($mm)
+                $key = [System.Net.WebUtility]::HtmlDecode($mm.Groups[1].Value)
+                if ($sectionByMap.ContainsKey($key)) { "<a class='adlink' data-map='$($mm.Groups[1].Value)' href='#$($sectionByMap[$key])'>" } else { $mm.Value }
+            })
         [void]$sb.AppendLine("<section class='map' id='$($s.Id)'>")
         [void]$sb.AppendLine("  <h2>$(HtmlEnc $s.Title)</h2>")
         [void]$sb.AppendLine("  <div class='canvas'>$svg</div>")

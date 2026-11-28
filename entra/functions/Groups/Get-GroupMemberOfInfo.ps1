@@ -3,7 +3,7 @@ function Get-GroupMemberOfInfo {
     <# Splits a group's memberOf into group / AU / directory-role name lists. #>
     param([string]$GroupId)
 
-    $memberOf = Get-MgGroupMemberOf -GroupId $GroupId -All -ErrorAction SilentlyContinue
+    $memberOf = try { Get-MgGroupMemberOf -GroupId $GroupId -All -ErrorAction Stop } catch { Write-AutodocGraphWarning -Kind 'group memberships (memberOf)' -Target $GroupId -ErrorRecord $_ }
     $groupMemberships    = @()
     $administrativeUnits = @()
     $directoryRoles      = @()

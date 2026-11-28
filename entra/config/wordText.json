@@ -1,4 +1,4 @@
-{
+﻿{
   "_comment": "Document text for the Word report. Each key holds the Swedish (sv) and English (en) string; the builder picks the language from the GUI. {0}, {1}, ... are placeholders the script fills with numbers/names from the data - keep them.",
   "Cover_CustomerLogo": {
     "sv": "[Kundens logo]",
@@ -525,20 +525,20 @@
     "en": "Utilisation % by SKU"
   },
   "Lic_util_p1": {
-    "sv": "Tabellen nedan visar hur väl varje licenstyp (SKU) faktiskt utnyttjas. Enabled är antalet tillgängliga enheter, Consumed antalet tilldelade och Free det som återstår. Utilisation % anger nyttjandegraden. Färgskalan i originalet betyder: rött 0-50 % (merparten oanvänd), gult 50-79 % (ungefär hälften till tre fjärdedelar i bruk) och grönt 80-100 % (nära fullt utnyttjad).",
-    "en": "The table below shows how well each licence type (SKU) is actually used. Enabled is the number of available units, Consumed the number assigned and Free what remains. Utilisation % indicates the usage rate. The colour scale means: red 0-50 % (mostly unused), yellow 50-79 % (roughly half to three quarters in use) and green 80-100 % (near fully used)."
+    "sv": "Tabellen nedan visar hur varje köpt licenstyp används: köpta enheter, tilldelade enheter, lediga enheter och nyttjandegrad. Produkter med 10 % eller färre lediga enheter är markerade Kritisk, 11–30 % lediga Bevaka, i KPI-arbetsboken och SVG-kartan.",
+    "en": "The table below shows how each purchased licence type is used: purchased units, assigned units, free units and utilisation. Products with 10 % or fewer free units are marked Critical, and 11–30 % free Watch, in the KPI workbook and the SVG map."
   },
   "Lic_util_p2": {
-    "sv": "De inköpta baspaketen för personal och elever ligger genomgående högt, kring 94-98 %, och är alltså mycket väl utnyttjade. De många Free/Viral-licenserna har mycket stora enabled-tal men i praktiken försumbar användning, vilket är normalt för den licenstypen.",
-    "en": "The purchased base packages for staff and students are consistently high, around 94-98 %, and are therefore very well used. The many Free/Viral licences have very large enabled counts but in practice negligible use, which is normal for that licence type."
+    "sv": "Tabellen är sorterad efter nyttjandegrad. Gratis- och testlicenser redovisas separat i KPI-arbetsboken, flik 01 Licences.",
+    "en": "The table is sorted by utilisation. Free and trial licences are listed separately in the KPI workbook, sheet 01 Licences."
   },
   "Lic_assigned_h": {
     "sv": "Assigned vs unused",
     "en": "Assigned vs unused"
   },
   "Lic_assigned_p": {
-    "sv": "Denna vy ställer antalet tilldelade licenser mot antalet oanvända per SKU och visar var det finns störst utrymme att optimera. Framför allt Office-standardpaketen för student och personal binder oanvänd licenskapacitet i miljön, medan övriga licenstyper är effektivt utnyttjade med bara ett fåtal oanvända enheter vardera.",
-    "en": "This view sets the number of assigned licences against the unused ones per SKU and shows where there is the greatest room to optimise. Above all the Office standard packages for students and staff tie up unused licence capacity, while other licence types are efficiently used with only a few unused units each."
+    "sv": "Vyn ställer tilldelade licenser mot lediga per licenstyp.",
+    "en": "This view sets assigned licences against free units per licence type."
   },
   "Lic_top10_h": {
     "sv": "Top 10 SKUs by assigned units",
@@ -553,24 +553,24 @@
     "en": "Licences per department"
   },
   "Lic_dept_p": {
-    "sv": "Licensfördelningen per förvaltning visar tydliga verksamhetsmönster - olika förvaltningar dominerar olika licenstyper. Posten (none) - konton utan angiven förvaltning - kan vara värd att följa upp ur ett datakvalitetsperspektiv.",
-    "en": "The licence distribution per department shows clear operational patterns - different departments dominate different licence types. The (none) entry - accounts without a specified department - may be worth following up from a data-quality perspective."
+    "sv": "Fördelningen av licenser per avdelning bygger på attributet Department på användarkontot. Konton utan avdelning redovisas som (no department).",
+    "en": "The licence distribution per department is based on the Department attribute of the user account. Accounts without a department are shown as (no department)."
   },
   "Lic_office_h": {
     "sv": "Licences per office location",
     "en": "Licences per office location"
   },
   "Lic_office_p": {
-    "sv": "Licenser är även fördelade per office location. En stor (none)-post tyder ofta på att fältet office location saknas för många konton. Om platsdata ska kunna användas för uppföljning bör detta fält kompletteras.",
-    "en": "Licences are also distributed per office location. A large (none) entry often indicates that the office location field is missing for many accounts. If location data is to be used for follow-up, this field should be completed."
+    "sv": "Licenser fördelade per kontor bygger på attributet OfficeLocation på användarkontot. Konton utan kontor redovisas som (no office).",
+    "en": "Licences per office are based on the OfficeLocation attribute of the user account. Accounts without an office are shown as (no office)."
   },
   "Lic_peruser_h": {
     "sv": "Users by number of licences",
     "en": "Users by number of licences"
   },
   "Lic_peruser_p": {
-    "sv": "Fördelningen av hur många licenser varje användare har visar hur licensvolymen är spridd. En stor grupp användare utan någon licens alls är väntat i en utbildningsmiljö med många vilande eller avslutade konton.",
-    "en": "The distribution of how many licences each user holds shows how the licence volume is spread. A large group of users with no licence at all is expected in an education environment with many dormant or closed accounts."
+    "sv": "Fördelningen visar hur många licenser varje användare har, från ingen licens till fyra eller fler.",
+    "en": "The distribution shows how many licences each user holds, from none to four or more."
   },
   "Grp_types_p": {
     "sv": "Fördelningen av grupptyper visar hur katalogen används. I de flesta miljöer dominerar security groups och Microsoft 365 groups, medan äldre distributionsgrupper är i det närmaste utfasade.",
@@ -581,8 +581,8 @@
     "en": "Members per group (size)"
   },
   "Grp_size_p": {
-    "sv": "Sett till storlek är de flesta grupper små. Tomma grupper (0 medlemmar) bör gås igenom och rensas eller kompletteras med medlemmar, då de annars försvårar överblick och behörighetsstyrning.",
-    "en": "By size, most groups are small. Empty groups (0 members) should be reviewed and either removed or filled with members, as they otherwise hamper overview and access governance."
+    "sv": "Grupperna fördelade efter antal medlemmar. Grupper med 0 medlemmar redovisas som tomma i KPI-arbetsboken, flik 05 Groups.",
+    "en": "Groups by number of members. Groups with 0 members are shown as empty in the KPI workbook, sheet 05 Groups."
   },
   "Grp_dyn_h": {
     "sv": "Dynamic vs static groups",
@@ -617,7 +617,135 @@
     "en": "The permission model comprises a number of distinct roles with role assignments, some of which are classed as privileged. The distribution per role, per principal type and per activation state is shown below."
   },
   "App_kpiRisk": {
-    "sv": "I Excel KPI-fliken \"10 App registrations\" finns appar med risker som kan behöva åtgärdas.",
-    "en": "The Excel KPI tab \"10 App registrations\" lists apps with risks that may need action."
+    "sv": "I KPI-arbetsboken, flik 07 App registrations, har varje riskflagga en egen kolumn som kan filtreras och räknas.",
+    "en": "In the KPI workbook, sheet 07 App registrations, every risk flag has its own column that can be filtered and counted."
+  },
+  "Cover_Eyebrow": {
+    "sv": "Systemdokumentation",
+    "en": "System documentation"
+  },
+  "Cover_Sub": {
+    "sv": "Nuläge för identiteter, åtkomst, licenser och applikationer",
+    "en": "Current state of identities, access, licences and applications"
+  },
+  "Cover_Customer": {
+    "sv": "Kund",
+    "en": "Customer"
+  },
+  "Cover_Tenant": {
+    "sv": "Tenant",
+    "en": "Tenant"
+  },
+  "Cover_Export": {
+    "sv": "Export",
+    "en": "Export"
+  },
+  "Cover_Version": {
+    "sv": "Version",
+    "en": "Version"
+  },
+  "Cover_By": {
+    "sv": "Upprättad av",
+    "en": "Prepared by"
+  },
+  "Cover_Class": {
+    "sv": "Informationsklass",
+    "en": "Classification"
+  },
+  "Cover_ClassDefault": {
+    "sv": "[Intern]",
+    "en": "[Internal]"
+  },
+  "Cover_Brief": {
+    "sv": "Dokumentet i korthet",
+    "en": "The document at a glance"
+  },
+  "Brief_Users": {
+    "sv": "användare",
+    "en": "users"
+  },
+  "Brief_Groups": {
+    "sv": "grupper",
+    "en": "groups"
+  },
+  "Brief_Apps": {
+    "sv": "app-registreringar",
+    "en": "app registrations"
+  },
+  "Brief_CA": {
+    "sv": "CA-policyer",
+    "en": "CA policies"
+  },
+  "Sum_H": {
+    "sv": "Sammanfattning",
+    "en": "Summary"
+  },
+  "Sum_p1": {
+    "sv": "{0} har {1} användarkonton i Microsoft Entra ID, varav {2} gäster. Miljön är {3}. Dokumentet beskriver nuläget enligt exporten {4}.",
+    "en": "{0} has {1} user accounts in Microsoft Entra ID, of which {2} are guests. The environment is {3}. The document describes the current state according to the export of {4}."
+  },
+  "Sum_EnvHybrid": {
+    "sv": "hybrid: konton och {0} av grupperna synkroniseras från lokala Active Directory",
+    "en": "hybrid: accounts and {0} of the groups are synchronised from on-premises Active Directory"
+  },
+  "Sum_EnvCloud": {
+    "sv": "molnbaserad, utan synkronisering från lokala Active Directory",
+    "en": "cloud-only, without synchronisation from on-premises Active Directory"
+  },
+  "Sum_K_Users": {
+    "sv": "Användare",
+    "en": "Users"
+  },
+  "Sum_K_UsersSub": {
+    "sv": "{0} aktiverade",
+    "en": "{0} enabled"
+  },
+  "Sum_K_Mfa": {
+    "sv": "MFA registrerad",
+    "en": "MFA registered"
+  },
+  "Sum_K_Lic": {
+    "sv": "Licensnyttjande",
+    "en": "Licence utilisation"
+  },
+  "Sum_K_Of": {
+    "sv": "{0} av {1}",
+    "en": "{0} of {1}"
+  },
+  "Sum_Facts_H": {
+    "sv": "Miljön i siffror",
+    "en": "The environment in figures"
+  },
+  "Sum_F_Devices": {
+    "sv": "Enheter",
+    "en": "Devices"
+  },
+  "Sum_F_Groups": {
+    "sv": "Grupper",
+    "en": "Groups"
+  },
+  "Sum_F_Domains": {
+    "sv": "Domäner",
+    "en": "Domains"
+  },
+  "Sum_F_CA": {
+    "sv": "CA-policyer, påslagna",
+    "en": "CA policies, enabled"
+  },
+  "Sum_F_Apps": {
+    "sv": "App-registreringar",
+    "en": "App registrations"
+  },
+  "Sum_F_Sso": {
+    "sv": "Företagsappar med SSO",
+    "en": "Enterprise apps with SSO"
+  },
+  "Sum_F_Roles": {
+    "sv": "Rolltilldelningar",
+    "en": "Role assignments"
+  },
+  "Sum_F_Lic": {
+    "sv": "Köpta licenstyper",
+    "en": "Purchased licence types"
   }
 }

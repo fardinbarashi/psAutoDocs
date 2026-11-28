@@ -29,7 +29,7 @@ function Build-EntraWordReport {
 
     # ---- profile (metadata that isn't in Graph) ----
     $entraRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot))   # Functions\Reports\Word -> Entra
-    # document text - editable per language under files\cache\wordTemplates\<lang> (also matches eng/swe)
+    # document text per language (sv / en) - editable in Config\wordText.json
     $txtAll = @{}
     $txtFile = Join-Path $entraRoot 'Config\wordText.json'
     if (Test-Path $txtFile) { try { $txtAll = Read-AutodocJson -Path $txtFile -AsHashtable } catch { $txtAll = @{} } }
@@ -46,8 +46,8 @@ function Build-EntraWordReport {
     $firstChg   = if ("$($prof.FirstChange)"){ "$($prof.FirstChange)" }else { T 'FirstChangeDefault' }
     $today      = Get-Date -Format 'yyyy-MM-dd'
 
-    # logos: GUI parameter -> cached logo (files\cache\wordTemplates\template\img) -> profile -> text placeholder
-    $logoImgDir = Join-Path $entraRoot 'files\cache\wordTemplates\template\img'
+    # logos: GUI parameter -> cached logo (files\cache\logos) -> profile -> text placeholder
+    $logoImgDir = Join-Path $entraRoot 'files\cache\logos'
     function CachedLogo($base) { if (Test-Path $logoImgDir) { $f = Get-ChildItem -Path $logoImgDir -Filter "$base.*" -ErrorAction SilentlyContinue | Select-Object -First 1; if ($f) { return $f.FullName } } ; return '' }
     $consultantLogo = if ($ConsultantLogo -and (Test-Path $ConsultantLogo)) { $ConsultantLogo } elseif (CachedLogo 'companylogo') { CachedLogo 'companylogo' } elseif ("$($prof.ConsultantLogo)" -and (Test-Path "$($prof.ConsultantLogo)")) { "$($prof.ConsultantLogo)" } else { '' }
     $customerLogo   = if ($CustomerLogo   -and (Test-Path $CustomerLogo))   { $CustomerLogo }   elseif (CachedLogo 'clientlogo')  { CachedLogo 'clientlogo' }  elseif ("$($prof.CustomerLogo)"   -and (Test-Path "$($prof.CustomerLogo)"))   { "$($prof.CustomerLogo)" }   else { '' }
@@ -129,7 +129,7 @@ function Build-EntraWordReport {
             for ($c = 0; $c -lt $Rows[$r].Count; $c++) {
                 $hdr = ($Header -and $r -eq 0)
                 $dataIdx = if ($Header) { $r - 1 } else { $r }
-                $shd = if ($hdr) { "<w:shd w:val='clear' w:color='auto' w:fill='4472C4'/>" } elseif ($dataIdx % 2 -eq 1) { "<w:shd w:val='clear' w:color='auto' w:fill='F2F2F2'/>" } else { '' }
+                $shd = if ($hdr) { "<w:shd w:val='clear' w:color='auto' w:fill='0B2545'/>" } elseif ($dataIdx % 2 -eq 1) { "<w:shd w:val='clear' w:color='auto' w:fill='F4F6F9'/>" } else { '' }
                 $b = ($hdr -or ($BoldFirstCol -and $c -eq 0))
                 $col = if ($hdr) { "<w:color w:val='FFFFFF'/>" } else { '' }
                 $rpr = if ($b -or $col) { "<w:rPr>$(if($b){'<w:b/>'})$col</w:rPr>" } else { '' }
@@ -137,7 +137,7 @@ function Build-EntraWordReport {
             }
             $trs += "<w:tr>$tcs</w:tr>"
         }
-        "<w:tbl><w:tblPr><w:tblW w:w='$total' w:type='dxa'/><w:tblBorders><w:top w:val='single' w:sz='4' w:color='BFBFBF'/><w:left w:val='single' w:sz='4' w:color='BFBFBF'/><w:bottom w:val='single' w:sz='4' w:color='BFBFBF'/><w:right w:val='single' w:sz='4' w:color='BFBFBF'/><w:insideH w:val='single' w:sz='4' w:color='BFBFBF'/><w:insideV w:val='single' w:sz='4' w:color='BFBFBF'/></w:tblBorders></w:tblPr><w:tblGrid>$grid</w:tblGrid>$trs</w:tbl>"
+        "<w:tbl><w:tblPr><w:tblW w:w='$total' w:type='dxa'/><w:tblBorders><w:top w:val='single' w:sz='4' w:color='0B2545'/><w:left w:val='nil'/><w:bottom w:val='single' w:sz='4' w:color='E1E6EC'/><w:right w:val='nil'/><w:insideH w:val='single' w:sz='4' w:color='E1E6EC'/><w:insideV w:val='nil'/></w:tblBorders><w:tblCellMar><w:top w:w='40' w:type='dxa'/><w:left w:w='100' w:type='dxa'/><w:bottom w:w='40' w:type='dxa'/><w:right w:w='100' w:type='dxa'/></w:tblCellMar></w:tblPr><w:tblGrid>$grid</w:tblGrid>$trs</w:tbl>"
     }
 
     # ---- image building blocks (logos) ----
@@ -210,29 +210,59 @@ function Build-EntraWordReport {
         $xml
     }
 
+    # ---- shared figures (same as the dashboard map and the Excel dashboard) ----
+    $af = Get-AdFacts -SourceFolder $src
+    $tName = if ("$($af.Tenant.Name)") { $af.Tenant.Name } else { $customer }
+    function NumOr($v) { if ($null -eq $v) { '–' } else { Num $v } }
+
     # cover
-    # cover table: label | value | consultant logo (logo cell spans both rows)
-    $cLogo = LogoDrawing $consultantLogo 1.9
-    $logoRun = if ($cLogo) { "<w:r>$cLogo</w:r>" } else { "<w:r><w:t xml:space='preserve'>$(XmlEsc "[$consultant logo]")</w:t></w:r>" }
-    $cw = @(1900, 2600, 3000)
-    $cvTc = { param($w, $text, $bold, $fill) "<w:tc><w:tcPr><w:tcW w:w='$w' w:type='dxa'/>$(if($fill){"<w:shd w:val='clear' w:color='auto' w:fill='$fill'/>"})<w:vAlign w:val='center'/></w:tcPr><w:p><w:pPr><w:spacing w:after='0'/></w:pPr><w:r>$(if($bold){'<w:rPr><w:b/></w:rPr>'})<w:t xml:space='preserve'>$(XmlEsc $text)</w:t></w:r></w:p></w:tc>" }
-    $logoTop = "<w:tc><w:tcPr><w:tcW w:w='$($cw[2])' w:type='dxa'/><w:vMerge w:val='restart'/><w:vAlign w:val='center'/></w:tcPr><w:p><w:pPr><w:spacing w:after='0'/><w:jc w:val='center'/></w:pPr>$logoRun</w:p></w:tc>"
-    $logoCont = "<w:tc><w:tcPr><w:tcW w:w='$($cw[2])' w:type='dxa'/><w:vMerge/></w:tcPr><w:p><w:pPr><w:spacing w:after='0'/></w:pPr></w:p></w:tc>"
-    $coverRows = "<w:tr>$(& $cvTc $cw[0] 'Document Type' $true '')$(& $cvTc $cw[1] 'System Documentation' $false '')$logoTop</w:tr>" +
-                 "<w:tr>$(& $cvTc $cw[0] 'Area' $true 'F2F2F2')$(& $cvTc $cw[1] 'Entra ID' $false 'F2F2F2')$logoCont</w:tr>"
-    $coverGrid = ($cw | ForEach-Object { "<w:gridCol w:w='$_'/>" }) -join ''
-    [void]$sb.Append("<w:tbl><w:tblPr><w:tblW w:w='$(($cw|Measure-Object -Sum).Sum)' w:type='dxa'/><w:tblBorders><w:top w:val='single' w:sz='4' w:color='BFBFBF'/><w:left w:val='single' w:sz='4' w:color='BFBFBF'/><w:bottom w:val='single' w:sz='4' w:color='BFBFBF'/><w:right w:val='single' w:sz='4' w:color='BFBFBF'/><w:insideH w:val='single' w:sz='4' w:color='BFBFBF'/><w:insideV w:val='single' w:sz='4' w:color='BFBFBF'/></w:tblBorders></w:tblPr><w:tblGrid>$coverGrid</w:tblGrid>$coverRows</w:tbl>")
-    1..5 | ForEach-Object { [void]$sb.Append((Par '')) }
-    [void]$sb.Append((Par -Text $docId -Style 'Title' -Align 'center'))
-    [void]$sb.Append((Par -Text $customer -Align 'center' -Size 36))
-    1..7 | ForEach-Object { [void]$sb.Append((Par '')) }
-    $kLogo = LogoDrawing $customerLogo 2.6
-    if ($kLogo) { [void]$sb.Append("<w:p><w:pPr><w:jc w:val='center'/></w:pPr><w:r>$kLogo</w:r></w:p>") } else { [void]$sb.Append((Par -Text (T 'Cover_CustomerLogo') -Align 'center')) }
-    [void]$sb.Append((PageBreak))
+    $cLogo = LogoDrawing $consultantLogo 1.6
+    $kLogo = LogoDrawing $customerLogo 2.0
+    $brief = @()
+    if ($af.Users) { $brief += @{ V = (Num $af.Users.Total); L = (T 'Brief_Users') } }
+    if ($af.Groups) { $brief += @{ V = (Num $af.Groups.Total); L = (T 'Brief_Groups') } }
+    if ($af.Apps) { $brief += @{ V = (Num $af.Apps.Total); L = (T 'Brief_Apps') } }
+    if ($af.CA) { $brief += @{ V = (Num $af.CA.Total); L = (T 'Brief_CA') } }
+    $meta = @(
+        , @((T 'Cover_Customer'), $customer)
+        , @((T 'Cover_Tenant'), "$($af.Tenant.Domain)")
+        , @((T 'Cover_Export'), "$($af.Tenant.ExportDate)")
+        , @((T 'Cover_Version'), "$version · $today")
+        , @((T 'Cover_By'), $author)
+        , @((T 'Cover_Class'), $(if ("$($prof.Classification)") { "$($prof.Classification)" } else { T 'Cover_ClassDefault' }))
+    )
+    [void]$sb.Append((New-AdWordCover -Eyebrow (T 'Cover_Eyebrow') -Accent '0F6CBD' -Title $tName -Sub1 'Microsoft Entra ID' -Sub2 (T 'Cover_Sub') `
+        -Meta $meta -BriefTitle (T 'Cover_Brief') -Brief $brief -ConsultantDrawing $cLogo -ConsultantText "[$("$consultant".Trim('[', ']')) logo]" `
+        -CustomerDrawing $kLogo -CustomerText (T 'Cover_CustomerLogo') -FootLines @("$docId · $tName", "Version $version · $today")))
 
     # table of contents (populated when the field is updated in Word)
     [void]$sb.Append((Par -Text (T 'TOC_Title') -Style 'TOCHeading'))
     [void]$sb.Append("<w:p><w:r><w:fldChar w:fldCharType='begin'/></w:r><w:r><w:instrText xml:space='preserve'> TOC \o &quot;1-3&quot; \h \z \u </w:instrText></w:r><w:r><w:fldChar w:fldCharType='separate'/></w:r><w:r><w:t xml:space='preserve'>$(XmlEsc (T 'TOC_Placeholder'))</w:t></w:r><w:r><w:fldChar w:fldCharType='end'/></w:r></w:p>")
+    [void]$sb.Append((PageBreak))
+
+    # ============ Sammanfattning (facts only) ============
+    [void]$sb.Append((H1 (T 'Sum_H')))
+    if ($af.Users) {
+        $envTxt = if ($af.Groups -and $af.Groups.OnPrem -gt 0 -or "$($af.Tenant.Env)" -match 'Onprem|on-prem|Hybrid') { (T 'Sum_EnvHybrid') -f (Pct (100 * $(if ($af.Groups -and $af.Groups.Total) { $af.Groups.OnPrem / $af.Groups.Total } else { 0 }))) } else { T 'Sum_EnvCloud' }
+        [void]$sb.Append((Par ((T 'Sum_p1') -f $tName, (Num $af.Users.Total), (Num $af.Users.Guests), $envTxt, $af.Tenant.ExportDate)))
+    }
+    $tiles = @()
+    if ($af.Users) { $tiles += @{ L = (T 'Sum_K_Users'); V = (Num $af.Users.Total); S = ((T 'Sum_K_UsersSub') -f (Pct (100 * $af.Users.Enabled / [math]::Max(1, $af.Users.Total)))) } }
+    if ($af.Users -and $af.Users.HasRegistration -and $af.Users.Members) { $mp = 100 * $af.Users.Mfa / $af.Users.Members; $tiles += @{ L = (T 'Sum_K_Mfa'); V = (Pct ([math]::Round($mp))); S = ((T 'Sum_K_Of') -f (Num $af.Users.Mfa), (Num $af.Users.Members)); C = $(if ($mp -lt 50) { 'A4262C' } elseif ($mp -lt 80) { 'D9822B' } else { '1E7F4F' }) } }
+    if ($af.Licences -and $af.Licences.Units) { $lp = 100 * $af.Licences.Used / $af.Licences.Units; $tiles += @{ L = (T 'Sum_K_Lic'); V = (Pct ([math]::Round($lp))); S = ((T 'Sum_K_Of') -f (Num $af.Licences.Used), (Num $af.Licences.Units)); C = $(if ($lp -ge 90) { 'A4262C' } elseif ($lp -ge 70) { 'D9822B' } else { '0F6CBD' }) } }
+    if ($tiles.Count) { [void]$sb.Append((New-AdWordTiles -Tiles $tiles)); [void]$sb.Append((Par '')) }
+    $facts = @()
+    $facts += , @((T 'Sum_F_Devices'), (NumOr $af.Tenant.Devices))
+    if ($af.Groups) { $facts += , @((T 'Sum_F_Groups'), (Num $af.Groups.Total)) }
+    if ($af.Domains) { $facts += , @((T 'Sum_F_Domains'), (Num $af.Domains.Total)) }
+    if ($af.CA) { $facts += , @((T 'Sum_F_CA'), ((T 'Sum_K_Of') -f $af.CA.Enabled, $af.CA.Total)) }
+    if ($af.Apps) { $facts += , @((T 'Sum_F_Apps'), (Num $af.Apps.Total)) }
+    if ($af.EntApps) { $facts += , @((T 'Sum_F_Sso'), ((T 'Sum_K_Of') -f (Num $af.EntApps.Sso), (Num $af.EntApps.Total))) }
+    if ($af.Rbac) { $facts += , @((T 'Sum_F_Roles'), (Num $af.Rbac.Total)) }
+    if ($af.Licences) { $facts += , @((T 'Sum_F_Lic'), (Num $af.Licences.Products.Count)) }
+    [void]$sb.Append((H2 (T 'Sum_Facts_H')))
+    [void]$sb.Append((New-AdWordFactTable -Pairs $facts))
+    [void]$sb.Append((Par ''))
     [void]$sb.Append((PageBreak))
 
     # ============ 1 Inledning ============
@@ -382,19 +412,19 @@ function Build-EntraWordReport {
     if ($kpiCards['Groups']) { [void]$sb.Append((KpiCards 'Groups')) }
     else { [void]$sb.Append((RedMissing (T 'S5_2'))) }
     [void]$sb.Append((Par (T 'Grp_types_p')))
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi 08 Groups overview, check also svg Groups'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
     [void]$sb.Append((H2 (T 'Grp_size_h')))
     [void]$sb.Append((Par (T 'Grp_size_p')))
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi 08 Groups overview, check also svg Groups'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
     [void]$sb.Append((H2 (T 'Grp_dyn_h')))
     [void]$sb.Append((Par (T 'Grp_dyn_p')))
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi 08 Groups overview, check also svg Groups'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
     [void]$sb.Append((H2 (T 'Grp_owner_h')))
     [void]$sb.Append((Par (T 'Grp_owner_p')))
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi 08 Groups overview, check also svg Groups'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
     [void]$sb.Append((H2 (T 'Grp_deptown_h')))
     [void]$sb.Append((Par (T 'Grp_deptown_p')))
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi 08 Groups overview, check also svg Groups'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
 
     [void]$sb.Append((H2 (T 'S5_3')))
     [void]$sb.Append((Par (T 'Exp_RBAC')))
@@ -408,7 +438,7 @@ function Build-EntraWordReport {
         [void]$sb.Append((Tbl -Header -Rows $rrows -ColW @(5000, 2000, 2000)))
     }
 
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi 12 RBAC overview, check also svg for RBAC'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 09 RBAC, see also the SVG maps Directory roles and Privileged access'))
     [void]$sb.Append((H2 (T 'S5_4')))
     [void]$sb.Append((Par (T 'Exp_PIM')))
     if ($rbacEligible -gt 0) { [void]$sb.Append((Par ((T 'S5_4_inuse') -f $rbacEligible))) }
@@ -431,11 +461,11 @@ function Build-EntraWordReport {
     }
     else { [void]$sb.Append((RedMissing (T 'S6_1'))) }
 
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi 09 Conditional access, check also svg for Conditional'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 06 Conditional Access, see also the SVG map Conditional Access'))
     [void]$sb.Append((H2 (T 'S6_3')))
     [void]$sb.Append((Par (T 'Exp_MFA')))
     [void]$sb.Append((GreyPar 'S6_3_body'))
-    [void]$sb.Append((Note 'Kopiera SVG Entra ID - Users (types, domains, auth, titles), Authentication methods'))
+    [void]$sb.Append((Note 'Add the SVG map Users (types, domains, auth, titles), panel Authentication methods'))
     [void]$sb.Append((Note 'Add data from EntraID Authentication methods | Policies'))
     [void]$sb.Append((Tbl -Header -Rows @(@('Name', 'Target', 'Enabled', 'Method'), @('', '', '', ''), @('', '', '', ''), @('', '', '', '')) -ColW @(2600, 2200, 2200, 2000)))
 
@@ -448,7 +478,7 @@ function Build-EntraWordReport {
     }
     else { [void]$sb.Append((RedMissing (T 'S6_4'))) }
 
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi fliken for SSPR, check also svg for SSPR'))
+    [void]$sb.Append((Note 'See the SVG map Password reset (SSPR)'))
     [void]$sb.Append((H2 (T 'L_AppRegs')))
     [void]$sb.Append((Par (T 'Exp_AppReg')))
     [void]$sb.Append((KpiCards 'AppRegistrations'))
@@ -459,7 +489,7 @@ function Build-EntraWordReport {
     else { [void]$sb.Append((RedMissing (T 'L_AppRegs'))) }
     [void]$sb.Append((Par (T 'App_kpiRisk')))
 
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi fliken for this category, check also svg for the category'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 07 App registrations, see also the SVG map App registrations'))
     [void]$sb.Append((H2 (T 'S7_2')))
     [void]$sb.Append((Par (T 'Exp_Enterprise')))
     [void]$sb.Append((Par (T 'Ent_p1')))
@@ -491,7 +521,7 @@ function Build-EntraWordReport {
         & $kpiTbl 'Client type' 'Client' @(@('Public client', $spPublic), @('Confidential client', ($spTotal - $spPublic)))
         & $kpiTbl 'App assignment through groups' 'Assignment' @(@('Assigned via group', $spViaGrp), @('No group assignment', ($spTotal - $spViaGrp)))
     }
-    [void]$sb.Append((Note 'Add dashboard and data from ExcelKpi fliken for this category, check also svg for the category'))
+    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 08 Enterprise apps, see also the SVG map Enterprise apps'))
 
     # ============ 9 Beroenden till andra system ============
     [void]$sb.Append((H1 (T 'CH9')))

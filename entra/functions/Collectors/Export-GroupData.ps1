@@ -25,7 +25,7 @@ function Export-GroupData {
         }
 
         Write-Host "Get Groups data..."
-        $entraGroups = Get-MgGroup -All -Property @(
+        $entraGroups = Get-MgGroup -All -PageSize 999 -Property @(
             "id", "displayName", "description", "createdDateTime",
             "groupTypes", "mailEnabled", "securityEnabled", "mailNickname",
             "visibility", "membershipRule", "membershipRuleProcessingState",
@@ -57,13 +57,58 @@ function Export-GroupData {
             }
         }
 
-        Write-Host "Build group data information..."
-        $allGroupsCsv     = @()
-        $allGroupMembers  = @()
-        $groupWelcomeMail = @()
+        # ---- everything per group read with Graph batch requests (20 per call) instead of 5-6 calls per group ----
+        $groups = @($entraGroups | Where-Object { $_.Id })
+        $roleNames = @{}
+        try { foreach ($d in @(Get-MgRoleManagementDirectoryRoleDefinition -All -ErrorAction Stop)) { if ($d.Id) { $roleNames["$($d.Id)"] = $d.DisplayName } } }
+        catch { Write-AutodocGraphWarning -Kind 'role definitions (role ids are shown instead of names)' -ErrorRecord $_ }
 
-        foreach ($entraGroup in $entraGroups) {
-            Write-Host "Process: $($entraGroup.DisplayName)"
+        Write-Host "Get owners, memberships, roles, applications and members of $($groups.Count) groups (Graph batch requests)..."
+        $requests = [System.Collections.Generic.List[object]]::new()
+        foreach ($g in $groups) {
+            $gid = "$($g.Id)"
+            $requests.Add([pscustomobject]@{ Id = "o|$gid"; Url = "/groups/$gid/owners" })
+            $requests.Add([pscustomobject]@{ Id = "m|$gid"; Url = "/groups/$gid/memberOf" })
+            $requests.Add([pscustomobject]@{ Id = "r|$gid"; Url = "/roleManagement/directory/roleAssignments?`$filter=$([uri]::EscapeDataString("principalId eq '$gid'"))" })
+            $requests.Add([pscustomobject]@{ Id = "a|$gid"; Url = "/groups/$gid/appRoleAssignments" })
+            $requests.Add([pscustomobject]@{ Id = "u|$gid"; Url = "/groups/$gid/members?`$top=999" })
+        }
+        $details = Invoke-AutodocGraphBatch -Requests $requests.ToArray() -ProgressLabel 'group details' -ProgressUnit 'requests' -ProgressEvery 1000
+
+        # welcome e-mail (autoSubscribeNewMembers) is on the beta group, Microsoft 365 groups only
+        $unified = @($groups | Where-Object { $_.GroupTypes -contains 'Unified' })
+        $welcome = @{}
+        if ($unified.Count) {
+            Write-Host "Get the welcome e-mail setting of $($unified.Count) Microsoft 365 groups (Graph batch requests)..."
+            $welcome = Invoke-AutodocGraphBatch -Requests @($unified | ForEach-Object { [pscustomobject]@{ Id = "$($_.Id)"; Url = "/groups/$($_.Id)" } }) -ApiVersion 'beta' -ProgressLabel 'welcome e-mail settings' -ProgressUnit 'groups' -ProgressEvery 500
+        }
+
+        # members that are not in the user data (as before: read once, then reused)
+        $missing = [System.Collections.Generic.HashSet[string]]::new()
+        foreach ($g in $groups) {
+            foreach ($uid in (Get-AutodocGroupMemberUserIds -Result $details["u|$($g.Id)"])) { if ($uid -and -not $userDetailsLookup.ContainsKey($uid)) { [void]$missing.Add($uid) } }
+        }
+        if ($missing.Count) {
+            Write-Host "Get $($missing.Count) group members that are not in the user data (Graph batch requests)..."
+            $sel = "?`$select=id,displayName,userPrincipalName,department,officeLocation&`$expand=manager(`$select=id,userPrincipalName,displayName)"
+            $extra = Invoke-AutodocGraphBatch -Requests @($missing | ForEach-Object { [pscustomobject]@{ Id = $_; Url = "/users/$_$sel" } }) -ProgressLabel 'extra group members' -ProgressUnit 'users' -ProgressEvery 500
+            foreach ($uid in $missing) {
+                $res = $extra[$uid]
+                if ($res -and -not $res.Error -and $res.Body) { $userDetailsLookup[$uid] = ConvertFrom-AutodocUserDetail -Body $res.Body }
+                else { Write-AutodocGraphWarning -Kind 'group member users (left out of the member list)' -Target $uid -ErrorRecord $(if ($res) { "$($res.Error)" } else { 'No answer from Microsoft Graph.' }) }
+            }
+        }
+
+        Write-Host "Build group data information..."
+        $allGroupsCsv     = [System.Collections.Generic.List[object]]::new()
+        $allGroupMembers  = [System.Collections.Generic.List[object]]::new()
+        $groupWelcomeMail = [System.Collections.Generic.List[object]]::new()
+        $processed = 0
+
+        foreach ($entraGroup in $groups) {
+            $processed++
+            if ($processed % 500 -eq 0 -or $processed -eq $groups.Count) { Write-Host "Progress: building group rows $processed of $($groups.Count) groups" }
+            $gid = "$($entraGroup.Id)"
 
             $isDynamic = $null -ne $entraGroup.MembershipRule -and $entraGroup.MembershipRule.Trim().Length -gt 0
             if     ($isDynamic)                                 { $groupCategory = "Dynamic" }
@@ -72,10 +117,10 @@ function Export-GroupData {
             else                                                { $groupCategory = "Other" }
 
             $source          = Get-GroupSource -OnPremisesSyncEnabled $entraGroup.OnPremisesSyncEnabled
-            $owners          = Get-AllGroupOwners -GroupId $entraGroup.Id
-            $memberOfInfo    = Get-GroupMemberOfInfo -GroupId $entraGroup.Id
-            $roleAssignments = Get-GroupRoleAssignments -GroupId $entraGroup.Id
-            $applications    = Get-GroupApplications -GroupId $entraGroup.Id
+            $owners          = ConvertFrom-AutodocGroupOwners -Result $details["o|$gid"] -GroupId $gid
+            $memberOfInfo    = ConvertFrom-AutodocGroupMemberOf -Result $details["m|$gid"] -GroupId $gid
+            $roleAssignments = ConvertFrom-AutodocGroupRoles -Result $details["r|$gid"] -GroupId $gid -RoleNameLookup $roleNames
+            $applications    = ConvertFrom-AutodocGroupApps -Result $details["a|$gid"] -GroupId $gid
             $licenses        = Get-GroupLicenseNames -Group $entraGroup -LicenseRef $LicenseRef -GraphRef $GraphRef
             $ownerUpns       = ($owners | Where-Object { $_.UserPrincipalName } | Select-Object -ExpandProperty UserPrincipalName) -join "; "
 
@@ -83,24 +128,24 @@ function Export-GroupData {
             # returned from an if-block unrolls to $null. Assign explicitly instead.
             $groupTypesArr = @()
             if ($entraGroup.GroupTypes) { $groupTypesArr = @($entraGroup.GroupTypes) }
-            $members = Get-GroupMembersWithDetails -GroupId $entraGroup.Id -GroupDisplayName $entraGroup.DisplayName -UserDetailsLookup $userDetailsLookup
-            $allGroupMembers += $members
-            $memberCount = @($members).Count
+            $members = @(ConvertFrom-AutodocGroupMembers -Result $details["u|$gid"] -GroupId $gid -GroupDisplayName $entraGroup.DisplayName -UserDetailsLookup $userDetailsLookup)
+            foreach ($m in $members) { $allGroupMembers.Add($m) }
+            $memberCount = $members.Count
 
-            $welcomeEnabled = Get-GroupWelcomeEmailEnabled -GroupId $entraGroup.Id -GroupTypes $groupTypesArr
+            $welcomeEnabled = ConvertFrom-AutodocGroupWelcome -Result $welcome[$gid] -GroupId $gid -GroupTypes $groupTypesArr
             $welcomeStatus  = if ($null -eq $welcomeEnabled) { 'N/A' }
                               elseif ($welcomeEnabled)       { 'Yes' }
                               else                           { 'No' }
 
-            $groupWelcomeMail += [pscustomobject]@{
+            $groupWelcomeMail.Add([pscustomobject]@{
                 GroupId             = $entraGroup.Id
                 GroupDisplayName    = $entraGroup.DisplayName
                 GroupType           = $groupCategory
                 WelcomeEmailEnabled = $welcomeStatus
                 MemberCount         = $memberCount
-            }
+            })
 
-            $allGroupsCsv += [pscustomobject]@{
+            $allGroupsCsv.Add([pscustomobject]@{
                 Id                                   = $entraGroup.Id
                 DisplayName                          = $entraGroup.DisplayName
                 Description                          = $entraGroup.Description
@@ -125,8 +170,11 @@ function Export-GroupData {
                 Applications                         = $applications
                 MemberCount                          = $memberCount
                 WelcomeEmailEnabled                  = $welcomeStatus
-            }
+            })
         }
+        $allGroupsCsv     = $allGroupsCsv.ToArray()
+        $allGroupMembers  = $allGroupMembers.ToArray()
+        $groupWelcomeMail = $groupWelcomeMail.ToArray()
 
         Write-Host "Export group summary information to files..."
         Export-InventoryData -Data $groupBasicInfo -BaseName 'EntraGroupsBasicInfo' -WorksheetName 'GroupsBasicInfo' -Paths $Paths
@@ -152,6 +200,7 @@ function Export-GroupData {
     }
     catch {
         Write-Host "ERROR on $Section" -ForegroundColor Red
-        Write-Host "ERROR:" $_.Exception.Message
+        Write-Host "ERROR:" (Get-AutodocErrorDetail $_)
     }
+    finally { Write-AutodocGraphWarningSummary }
 }

@@ -1,358 +1,687 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Autodoc version 1.0" Height="1000" Width="1000"
-        WindowStartupLocation="CenterScreen" Background="#F3F4F6"
-        FontFamily="Segoe UI, Segoe UI Variable, sans-serif" TextOptions.TextFormattingMode="Ideal">
+        Title="Autodoc 1.0" Height="720" Width="1280" MinHeight="600" MinWidth="1080"
+        WindowStartupLocation="CenterScreen" Background="#F4F6F9"
+        FontFamily="Segoe UI, Segoe UI Variable, sans-serif" FontSize="13"
+        TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True">
 
     <Window.Resources>
-        <!-- Palette -->
+        <!-- Palette (same as the SVG maps, the KPI workbook and the Word documents) -->
+        <SolidColorBrush x:Key="Navy"          Color="#0B2545"/>
+        <SolidColorBrush x:Key="NavyLine"      Color="#1E3A5F"/>
+        <SolidColorBrush x:Key="NavSelected"   Color="#163B66"/>
+        <SolidColorBrush x:Key="NavText"       Color="#A9C4E6"/>
         <SolidColorBrush x:Key="Accent"        Color="#0F6CBD"/>
         <SolidColorBrush x:Key="AccentHover"   Color="#115EA3"/>
         <SolidColorBrush x:Key="AccentPressed" Color="#0E4775"/>
-        <SolidColorBrush x:Key="TextPrimary"   Color="#1B1B1F"/>
-        <SolidColorBrush x:Key="TextSecondary" Color="#5B5B66"/>
-        <SolidColorBrush x:Key="CardBorder"    Color="#E5E7EB"/>
+        <SolidColorBrush x:Key="AccentSoft"    Color="#E5F0FB"/>
+        <SolidColorBrush x:Key="TextPrimary"   Color="#1B1F24"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#5B6472"/>
+        <SolidColorBrush x:Key="CardBorder"    Color="#E1E6EC"/>
+        <SolidColorBrush x:Key="InputBorder"   Color="#C8CDD3"/>
+        <SolidColorBrush x:Key="WarnSoft"      Color="#FFF8EE"/>
+        <SolidColorBrush x:Key="WarnLine"      Color="#F3D3A8"/>
+        <SolidColorBrush x:Key="WarnText"      Color="#7A4A0E"/>
 
-        <!-- Primary button (accent filled) -->
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="{StaticResource Accent}"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource AccentHover}"/></Trigger>
-                            <Trigger Property="IsPressed"   Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource AccentPressed}"/></Trigger>
-                            <Trigger Property="IsEnabled"   Value="False"><Setter TargetName="b" Property="Background" Value="#B9C7D6"/></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Secondary button (outlined) -->
-        <Style x:Key="DangerButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#C62828"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#B71C1C"/></Trigger>
-                            <Trigger Property="IsPressed"   Value="True"><Setter TargetName="b" Property="Background" Value="#8E1B1B"/></Trigger>
-                            <Trigger Property="IsEnabled"   Value="False"><Setter TargetName="b" Property="Background" Value="#D9A5A5"/></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="SecondaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="b" CornerRadius="6" Background="{TemplateBinding Background}" BorderBrush="#D4D6DB" BorderThickness="1">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#F0F2F5"/></Trigger>
-                            <Trigger Property="IsPressed"   Value="True"><Setter TargetName="b" Property="Background" Value="#E4E7EC"/></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Modern checkbox (rounded box + check glyph) -->
-        <Style TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="CheckBox">
-                        <StackPanel Orientation="Horizontal" Background="Transparent">
-                            <Border x:Name="box" Width="19" Height="19" CornerRadius="5"
-                                    Background="White" BorderBrush="#B4B6BD" BorderThickness="1.5"
-                                    VerticalAlignment="Top" Margin="0,1,10,0">
-                                <TextBlock x:Name="check" Text="&#x2713;" Foreground="White" FontSize="12"
-                                           FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="Collapsed"/>
-                            </Border>
-                            <ContentPresenter VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="box"   Property="Background"  Value="{StaticResource Accent}"/>
-                                <Setter TargetName="box"   Property="BorderBrush" Value="{StaticResource Accent}"/>
-                                <Setter TargetName="check" Property="Visibility"  Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Flat tab control -->
-        <Style TargetType="TabControl">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-
-        <!-- Underlined tab headers -->
-        <Style TargetType="TabItem">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="b" Background="Transparent" BorderBrush="Transparent"
-                                BorderThickness="0,0,0,2.5" Padding="18,10" Margin="0,0,4,0">
-                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Card container -->
         <Style x:Key="Card" TargetType="Border">
             <Setter Property="Background" Value="White"/>
             <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Effect">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="GroupHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+        </Style>
+
+        <!-- Buttons -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="22,9"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
                 <Setter.Value>
-                    <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="1" Direction="270" Opacity="0.10"/>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{StaticResource AccentHover}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="{StaticResource AccentPressed}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{StaticResource InputBorder}" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F0F2F5"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="Transparent">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.75"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="NavLinkButton" TargetType="Button" BasedOn="{StaticResource LinkButton}">
+            <Setter Property="Foreground" Value="{StaticResource NavText}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+
+        <!-- Check box: blue square with a tick -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border x:Name="box" Width="16" Height="16" CornerRadius="4" BorderThickness="1.5" BorderBrush="#9AA5B1" Background="White" VerticalAlignment="Top" Margin="0,2,10,0">
+                                <TextBlock x:Name="tick" Text="&#x2713;" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Top"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="box" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Slide switch (a CheckBox): several can be on at the same time -->
+        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,5,0,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border x:Name="track" Width="38" Height="20" CornerRadius="10" Background="#C8CDD3" VerticalAlignment="Center" Margin="0,0,12,0">
+                                <Ellipse x:Name="knob" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="3,0,3,0"/>
+                            </Border>
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Output tile (a CheckBox) on Generate documents -->
+        <Style x:Key="Tile" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="bd" Background="White" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="10" Padding="14,12">
+                            <Grid>
+                                <ContentPresenter/>
+                                <Border x:Name="box" Width="18" Height="18" CornerRadius="4" BorderThickness="1.5" BorderBrush="#9AA5B1" Background="White" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                    <TextBlock x:Name="tick" Text="&#x2713;" Foreground="White" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="bd" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="box" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#FAFBFC"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Page tabs (Download data / Generate documents) -->
+        <Style x:Key="PageTab" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,22,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" BorderThickness="0,0,0,2" BorderBrush="Transparent" Padding="2,8" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorder}"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Left menu item -->
+        <Style x:Key="NavItem" TargetType="Border">
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#8FB8E6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style x:Key="NavIcon" TargetType="Path">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Stroke" Value="{StaticResource NavText}"/>
+            <Setter Property="StrokeThickness" Value="1.6"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <Style x:Key="NavLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource NavText}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
     </Window.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- Header band -->
-        <Border Grid.Row="0" Padding="20,14">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#0F6CBD" Offset="0"/>
-                    <GradientStop Color="#1F4E8C" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-            <TextBlock Text="Autodoc" Foreground="White" FontSize="22" FontWeight="Bold"/>
-        </Border>
+        <!-- ================= left menu ================= -->
+        <Border Background="{StaticResource Navy}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Autodoc" Foreground="White" FontSize="20" FontWeight="Bold" Margin="18,16,18,12"/>
 
-        <!-- Body: left nav rail + content -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="170"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+                <!-- connection status, always visible -->
+                <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource NavyLine}" BorderThickness="0,1,0,0" Padding="16,10">
+                    <StackPanel>
+                        <TextBlock Text="CLOUD" Foreground="#8FB8E6" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock x:Name="ConnTenant" Text="No tenant yet" Foreground="White" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                        <TextBlock x:Name="ConnDomain" Text="" Foreground="{StaticResource NavText}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                        <TextBlock x:Name="ConnStatus" Text="○ Not connected" Foreground="{StaticResource NavText}" FontSize="11" TextWrapping="Wrap" Margin="0,1,0,2"/>
+                        <Button x:Name="BtnDisconnect" Content="Disconnect" Style="{StaticResource NavLinkButton}" HorizontalAlignment="Left"
+                                ToolTip="Sign out of Microsoft Graph so the next collection lets you pick another tenant."/>
+                    </StackPanel>
+                </Border>
 
-            <!-- Navigation rail (products, grouped by suite) -->
-            <Border Grid.Column="0" Background="#F7F8FA" BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,1,0">
-                <StackPanel Margin="0,14,0,0">
-                    <TextBlock Text="M365" Foreground="#8A909B" FontSize="11" FontWeight="SemiBold" Margin="16,0,0,8"/>
-                    <!-- Selected product. Add more items here later (Intune, Exchange, ...) -->
-                    <Border Background="#E8F1FA" BorderBrush="{StaticResource Accent}" BorderThickness="3,0,0,0"
-                            CornerRadius="0,6,6,0" Padding="13,9" Margin="0,0,10,2">
-                        <TextBlock Text="Entra" Foreground="{StaticResource Accent}" FontSize="14" FontWeight="SemiBold"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <Border x:Name="NavStart" Tag="Start" Style="{StaticResource NavItem}">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource NavIcon}" Data="M3,10 L10,4 L17,10 L17,17 L12,17 L12,12 L8,12 L8,17 L3,17 Z"/><TextBlock Text="Start" Style="{StaticResource NavLabel}"/></StackPanel>
+                    </Border>
+                    <Border Height="2" Background="#E8A33D" CornerRadius="1" Margin="14,10,14,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="16,8,16,4">
+                        <Path Data="M6,15 L15,15 A3,3 0 0 0 15,9 A5,5 0 0 0 5.5,8 A3.5,3.5 0 0 0 6,15 Z" Stroke="#F2C27A" StrokeThickness="1.4" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="COLLECT DATA" Foreground="#F2C27A" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Border x:Name="NavEntra" Tag="Entra" Style="{StaticResource NavItem}">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource NavIcon}" Data="M10,2 L17,6 L17,14 L10,18 L3,14 L3,6 Z"/><TextBlock Text="Entra ID" Style="{StaticResource NavLabel}"/></StackPanel>
+                    </Border>
+                    <Border Height="2" Background="#E8A33D" CornerRadius="1" Margin="14,10,14,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="16,8,16,4">
+                        <Path Data="M5,2 L12,2 L16,6 L16,18 L5,18 Z M12,2 L12,6 L16,6 M8,10 L13,10 M8,13 L13,13" Stroke="#F2C27A" StrokeThickness="1.4" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="GENERATE DOCUMENTS" Foreground="#F2C27A" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Border x:Name="NavGenerate" Tag="Generate" Style="{StaticResource NavItem}">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource NavIcon}" Data="M5,2 L12,2 L16,6 L16,18 L5,18 Z M12,2 L12,6 L16,6 M8,10 L13,10 M8,13 L13,13"/><TextBlock Text="Generate documents" Style="{StaticResource NavLabel}"/></StackPanel>
+                    </Border>
+                    <Border Height="1" Background="{StaticResource NavyLine}" Margin="14,10"/>
+                    <Border x:Name="NavTools" Tag="Tools" Style="{StaticResource NavItem}">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource NavIcon}" Data="M13,3 A4,4 0 0 0 9,8 L3,14 L6,17 L12,11 A4,4 0 0 0 17,7 L14,8 L12,6 Z"/><TextBlock Text="Tools" Style="{StaticResource NavLabel}"/></StackPanel>
+                    </Border>
+                    <Border x:Name="NavHistory" Tag="History" Style="{StaticResource NavItem}">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource NavIcon}" Data="M3,10 A7,7 0 1 1 17,10 A7,7 0 1 1 3,10 Z M10,6 L10,10 L13,12"/><TextBlock Text="History" Style="{StaticResource NavLabel}"/></StackPanel>
+                    </Border>
+                    <Border x:Name="NavSettings" Tag="Settings" Style="{StaticResource NavItem}">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource NavIcon}" Data="M7,10 A3,3 0 1 1 13,10 A3,3 0 1 1 7,10 Z M10,2 L10,5 M10,15 L10,18 M2,10 L5,10 M15,10 L18,10 M4,4 L6,6 M14,14 L16,16 M16,4 L14,6 M6,14 L4,16"/><TextBlock Text="Settings" Style="{StaticResource NavLabel}"/></StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
 
-            <!-- Content: action tabs for the selected product -->
-            <TabControl x:Name="ActionTabs" Grid.Column="1" Margin="16,10,16,4">
+        <!-- ================= main area ================= -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-                <!-- Download data -->
-                <TabItem Header="Download Data">
-                    <DockPanel Margin="4,14,4,4">
-                        <TextBlock DockPanel.Dock="Top" Text="Select the sections to run"
-                                   FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="2,0,0,2"/>
+            <!-- page header -->
+            <StackPanel Margin="24,14,24,0">
+                <TextBlock x:Name="Crumb" Text="Autodoc" FontSize="12" Foreground="{StaticResource TextSecondary}"/>
+                <TextBlock x:Name="PageTitle" Text="Start" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,2,0,0"/>
+                <StackPanel x:Name="PageTabs" Orientation="Horizontal" Margin="0,6,0,0" Visibility="Collapsed">
+                    <RadioButton x:Name="TabDownload" Content="Download data" GroupName="PageTabs" Style="{StaticResource PageTab}" IsChecked="True"/>
+                    <RadioButton x:Name="TabGenerate" Content="Generate documents" GroupName="PageTabs" Style="{StaticResource PageTab}"/>
+                </StackPanel>
+                <Border x:Name="PageTabsLine" Height="1" Background="{StaticResource CardBorder}" Visibility="Collapsed"/>
+            </StackPanel>
 
-                        <DockPanel DockPanel.Dock="Top" Margin="2,0,0,10">
-                            <Button x:Name="BtnDisconnect" DockPanel.Dock="Right" Content="Disconnect Graph"
-                                    Width="150" Height="30" Style="{StaticResource DangerButton}"
-                                    ToolTip="Sign out of Microsoft Graph so the next collection lets you pick another tenant."/>
-                            <StackPanel Orientation="Horizontal">
-                                <Button x:Name="BtnAll"  Content="Select all"   Width="100" Height="30" Margin="0,0,8,0" Style="{StaticResource SecondaryButton}"/>
-                                <Button x:Name="BtnNone" Content="Deselect all" Width="100" Height="30" Style="{StaticResource SecondaryButton}"/>
-                            </StackPanel>
-                        </DockPanel>
+            <!-- content: page (left) + side panel (right) -->
+            <Grid Grid.Row="1" Margin="24,12,24,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition x:Name="SideColumn" Width="320"/>
+                </Grid.ColumnDefinitions>
 
-                        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="14,10">
-                            <StackPanel>
-                                <TextBlock Text="File formats" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <CheckBox x:Name="ExportCsv"   Content="CSV"   IsChecked="True" Margin="0,0,22,0"/>
-                                    <CheckBox x:Name="ExportJson"  Content="JSON"  IsChecked="True" Margin="0,0,22,0"/>
-                                    <CheckBox x:Name="ExportExcel" Content="Excel" IsChecked="True"/>
+                <!-- ===== Start ===== -->
+                <ScrollViewer x:Name="PageStart" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <UniformGrid Columns="3" Margin="0,0,0,2">
+                            <Border x:Name="StepDownload" Style="{StaticResource Card}" Margin="0,0,12,14" Cursor="Hand" BorderThickness="1,3,1,1" BorderBrush="{StaticResource Accent}">
+                                <StackPanel>
+                                    <TextBlock Text="STEP 1" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                                    <TextBlock Text="Download data" Style="{StaticResource CardTitle}" FontSize="16" Margin="0,6,0,6"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="Reads Entra ID through Microsoft Graph, read-only. Saved as CSV, Excel and JSON."/>
+                                    <TextBlock Text="Download data →" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="12" Margin="0,10,0,0"/>
                                 </StackPanel>
+                            </Border>
+                            <Border x:Name="StepGenerate" Style="{StaticResource Card}" Margin="0,0,12,14" Cursor="Hand" BorderThickness="1,3,1,1" BorderBrush="{StaticResource Accent}">
+                                <StackPanel>
+                                    <TextBlock Text="STEP 2" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                                    <TextBlock Text="Generate documents" Style="{StaticResource CardTitle}" FontSize="16" Margin="0,6,0,6"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="KPI workbook, SVG maps, HTML report and the Word system documentation from one export."/>
+                                    <TextBlock Text="Generate documents →" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="12" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border x:Name="GraphCard" Style="{StaticResource Card}" Margin="0,0,0,14" BorderThickness="1,3,1,1" BorderBrush="{StaticResource Accent}">
+                                <StackPanel>
+                                    <TextBlock Text="CONNECTION" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                                    <TextBlock Text="Microsoft Graph" Style="{StaticResource CardTitle}" FontSize="16" Margin="0,6,0,6"/>
+                                    <TextBlock x:Name="GraphState" Style="{StaticResource Hint}" Text="Not connected" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button x:Name="BtnGraphConnect" Content="Connect" Style="{StaticResource PrimaryButton}" MinWidth="100" Margin="0,0,8,0"
+                                                ToolTip="Sign in to Microsoft Graph now. Download data then uses this sign-in."/>
+                                        <Button x:Name="BtnGraphDisconnect" Content="Disconnect" Style="{StaticResource SecondaryButton}" MinWidth="100"
+                                                ToolTip="Sign out of Microsoft Graph. The next sign-in lets you pick another tenant."/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock x:Name="LatestMeta" DockPanel.Dock="Right" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="LatestTitle" Text="Latest export" Style="{StaticResource CardTitle}"/>
+                                </DockPanel>
+                                <UniformGrid x:Name="LatestKpis" Rows="1" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="LatestEmpty" Style="{StaticResource Hint}" Text="No export yet. Start with step 1, Download data." Visibility="Collapsed"/>
                             </StackPanel>
                         </Border>
 
                         <Border Style="{StaticResource Card}">
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,10">
-                                <StackPanel x:Name="CollectorList"/>
-                            </ScrollViewer>
-                        </Border>
-                    </DockPanel>
-                </TabItem>
-
-                <!-- Generate documents -->
-                <TabItem Header="Generate Documents">
-                    <DockPanel Margin="4,14,4,4">
-                        <TextBlock DockPanel.Dock="Top" Text="Generate documents"
-                                   FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="2,0,0,6"/>
-                        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" Margin="2,0,0,12">
-                            <Run Text="Pick the formats to build from the selected export, then click Run."/>
-                            <Run Text=" (Several can be built at once. These are built from the folder rawDataJson.)" FontSize="11" Foreground="#666666"/>
-                        </TextBlock>
-                        <Border Style="{StaticResource Card}" Padding="16" VerticalAlignment="Top">
                             <StackPanel>
-                                <TextBlock Text="Formats" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,10"/>
-                                <CheckBox x:Name="DocExcel" Margin="0,0,0,8"><TextBlock><Run Text="Excel report"/><Run Text="  (KPI workbook)" FontSize="11" Foreground="#666666"/></TextBlock></CheckBox>
-                                <CheckBox x:Name="DocSvg"   Content="SVG maps" Margin="0,0,0,8"/>
-                                <CheckBox x:Name="DocHtml"  Margin="0,0,0,8"><TextBlock TextWrapping="Wrap"><Run Text="HTML report"/><Run Text="  (Builds the SVG maps automatically if they aren't made yet)" FontSize="11" Foreground="#666666"/></TextBlock></CheckBox>
-                                <CheckBox x:Name="DocWord"  Margin="0,0,0,8"><TextBlock><Run Text="Word report"/></TextBlock></CheckBox>
-                                <CheckBox x:Name="DocSecurity" Margin="0,0,0,8"><TextBlock TextWrapping="Wrap"><Run Text="Security and improvements"/><Run Text="  (Word, Excel and map with the same name. Uses the Word language)" FontSize="11" Foreground="#666666"/></TextBlock></CheckBox>
-                                <StackPanel Orientation="Horizontal" Margin="26,0,0,2">
-                                    <TextBlock Text="Language:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Width="105" Margin="0,0,12,0"/>
-                                    <ComboBox x:Name="WordLanguage" Width="170" Height="26" VerticalContentAlignment="Center"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="26,6,0,2">
-                                    <TextBlock Text="Company logo:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Width="105" Margin="0,0,12,0"/>
-                                    <Grid Width="240">
-                                        <TextBox x:Name="WordCompanyLogo" Height="26" VerticalContentAlignment="Center"/>
-                                        <TextBlock Text="optional" Foreground="#999999" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=WordCompanyLogo}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-                                        </TextBlock>
-                                    </Grid>
-                                    <Button x:Name="BtnCompanyLogo" Content="Browse..." Height="26" Margin="8,0,0,0" Padding="10,0"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="26,2,0,2">
-                                    <TextBlock Text="Client logo:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Width="105" Margin="0,0,12,0"/>
-                                    <Grid Width="240">
-                                        <TextBox x:Name="WordClientLogo" Height="26" VerticalContentAlignment="Center"/>
-                                        <TextBlock Text="optional" Foreground="#999999" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=WordClientLogo}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-                                        </TextBlock>
-                                    </Grid>
-                                    <Button x:Name="BtnClientLogo" Content="Browse..." Height="26" Margin="8,0,0,0" Padding="10,0"/>
-                                </StackPanel>
-                                <TextBlock Foreground="#666666" FontSize="11" Margin="26,4,0,4" TextWrapping="Wrap"
-                                           Text="Copies the selected file to cache\wordTemplates\template\img (companylogo / clientlogo). Word reads the logos from there."/>
+                                <DockPanel>
+                                    <Button x:Name="BtnShowHistory" DockPanel.Dock="Right" Content="Show all" Style="{StaticResource LinkButton}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Exports" Style="{StaticResource CardTitle}"/>
+                                </DockPanel>
+                                <StackPanel x:Name="StartExports"/>
                             </StackPanel>
                         </Border>
-                    </DockPanel>
-                </TabItem>
+                    </StackPanel>
+                </ScrollViewer>
 
-                <!-- Tools: functions outside the normal collection. First tool: the workload identity hunt -->
-                <TabItem Header="Tools">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <DockPanel Margin="4,14,4,4">
-                        <TextBlock DockPanel.Dock="Top" Text="Workload identity hunt"
-                                   FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="2,0,0,6"/>
-                        <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource TextSecondary}" Margin="2,0,0,12">
-                            <Run Text="Read-only hunt for stolen or abused app credentials: sign-ins from the IoC addresses, account triage, secret failures, token sweeps, credential inventory, audit changes and Conditional Access posture."/>
-                            <Run Text=" The results are saved as JSON in the export folder chosen below. Asks for IdentityRiskyUser.Read.All in addition to the usual read scopes." FontSize="11" Foreground="#666666"/>
-                        </TextBlock>
-                        <Border Style="{StaticResource Card}" Padding="16" VerticalAlignment="Top">
+                <!-- ===== Entra ID: download data ===== -->
+                <Border x:Name="PageEntraDownload" Style="{StaticResource Card}" Margin="0,0,14,14" Padding="18,14" Visibility="Collapsed">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnAll" Content="Select all" Style="{StaticResource LinkButton}"/>
+                                <TextBlock Text="  ·  " Foreground="{StaticResource TextSecondary}"/>
+                                <Button x:Name="BtnNone" Content="Deselect all" Style="{StaticResource LinkButton}"/>
+                                <TextBlock Text="  ·  " Foreground="{StaticResource TextSecondary}"/>
+                                <Button x:Name="BtnQuick" Content="Quick (skip slow)" Style="{StaticResource LinkButton}"
+                                        ToolTip="Selects everything except the sections marked Slow."/>
+                            </StackPanel>
+                            <Grid Width="260" HorizontalAlignment="Left">
+                                <TextBox x:Name="SearchBox" ToolTip="Filter the sections by name or description"/>
+                                <TextBlock x:Name="SearchHint" Text="⌕  Search sections…" Foreground="#9AA5B1" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            </Grid>
+                        </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel>
-                                <TextBlock Text="Settings  (saved to Entra\Config\WorkloadIdentityHunt.json)" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,10"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock Text="Days back:" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Width="170"/>
-                                    <TextBox x:Name="HuntDays" Width="70" Height="26" VerticalContentAlignment="Center"/>
-                                    <TextBlock Text="  (sign-in log retention is normally 30 days)" VerticalAlignment="Center" FontSize="11" Foreground="#666666"/>
+                                <!-- two columns that fill independently, so a long group does not leave a gap next to a short one -->
+                                <Grid x:Name="CollectorGroups" VerticalAlignment="Top">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Top"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Top"/>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- ===== Entra ID: generate documents ===== -->
+                <ScrollViewer x:Name="PageEntraGenerate" VerticalScrollBarVisibility="Auto" Margin="0,0,14,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="What should be created?" Style="{StaticResource CardTitle}"/>
+                        <UniformGrid Columns="3" Margin="0,0,-12,2">
+                            <CheckBox x:Name="DocExcel" Style="{StaticResource Tile}" IsChecked="True">
+                                <StackPanel Margin="0,0,24,0">
+                                    <Border Width="30" Height="30" CornerRadius="7" Background="#1E7F4F" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="KPI workbook" FontWeight="SemiBold" Margin="0,10,0,2"/>
+                                    <TextBlock Text="Excel · dashboard and sheets 01-10" Style="{StaticResource Hint}"/>
                                 </StackPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="IoC IP addresses:" VerticalAlignment="Top" Margin="0,4,0,0" Foreground="{StaticResource TextSecondary}" Width="170"/>
-                                    <TextBox x:Name="HuntIocIPs" Height="26" VerticalContentAlignment="Center" ToolTip="Comma separated"/>
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="High-confidence IoC IPs:" VerticalAlignment="Top" Margin="0,4,0,0" Foreground="{StaticResource TextSecondary}" Width="170"/>
-                                    <TextBox x:Name="HuntHighIPs" Height="26" VerticalContentAlignment="Center" ToolTip="Comma separated. Hits from these are CRITICAL, the rest HIGH."/>
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="Own IPs / CIDRs:" VerticalAlignment="Top" Margin="0,4,0,0" Foreground="{StaticResource TextSecondary}" Width="170"/>
-                                    <TextBox x:Name="HuntKnownIPs" Height="26" VerticalContentAlignment="Center" ToolTip="Comma separated, e.g. 203.0.113.10, 198.51.100.0/24. Excluded from the unknown-IP checks."/>
-                                </DockPanel>
-                                <DockPanel Margin="0,0,0,8">
-                                    <TextBlock Text="Extra accounts to triage:" VerticalAlignment="Top" Margin="0,4,0,0" Foreground="{StaticResource TextSecondary}" Width="170"/>
-                                    <TextBox x:Name="HuntTriageUsers" Height="26" VerticalContentAlignment="Center" ToolTip="Comma separated UPNs. Their full sign-in history in the window is read even without an IoC hit."/>
-                                </DockPanel>
-                                <TextBlock Foreground="#666666" FontSize="11" Margin="170,0,0,10" TextWrapping="Wrap"
-                                           Text="Separate several values with commas. Fill in your own IPs before the first run, otherwise your own egress addresses can show up as findings."/>
-                                <CheckBox x:Name="HuntSaveRaw" Margin="0,0,0,8"><TextBlock TextWrapping="Wrap"><Run Text="Save raw sign-in rows"/><Run Text="  (every service principal sign-in and every sign-in of the triaged accounts - large and personal data)" FontSize="11" Foreground="#666666"/></TextBlock></CheckBox>
-                                <CheckBox x:Name="HuntNewFolder" Margin="0,0,0,8"><TextBlock TextWrapping="Wrap"><Run Text="Save into a new export folder"/><Run Text="  (instead of the export selected below)" FontSize="11" Foreground="#666666"/></TextBlock></CheckBox>
-                                <CheckBox x:Name="HuntBuildReport" IsChecked="True" Margin="0,0,0,2"><TextBlock TextWrapping="Wrap"><Run Text="Build Security and improvements afterwards"/><Run Text="  (Word, Excel and map - language and logos from Generate Documents)" FontSize="11" Foreground="#666666"/></TextBlock></CheckBox>
+                            </CheckBox>
+                            <CheckBox x:Name="DocSvg" Style="{StaticResource Tile}" IsChecked="True">
+                                <StackPanel Margin="0,0,24,0">
+                                    <Border Width="30" Height="30" CornerRadius="7" Background="#0F6CBD" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="SVG maps" FontWeight="SemiBold" Margin="0,10,0,2"/>
+                                    <TextBlock Text="17 maps with PDF copies" Style="{StaticResource Hint}"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="DocHtml" Style="{StaticResource Tile}">
+                                <StackPanel Margin="0,0,24,0">
+                                    <Border Width="30" Height="30" CornerRadius="7" Background="#5A3C9A" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="HTML report" FontWeight="SemiBold" Margin="0,10,0,2"/>
+                                    <TextBlock Text="One file with every map" Style="{StaticResource Hint}"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="DocWord" Style="{StaticResource Tile}" IsChecked="True">
+                                <StackPanel Margin="0,0,24,0">
+                                    <Border Width="30" Height="30" CornerRadius="7" Background="#0B3D6E" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="Word system documentation" FontWeight="SemiBold" Margin="0,10,0,2" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Cover, summary and chapters" Style="{StaticResource Hint}"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="DocRecommendations" Style="{StaticResource Tile}" IsChecked="True">
+                                <StackPanel Margin="0,0,24,0">
+                                    <Border Width="30" Height="30" CornerRadius="7" Background="#D9822B" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="Recommendation" FontWeight="SemiBold" Margin="0,10,0,2"/>
+                                    <TextBlock Text="Word and Excel with follow-up columns" Style="{StaticResource Hint}"/>
+                                </StackPanel>
+                            </CheckBox>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Word settings" Style="{StaticResource CardTitle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <TextBlock Text="Language" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="WordLanguage" Grid.Column="1" Width="120" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+                                    <TextBlock Grid.Row="1" Text="Company logo" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="WordCompanyLogo" Grid.Row="1" Grid.Column="1" Margin="0,0,8,10" ToolTip="Optional - shown on the cover"/>
+                                    <Button x:Name="BtnCompanyLogo" Grid.Row="1" Grid.Column="2" Content="Browse…" Style="{StaticResource SecondaryButton}" Margin="0,0,0,10"/>
+                                    <TextBlock Grid.Row="2" Text="Client logo" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBox x:Name="WordClientLogo" Grid.Row="2" Grid.Column="1" Margin="0,0,8,0" ToolTip="Optional - shown on the cover"/>
+                                    <Button x:Name="BtnClientLogo" Grid.Row="2" Grid.Column="2" Content="Browse…" Style="{StaticResource SecondaryButton}"/>
+                                </Grid>
                             </StackPanel>
                         </Border>
-                    </DockPanel>
-                    </ScrollViewer>
-                </TabItem>
+                    </StackPanel>
+                </ScrollViewer>
 
-            </TabControl>
+                <!-- ===== Tools: PowerShell 7 ===== -->
+                <ScrollViewer x:Name="PageTools" VerticalScrollBarVisibility="Auto" Margin="0,0,14,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button x:Name="BtnPsCheck" DockPanel.Dock="Right" Content="Check for updates" Style="{StaticResource LinkButton}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="PowerShell 7" Style="{StaticResource CardTitle}" FontSize="15" Margin="0"/>
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <TextBlock Text="This session" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="PsSession" Grid.Column="1" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="1" Text="PowerShell 7 on this computer" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="PsInstalled" Grid.Row="1" Grid.Column="1" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="2" Text="Latest stable release" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="PsLatest" Grid.Row="2" Grid.Column="1" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="3" Text="winget" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="PsWinget" Grid.Row="3" Grid.Column="1" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                </Grid>
+                                <TextBlock x:Name="PsHint" Style="{StaticResource Hint}" FontSize="12" Margin="0,2,0,10"/>
+                                <Button x:Name="BtnPsUpdate" Content="Install / update PowerShell 7" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" MinWidth="220"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== History ===== -->
+                <ScrollViewer x:Name="PageHistory" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Exports" Style="{StaticResource CardTitle}"/>
+                                <StackPanel x:Name="HistoryExports"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button x:Name="BtnOpenLogs" DockPanel.Dock="Right" Content="Open logs folder" Style="{StaticResource LinkButton}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Runs (logs)" Style="{StaticResource CardTitle}"/>
+                                </DockPanel>
+                                <StackPanel x:Name="HistoryLogs"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== Settings ===== -->
+                <ScrollViewer x:Name="PageSettings" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Folders" Style="{StaticResource CardTitle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <TextBlock Text="Exports" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+                                    <TextBlock x:Name="SetExports" Grid.Column="1" TextTrimming="CharacterEllipsis" Margin="0,0,8,10"/>
+                                    <Button x:Name="BtnOpenExports" Grid.Column="2" Content="Open" Style="{StaticResource LinkButton}" Margin="0,0,0,10"/>
+                                    <TextBlock Grid.Row="1" Text="Configuration" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+                                    <TextBlock x:Name="SetConfig" Grid.Row="1" Grid.Column="1" TextTrimming="CharacterEllipsis" Margin="0,0,8,10"/>
+                                    <Button x:Name="BtnOpenConfig" Grid.Row="1" Grid.Column="2" Content="Open" Style="{StaticResource LinkButton}" Margin="0,0,0,10"/>
+                                    <TextBlock Grid.Row="2" Text="Word text" Foreground="{StaticResource TextSecondary}"/>
+                                    <TextBlock x:Name="SetTemplates" Grid.Row="2" Grid.Column="1" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                    <Button x:Name="BtnOpenTemplates" Grid.Row="2" Grid.Column="2" Content="Open" Style="{StaticResource LinkButton}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Microsoft Graph permissions (read-only)" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Text="Asked for at sign-in. Listed in Entra\Config\Settings.psd1."/>
+                                <WrapPanel x:Name="SetScopes"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="About" Style="{StaticResource CardTitle}"/>
+                                <TextBlock x:Name="SetAbout" Style="{StaticResource Hint}" FontSize="12.5"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== Running ===== -->
+                <Grid x:Name="PageRunning" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="160"/>
+                    </Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock x:Name="RunElapsed" DockPanel.Dock="Right" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="RunTitle" Text="Running" Style="{StaticResource CardTitle}" Margin="0"/>
+                            </DockPanel>
+                            <ProgressBar x:Name="RunProgress" Height="8" Margin="0,12,0,0" Minimum="0" Maximum="100" Foreground="{StaticResource Accent}" Background="#E9EDF2" BorderThickness="0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="18,8">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="RunSteps"/>
+                        </ScrollViewer>
+                    </Border>
+                    <Border Grid.Row="2" Background="#0B1622" CornerRadius="10" Padding="14,10" Margin="0,0,0,14">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="BtnCopyLog" Content="Copy" Style="{StaticResource NavLinkButton}"/>
+                                    <TextBlock Text="  ·  " Foreground="{StaticResource NavText}" FontSize="11"/>
+                                    <Button x:Name="BtnOpenOutput" Content="Open folder" Style="{StaticResource NavLinkButton}"/>
+                                </StackPanel>
+                                <TextBlock Text="LOG" Foreground="#8FB8E6" FontSize="11" FontWeight="SemiBold"/>
+                            </DockPanel>
+                            <TextBox x:Name="RunLog" Height="Auto" Background="Transparent" Foreground="#C9D6E3" BorderThickness="0" IsReadOnly="True"
+                                     FontFamily="Consolas, Cascadia Mono, monospace" FontSize="11.5" TextWrapping="Wrap" Padding="0"
+                                     VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ================= side panel ================= -->
+                <ScrollViewer x:Name="SidePanel" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- download summary (Collect data › Entra ID) -->
+                        <Border x:Name="SideSummary" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Summary" Style="{StaticResource CardTitle}"/>
+                                <DockPanel Margin="0,2"><TextBlock x:Name="SumSelected" DockPanel.Dock="Right" FontWeight="SemiBold"/><TextBlock Text="Sections selected" Foreground="{StaticResource TextSecondary}" FontSize="12"/></DockPanel>
+                                <DockPanel Margin="0,2"><TextBlock x:Name="SumSlow" DockPanel.Dock="Right" FontWeight="SemiBold"/><TextBlock Text="Slow sections" Foreground="{StaticResource TextSecondary}" FontSize="12"/></DockPanel>
+                                <DockPanel Margin="0,2"><TextBlock x:Name="SumP1" DockPanel.Dock="Right" FontWeight="SemiBold"/><TextBlock Text="Need Entra ID P1" Foreground="{StaticResource TextSecondary}" FontSize="12"/></DockPanel>
+                                <DockPanel Margin="0,2"><TextBlock DockPanel.Dock="Right" Text="read-only" FontWeight="SemiBold"/><TextBlock Text="Microsoft Graph" Foreground="{StaticResource TextSecondary}" FontSize="12"/></DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- file formats: slide switches, several can be on -->
+                        <Border x:Name="SideFormats" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="File formats" Style="{StaticResource CardTitle}" Margin="0"/>
+                                <TextBlock Text="Choose one or more" Style="{StaticResource Hint}" Margin="0,0,0,6"/>
+                                <CheckBox x:Name="ExportCsv" Style="{StaticResource Switch}" IsChecked="True">
+                                    <StackPanel><TextBlock Text="CSV" FontWeight="SemiBold"/><TextBlock Text="One file per dataset" Style="{StaticResource Hint}"/></StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="ExportExcel" Style="{StaticResource Switch}" IsChecked="True">
+                                    <StackPanel><TextBlock Text="Excel" FontWeight="SemiBold"/><TextBlock Text="One workbook per dataset" Style="{StaticResource Hint}"/></StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="ExportJson" Style="{StaticResource Switch}" IsChecked="True">
+                                    <StackPanel><TextBlock Text="JSON" FontWeight="SemiBold"/><TextBlock Text="Needed to generate documents" Style="{StaticResource Hint}"/></StackPanel>
+                                </CheckBox>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- the export folder the page reads from or writes into -->
+                        <Border x:Name="SideSource" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="BtnReloadSource" Content="Reload" Style="{StaticResource LinkButton}" ToolTip="Rescan the exports folder for new exports"/>
+                                        <TextBlock Text="  ·  " Foreground="{StaticResource TextSecondary}"/>
+                                        <Button x:Name="BtnBrowse" Content="Browse…" Style="{StaticResource LinkButton}"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="SourceLabel" Text="Source" Style="{StaticResource CardTitle}" Margin="0"/>
+                                </DockPanel>
+                                <ListBox x:Name="SourceFolders" MaxHeight="180" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                                <TextBlock x:Name="SourceHint" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- files that will be created (Generate documents) -->
+                        <Border x:Name="SideFiles" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="Files that are created" Style="{StaticResource CardTitle}"/>
+                                <TextBlock x:Name="FilesPreview" FontFamily="Consolas, Cascadia Mono, monospace" FontSize="11.5" Foreground="#333A44" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- fixed action bar -->
+            <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource CardBorder}" BorderThickness="0,1,0,0" Padding="24,10">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="BtnCancel" Content="Close" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" MinWidth="90"/>
+                        <Button x:Name="BtnRun" Content="Run" Style="{StaticResource PrimaryButton}" MinWidth="140"/>
+                    </StackPanel>
+                    <TextBlock x:Name="StatusText" Text="Ready" Foreground="{StaticResource TextSecondary}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
         </Grid>
-
-        <!-- Report source folder (used by the report tabs only) -->
-        <Border x:Name="ReportSourcePanel" Grid.Row="2" Background="White" BorderBrush="{StaticResource CardBorder}" BorderThickness="0,1,0,0" Padding="16,10">
-            <DockPanel>
-                <TextBlock x:Name="SourceLabel" DockPanel.Dock="Left" Text="Report source" VerticalAlignment="Center"
-                           Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,10,0"/>
-                <Button x:Name="BtnBrowse" DockPanel.Dock="Right" Content="Browse..." Width="90" Height="28"
-                        Margin="8,0,0,0" Style="{StaticResource SecondaryButton}"/>
-                <Button x:Name="BtnReloadSource" DockPanel.Dock="Right" Content="Reload" Width="70" Height="28"
-                        Margin="8,0,0,0" Style="{StaticResource SecondaryButton}" ToolTip="Rescan the exports folder for new exports"/>
-                <ComboBox x:Name="SourceFolders" Height="28" VerticalContentAlignment="Center"/>
-            </DockPanel>
-        </Border>
-
-        <!-- Footer buttons -->
-        <Border Grid.Row="3" Background="#ECEEF1" BorderBrush="{StaticResource CardBorder}" BorderThickness="0,1,0,0" Padding="16,12">
-            <DockPanel>
-                <TextBlock x:Name="StatusText" DockPanel.Dock="Left" VerticalAlignment="Center"
-                           Foreground="{StaticResource TextSecondary}" FontSize="12" Text="Ready"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="BtnRun"    Content="Run"    Width="130" Height="34" Margin="0,0,8,0" IsDefault="True" Style="{StaticResource PrimaryButton}"/>
-                <Button x:Name="BtnCancel" Content="Close" Width="96"  Height="34" IsCancel="True"  Style="{StaticResource SecondaryButton}"/>
-                </StackPanel>
-            </DockPanel>
-        </Border>
     </Grid>
 </Window>

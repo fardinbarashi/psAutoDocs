@@ -19,6 +19,7 @@ function Invoke-CollectorRun {
     $Context.Paths.SelectedOutputs = @($Selected)
 
     $ranOwners = @{}
+    $failed = @()
     foreach ($def in $Registry) {
         if ($Selected -notcontains $def.Key) { continue }
 
@@ -30,9 +31,18 @@ function Invoke-CollectorRun {
 
         Write-Host ""
         Write-Host "==================== $($def.Name) ====================" -ForegroundColor Cyan
-        $result = & $def.Invoke $Context
-        Merge-CollectedData -Target $Context.Collected -Result $result
+        try {
+            $result = & $def.Invoke $Context
+            Merge-CollectedData -Target $Context.Collected -Result $result
+        }
+        catch {
+            $failed += $def.Name
+            Write-Host "ERROR: $($def.Name) stopped: $(Get-AutodocErrorDetail $_)" -ForegroundColor Red
+            if ($_.ScriptStackTrace) { Write-Host ($_.ScriptStackTrace -split "`n" | Select-Object -First 3) -ForegroundColor DarkGray -Separator "`n" }
+            Write-Host "  Continuing with the next section." -ForegroundColor Yellow
+        }
     }
+    if ($failed.Count) { Write-Host ""; Write-Host "Sections that stopped with an error: $($failed -join ', ')" -ForegroundColor Red }
 
     return $Context.Collected
 }

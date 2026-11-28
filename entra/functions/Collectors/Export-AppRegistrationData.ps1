@@ -22,7 +22,7 @@ function Export-AppRegistrationData {
         Write-Host "Cutoff for 'used within $UsageDays days': $cutoffDate" -ForegroundColor DarkGray
 
         Write-Host "Get App-Registrations..." -ForegroundColor Yellow
-        $getAppRegData = Get-MgApplication -All -Property @(
+        $getAppRegData = Get-MgApplication -All -PageSize 999 -Property @(
             "Id","AppId","DisplayName","PasswordCredentials","KeyCredentials",
             "RequiredResourceAccess","SignInAudience","IsFallbackPublicClient"
         )
@@ -30,7 +30,7 @@ function Export-AppRegistrationData {
         Write-Host "Get Enterprise Applications..." -ForegroundColor Yellow
         # AppRoles and Oauth2PermissionScopes are what let us turn permission
         # GUIDs into names like "User.Read.All" further down.
-        $servicePrincipals = Get-MgServicePrincipal -All -Property @(
+        $servicePrincipals = Get-MgServicePrincipal -All -PageSize 999 -Property @(
             "Id","AppId","DisplayName","PreferredSingleSignOnMode","AppRoles","Oauth2PermissionScopes"
         )
 
@@ -44,22 +44,30 @@ function Export-AppRegistrationData {
 
         $appRegistrationData = @()
 
+        # owners of every app registration: Graph batch requests (20 per call) instead of one call per app
+        $appList = @($getAppRegData | Where-Object { $_.Id })
+        Write-Host "Get the owners of $($appList.Count) app registrations (Graph batch requests)..."
+        $ownerResults = Invoke-AutodocGraphBatch -Requests @($appList | ForEach-Object { [pscustomobject]@{ Id = "$($_.Id)"; Url = "/applications/$($_.Id)/owners" } }) -ProgressLabel 'app registration owners' -ProgressUnit 'apps' -ProgressEvery 200
+        $processed = 0
+
         foreach ($app in $getAppRegData) {
-            Write-Host "Process App: $($app.DisplayName)" -ForegroundColor Cyan
+            $processed++
+            if ($processed % 200 -eq 0 -or $processed -eq @($getAppRegData).Count) { Write-Host "Progress: processing app registrations $processed of $(@($getAppRegData).Count) apps" }
 
             $servicePrincipal = $null
             if ($app.AppId -and $servicePrincipalsLookup.ContainsKey($app.AppId)) {
                 $servicePrincipal = $servicePrincipalsLookup[$app.AppId]
             }
 
-            $owners = @()
-            try { $owners = Get-MgApplicationOwner -ApplicationId $app.Id -All }
-            catch { $owners = @() }
+            $ownerRes = $ownerResults["$($app.Id)"]
+            if ($null -eq $ownerRes -or $ownerRes.Error) { Write-AutodocGraphWarning -Kind 'app registration owners' -Target "$($app.DisplayName)" -ErrorRecord $(if ($ownerRes) { "$($ownerRes.Error)" } else { 'No answer from Microsoft Graph.' }) }
+            $owners = @(if ($ownerRes -and -not $ownerRes.Error) { $ownerRes.Value })
             $ownersList = (
                 $owners | ForEach-Object {
-                    if     ($_.AdditionalProperties.userPrincipalName) { $_.AdditionalProperties.userPrincipalName }
-                    elseif ($_.AdditionalProperties.displayName)       { $_.AdditionalProperties.displayName }
-                    else   { $_.Id }
+                    $upn = Get-AutodocItemValue $_ 'userPrincipalName'; $dn = Get-AutodocItemValue $_ 'displayName'
+                    if     ($upn) { $upn }
+                    elseif ($dn)  { $dn }
+                    else   { Get-AutodocItemValue $_ 'id' }
                 }
             ) -join ";"
             $ownerInfo = if ([string]::IsNullOrWhiteSpace($ownersList)) { "MissingOwners" } else { $ownersList }
@@ -185,6 +193,7 @@ function Export-AppRegistrationData {
     }
     catch {
         Write-Host "ERROR on $Section" -ForegroundColor Red
-        Write-Host "ERROR:" $_.Exception.Message
+        Write-Host "ERROR:" (Get-AutodocErrorDetail $_)
     }
+    finally { Write-AutodocGraphWarningSummary }
 }

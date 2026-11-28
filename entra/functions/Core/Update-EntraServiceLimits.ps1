@@ -20,7 +20,7 @@ function Update-EntraServiceLimits {
     )
 
     # Built-in baseline. 'parse' is the pattern used to refresh 'limit' from the
-    # live doc; metrics without a pattern (e.g. the recommended user ceiling,
+    # live doc; limits without a pattern (e.g. the recommended user ceiling,
     # which lives on a different page) always keep the baseline value.
     $baseline = @(
         [ordered]@{ key = 'DirectoryObjects'; area = 'Directory'; label = 'Directory objects (total)'; limit = 300000; type = 'Quota (verified-domain default)'; note = 'Default quota with at least one verified domain (50,000 without). Raise via Microsoft Support.'; parse = 'extended to ([\d,]+) Microsoft Entra resources' }
@@ -43,7 +43,7 @@ function Update-EntraServiceLimits {
     }
 
     $refreshed = 0
-    $metrics = foreach ($m in $baseline) {
+    $limitRows = foreach ($m in $baseline) {
         $limit = [int]$m.limit
         if ($md -and $m.parse) {
             $rx = [regex]::Match($md, $m.parse, 'IgnoreCase')
@@ -62,7 +62,7 @@ function Update-EntraServiceLimits {
         retrieved      = (Get-Date -Format 'yyyy-MM-dd')
         limitsSource   = if ($md) { "live ($refreshed of $(@($baseline | Where-Object parse).Count) refreshed from Microsoft docs)" } else { 'built-in baseline (offline)' }
         note           = 'Recreated on each export. Numbers refreshed from the Microsoft Entra docs when reachable; edit here to pin values or adjust to your own governance thresholds.'
-        metrics        = @($metrics)
+        limits         = @($limitRows)
     }
 
     $dir = Split-Path $OutputPath -Parent

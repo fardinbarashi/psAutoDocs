@@ -3,7 +3,7 @@ function Get-AllGroupOwners {
     <# Returns the owners of a group as simple objects (id / name / UPN / mail). #>
     param([string]$GroupId)
 
-    $owners = Get-MgGroupOwner -GroupId $GroupId -All -ErrorAction SilentlyContinue
+    $owners = try { Get-MgGroupOwner -GroupId $GroupId -All -ErrorAction Stop } catch { Write-AutodocGraphWarning -Kind 'group owners' -Target $GroupId -ErrorRecord $_ }
     $owners | ForEach-Object {
         [pscustomobject]@{
             Id                = $_.Id

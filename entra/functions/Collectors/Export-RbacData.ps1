@@ -16,20 +16,20 @@ function Export-RbacData {
         Write-Host "Build RBAC lookup tables..." -ForegroundColor Yellow
 
         $userLookup = @{}
-        foreach ($user in (Get-MgUser -All -Property "Id,DisplayName,UserPrincipalName")) {
+        foreach ($user in (Get-MgUser -All -PageSize 999 -Property "Id,DisplayName,UserPrincipalName")) {
             if (-not [string]::IsNullOrWhiteSpace([string]$user.Id)) {
                 $userLookup[[string]$user.Id] = if ($user.UserPrincipalName) { "$($user.DisplayName) <$($user.UserPrincipalName)>" } else { $user.DisplayName }
             }
         }
 
-        $groupsAll = Get-MgGroup -All -Property "Id,DisplayName,IsAssignableToRole,GroupTypes,MembershipRule"
+        $groupsAll = Get-MgGroup -All -PageSize 999 -Property "Id,DisplayName,IsAssignableToRole,GroupTypes,MembershipRule"
         $groupLookup = @{}
         foreach ($group in $groupsAll) {
             if (-not [string]::IsNullOrWhiteSpace([string]$group.Id)) { $groupLookup[[string]$group.Id] = $group.DisplayName }
         }
 
         $spLookup = @{}
-        foreach ($sp in (Get-MgServicePrincipal -All -Property "Id,DisplayName,AppId")) {
+        foreach ($sp in (Get-MgServicePrincipal -All -PageSize 999 -Property "Id,DisplayName,AppId")) {
             if (-not [string]::IsNullOrWhiteSpace([string]$sp.Id)) { $spLookup[[string]$sp.Id] = $sp.DisplayName }
         }
 
@@ -137,6 +137,6 @@ function Export-RbacData {
     }
     catch {
         Write-Host "ERROR on $Section" -ForegroundColor Red
-        Write-Host "ERROR:" $_.Exception.Message
+        Write-Host "ERROR:" (Get-AutodocErrorDetail $_)
     }
 }

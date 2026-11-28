@@ -11,89 +11,64 @@ function Write-SvgReadme {
     $readme = @'
 # Autodoc - SVG maps
 
-This folder contains the SVG maps generated from the Entra ID (Azure AD) export
-(the JSON files under `../json`). Each file is a self-contained diagram - open it
-in a browser. Every map has a "Data source" box at the top
-showing the path to the JSON file it was built from.
+This folder contains the SVG maps generated from the Microsoft Entra ID export
+(the JSON files under `../../rawDataJson`). Each file is a self-contained
+picture - open it in a web browser. Every map has the same layout: a navy
+header with the tenant, the figures, and the data source in the footer.
+
+The maps describe the current state only. Suggestions and recommendations are
+in the separate Rekommendation files (`../recommendations`).
 
 Filenames end with a timestamp (yyyy-MM-dd_HH.mm.ss) so re-runs never overwrite
-earlier output.
-
-A PDF copy of every map is written to the `../pdf` folder.
+earlier output. A PDF copy of every map is written to the `../pdf` folder.
 
 ## Files and what they contain
 
-- **App registrations** - one card per app registration: IDs, owners, sign-in
-  audience, credentials (secrets/certificates) and their expiry, API permissions
-  and recent sign-in activity. Card colour/edge flag expiring or expired
-  credentials. Source: `AppRegEnterpriseApps`.
-
-- **Enterprise apps** - every service principal (enterprise application): type,
-  origin (own tenant vs Microsoft/gallery), owners, SSO configuration, assignment
-  requirement, credentials and sign-in activity. Microsoft first-party apps are
-  hidden by default. Green fill = SSO configured; red edge = service principal
-  disabled. Source: `EnterpriseApps`.
-
-- **Conditional Access policies** - one card per CA policy: WHO it targets (each
-  user on its own line with a bold name + `UPN:` line), APPS, WHEN
-  (locations / platforms / client app types), GRANT controls, plus risk and
-  session settings and any other populated attribute. Source: `ConditionalAccess`.
-
-- **Domains** - verified custom domains grouped by type
-  (Managed / Federated / None); the default domain is tagged.
-  Source: `TenantInformationDomain`.
-
-- **Users (types, domains, auth, titles)** - the user population by user type,
-  category, domain, authentication methods and job titles, with an account
-  summary (enabled/disabled, without mailbox, multi-method). Source:
-  `UserInformation`.
-
-- **Groups (all)** - every group with owners, type, membership and settings.
+- **Dashboard** - users, MFA registration and licence use, then
+  one card per area (user status, groups, Conditional Access, directory roles,
+  app registrations, enterprise apps, devices, licences).
+- **Hub** - the tenant in the middle and one card per area with its Azure icon,
+  headline number and one fact.
+- **Overview index** - every area with its largest items and the map that holds
+  the detail.
+- **Users (types, domains, auth, titles)** - members and guests, last
+  interactive sign-in, authentication methods besides password, job titles and
+  sign-in names by domain. Source: `UserInformation`, `UserSignInActivity`,
+  `UserRegistrationDetails`.
+- **Licenses (SKUs)** - purchased products by utilisation with the product name
+  and SKU code, free units and a status (Critical = 10% or fewer free, Watch =
+  11-30% free, OK = more), then free and trial products. Source:
+  `LicensesInformation` and Microsoft's licensing reference CSV in the cache.
+- **Organization Department Officelocation chart** - members per department
+  (rows) and office (columns) as a heat map with totals. Source: `UserInformation`.
+- **Groups (all)** - totals, groups without owner, empty groups, type, source,
+  members per group and visibility. The full list is in the KPI workbook.
   Source: `EntraGroups`.
+- **Group owners** - owners, owner coverage, the largest owners and every owner
+  with the groups they own. Source: `EntraGroups`.
+- **Groups x departments** - the largest groups (rows) against the departments
+  (columns) as a heat map: members of the group from each department.
+  Source: `GroupMembers`.
+- **Conditional Access policies** - which common protections exist and in which
+  state, one row per policy, then one card per policy with what it includes
+  and excludes. Source: `ConditionalAccess`.
+- **RBAC roles by category** - directory roles by category; one dot per
+  assignment (filled = active, ring = eligible through PIM), PRIV and READ
+  tags, then every assignment. Source: `RBAC`.
+- **Privileged access** - the privileged roles in use and who holds them
+  (user, group or app), active or eligible. Source: `RBAC`.
+- **App registrations** - credential health (expired, expiring within 30 days),
+  owners, audience, then every app registration. Source: `AppRegEnterpriseApps`.
+- **Enterprise apps** - single sign-on, recent use, origin and access control,
+  then every app with single sign-on. Source: `EnterpriseApps`.
+- **Domains** - type, default domain and users per domain. Source:
+  `TenantInformationDomain`.
+- **Password reset (SSPR)** - who can reset, methods, administrator policy and
+  registration. Source: `PasswordReset`, `UserRegistrationDetails`.
+- **Service limits** - current counts against the documented Microsoft Entra
+  limits (60% plan ahead, 85% act now). Source: several JSON files +
+  `Config/EntraServiceLimits.json`.
 
-- **Group owners** - owners and how many groups each person owns.
-  Source: `EntraGroups`.
-
-- **Groups - members by department (list)** - one card per group listing the
-  member count per department. Source: `GroupMembers`.
-
-- **Groups x departments - <Letter>** - ONE FILE PER STARTING LETTER. Each file
-  is a matrix of every group beginning with that letter (rows) against all
-  departments those groups have members in (rotated columns). Cell number =
-  members of the group who are in that department; empty = 0. Source:
-  `GroupMembers`.
-
-- **RBAC roles by category** - directory role assignments grouped into six
-  categories. Each role card lists the people who hold it (filled dot = active,
-  hollow dot = eligible / PIM). Privileged roles are marked "P" (and a red
-  border), read-only roles "R". Source: `RBAC`.
-
-- **RBAC matrix (roles x people)** - six category matrices: people as rows, roles
-  as columns; filled dot = active, hollow dot = eligible; sensitive/privileged
-  roles have a red column header. Source: `RBAC`.
-
-- **Licenses (SKUs)** - subscribed license SKUs and how many are consumed.
-  Source: `LicensesInformation`.
-
-- **Password reset (SSPR)** - the tenant self-service password reset
-  configuration. Source: `PasswordReset`.
-
-- **Service limits & recommendations** - the tenant's current counts (users,
-  directory objects, Conditional Access policies, domains, licence subscriptions,
-  dynamic and role-assignable groups) shown against the documented Microsoft
-  Entra limits, colour-coded by how close each is to its limit. Source: several
-  JSON files + `Config/EntraServiceLimits.json`.
-
-- **Organization Department Officelocation chart** - users arranged by manager relationships.
-  Source: `UserInformation`.
-
-- **Tenant overview - hub** - a one-page summary: the tenant with a node per area
-  (licences, groups, apps, Conditional Access, users, ...) and its headline
-  number. Source: several JSON files.
-
-- **Tenant overview - tree** - the whole tenant expanded as a tree: every area and
-  each of its items in a column beneath it. Category boxes carry icons; item
-  boxes are colour-coded per category. Source: several JSON files.
 '@
 
     if (-not (Test-Path $SvgFolder)) { New-Item -ItemType Directory -Path $SvgFolder -Force | Out-Null }
