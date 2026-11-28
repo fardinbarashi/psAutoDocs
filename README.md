@@ -13,18 +13,22 @@
 
 psAutoDocs connects to Microsoft Graph, saves a **read-only** snapshot of the tenant as JSON and turns it into documentation you can share: an Excel KPI workbook, SVG maps of the tenant and PDF copies. Documents can be rebuilt from an export at any time without contacting the tenant again.
 
+# Check IMG folder for more examples
+
 ![psAutoDocs interface](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/gui1.jpg)
+![SVG Example](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/hub.jpg)
+![Excel](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/Excel.jpg)
 
 ---
 
-## Contents
 
-| Get started | Output | Reference |
-|---|---|---|
-| [Features](#features) | [Excel KPI workbook](#excel-kpi-workbook) | [Graph scopes](#graph-scopes) |
-| [How it works](#how-it-works) | [SVG maps](#svg-maps) | [Project layout](#project-layout) |
-| [Requirements](#requirements) | [Export folder](#export-folder) | |
-| [Quick start](#quick-start) | | |
+
+
+## Contents
+| [Features](#features) | [Graph scopes](#graph-scopes) 
+| [How it works](#how-it-works)  | [Project layout](#project-layout) 
+| [Requirements](#requirements)  [Export folder](#export-folder) 
+| [Quick start](#quick-start) | 
 
 ---
 
@@ -85,58 +89,9 @@ Switch to **Generate Documents**, select the formats and click **Run**.
 
 ---
 
-## Excel KPI workbook
-
-| Sheet | Content |
-|---|---|
-| Dashboard | Summary of the tenant and the export |
-| 01 Licenses | Enabled, consumed and free units per licence |
-| 02 Users per licence | Users holding each licence |
-| 03 Assigned vs Free | Assigned and available units per SKU |
-| 04 Per department | Users and licences per department |
-| 05 Top 10 SKU | The most used licences |
-| 06 Per office | Users and licences per office |
-| 07 Multi-licence users | Users with more than one licence |
-| 08 Groups overview | Groups by type and source |
-| 09 Conditional Access | Policies and their state |
-| 10 App registrations | Owners, credential expiry and risk findings |
-| 11 Enterprise apps | Single sign-on, permissions and risk |
-| 12 RBAC | Active and eligible role assignments |
-| 13 Limits & recommendations | Usage against Entra service limits |
-
 
 ---
 
-## SVG maps
-
-![Tenant overview hub](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/EntraID%20-%20Hub.jpg)
-
-| Map | Content |
-|---|---|
-| Tenant overview, hub | One page with a node per area |
-| Tenant overview, tree | The whole tenant as a tree |
-| Users | User types, domains, authentication methods and job titles |
-| Groups | Owners, type, membership and settings |
-| Group owners | Owners and how many groups each owns |
-| Groups by department | Members per group grouped by department |
-| Groups x departments | One matrix per starting letter |
-| Organization chart | Users by manager |
-| Licenses | Subscribed SKUs and consumption |
-| Conditional Access | One card per policy |
-| App registrations | IDs, owners, credential expiry and risk |
-| Enterprise apps | Type, single sign-on and permissions |
-| RBAC | Roles by category and role matrix |
-| Domains | Verified domains by type |
-| SSPR | Self-service password reset settings |
-| Service limits | Usage against Entra service limits |
-
-<details>
-<summary><b>Show SVG screenshots</b></summary>
-
-**Tenant overview, tree**
-![Tenant overview tree](https://raw.githubusercontent.com/fardinbarashi/psAutoDocsEntraID/refs/heads/main/githubRepoContentDeleteIfYouWant/screenshots/EntraID%20-%20Overview%20tree.jpg)
-
----
 
 ## Export folder
 
@@ -160,12 +115,11 @@ Entra\files\exports\<timestamp>\
 
 All scopes are read-only, for example `Directory.Read.All`, `Group.Read.All`, `User.Read.All`, `Application.Read.All`, `Policy.Read.All`, `RoleManagement.Read.Directory`, `Domain.Read.All`, `Organization.Read.All`, `Reports.Read.All`, `AuditLog.Read.All` and `UserAuthenticationMethod.Read.All`.
 
-<details>
-<summary><b>Modules</b></summary>
+
+### Modules
 
 `ImportExcel`, `Microsoft.Graph.Authentication`, `Microsoft.Graph.Identity.DirectoryManagement`, `Microsoft.Graph.Groups`, `Microsoft.Graph.Users`, `Microsoft.Graph.Applications`, `Microsoft.Graph.Identity.SignIns`, `Microsoft.Graph.Identity.Governance`, `Microsoft.Graph.Security`, `Microsoft.Graph.Reports`, `Microsoft.Graph.Beta.Reports`
 
-</details>
 
 ### Project layout
 
