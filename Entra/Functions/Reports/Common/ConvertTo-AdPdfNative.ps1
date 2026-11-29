@@ -41,10 +41,12 @@ namespace AutodocPdf
         public string Name { get { return Key ?? ("Im" + Id.ToString(CultureInfo.InvariantCulture)); } }
     }
 
+    public class PdfForm { public int Id; public string Key; public Page P; }
+
     public class Atom
     {
         public int Kind;          // 0 text, 1 space, 2 image, 3 PAGE, 4 NUMPAGES, 5 line break
-        public string Text; public RStyle St; public PdfImage Img; public double IW, IH;
+        public string Text; public RStyle St; public PdfImage Img; public double IW, IH; public PdfForm Form;
     }
 
     public abstract class Block { }
@@ -80,7 +82,7 @@ namespace AutodocPdf
     public class Op
     {
         public int Kind;          // 0 text, 1 filled rect, 2 line, 3 image, 4 missing image box
-        public double X, Y, W, H; public string Text; public bool Bold; public double Size; public string Color; public PdfImage Img;
+        public double X, Y, W, H; public string Text; public bool Bold; public double Size; public string Color; public PdfImage Img; public PdfForm Form;
     }
 
     public class LinkAnn { public double X, Y, W, H; public int Target = -1; public string File; public string Uri; }
@@ -92,7 +94,7 @@ namespace AutodocPdf
     }
     public class Heading { public string Text; public int Level; public int Page = -1; public double Y; }
 
-    class Seg { public double X; public string Text; public RStyle St; public PdfImage Img; public double IW, IH; public bool IsImg; }
+    class Seg { public double X; public string Text; public RStyle St; public PdfImage Img; public double IW, IH; public bool IsImg; public PdfForm Form; }
     class Line { public List<Seg> Segs = new List<Seg>(); public double W; public double H; public double Asc; public double Avail; public double X0; }
 
     class PP
@@ -104,6 +106,37 @@ namespace AutodocPdf
 
     public static class DocxPdf
     {
+        // a small one-colour PNG (fallback picture for an SVG in a Word document)
+        public static byte[] PlainPng(int w, int h, byte r, byte g, byte b)
+        {
+            w = Math.Max(1, w); h = Math.Max(1, h);
+            byte[] raw = new byte[(w * 3 + 1) * h];
+            for (int y = 0; y < h; y++) { int o = y * (w * 3 + 1) + 1; for (int x = 0; x < w; x++) { raw[o + 3 * x] = r; raw[o + 3 * x + 1] = g; raw[o + 3 * x + 2] = b; } }
+            uint[] table = new uint[256];
+            for (uint n = 0; n < 256; n++) { uint c = n; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; table[n] = c; }
+            using (MemoryStream m = new MemoryStream())
+            {
+                m.Write(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }, 0, 8);
+                byte[] ihdr = new byte[] { (byte)(w >> 24), (byte)(w >> 16), (byte)(w >> 8), (byte)w, (byte)(h >> 24), (byte)(h >> 16), (byte)(h >> 8), (byte)h, 8, 2, 0, 0, 0 };
+                Chunk(m, "IHDR", ihdr, table);
+                Chunk(m, "IDAT", Writer.Zlib(raw), table);
+                Chunk(m, "IEND", new byte[0], table);
+                return m.ToArray();
+            }
+        }
+        static void Chunk(MemoryStream m, string type, byte[] data, uint[] table)
+        {
+            byte[] t = Encoding.ASCII.GetBytes(type);
+            int len = data.Length;
+            m.Write(new byte[] { (byte)(len >> 24), (byte)(len >> 16), (byte)(len >> 8), (byte)len }, 0, 4);
+            m.Write(t, 0, 4); m.Write(data, 0, data.Length);
+            uint crc = 0xFFFFFFFFu;
+            foreach (byte x in t) crc = table[(crc ^ x) & 0xFF] ^ (crc >> 8);
+            foreach (byte x in data) crc = table[(crc ^ x) & 0xFF] ^ (crc >> 8);
+            crc ^= 0xFFFFFFFFu;
+            m.Write(new byte[] { (byte)(crc >> 24), (byte)(crc >> 16), (byte)(crc >> 8), (byte)crc }, 0, 4);
+        }
+
         public static int ConvertSvg(string svgPath, string pdfPath, string title)
         {
             return SvgPdf.Convert(svgPath, pdfPath, title);
@@ -132,6 +165,8 @@ namespace AutodocPdf
         Dictionary<string, string> rels = new Dictionary<string, string>();
         Dictionary<string, PdfImage> imgCache = new Dictionary<string, PdfImage>();
         List<PdfImage> images = new List<PdfImage>();
+        List<PdfForm> forms = new List<PdfForm>();
+        Dictionary<string, PdfForm> formCache = new Dictionary<string, PdfForm>();
         List<Heading> headings = new List<Heading>();
 
         double PW = 595.3, PH = 841.9, ML = 70.85, MR = 70.85, MT = 70.85, MB = 70.85, FootDist = 35.4;
@@ -468,6 +503,29 @@ namespace AutodocPdf
             imgCache[rid] = im;
             return im;
         }
+        // an SVG picture (Word's svgBlip) drawn as vectors through a form XObject
+        PdfForm LoadSvgForm(string rid)
+        {
+            PdfForm f;
+            if (formCache.TryGetValue(rid, out f)) return f;
+            f = null;
+            try
+            {
+                string path; byte[] b = null;
+                if (rels.TryGetValue(rid, out path)) b = Bytes(path);
+                if (b != null && b.Length > 20)
+                {
+                    string text = Encoding.UTF8.GetString(b);
+                    Page pgf = SvgPdf.Render(text, images);
+                    f = new PdfForm(); f.P = pgf; f.Key = "Fm" + (forms.Count + 1).ToString(CultureInfo.InvariantCulture);
+                    forms.Add(f);
+                }
+            }
+            catch { f = null; }
+            formCache[rid] = f;
+            return f;
+        }
+
         static PdfImage Jpeg(byte[] b)
         {
             int i = 2;
@@ -614,7 +672,10 @@ namespace AutodocPdf
                                 Atom a = new Atom(); a.Kind = 2; a.St = rs;
                                 a.IW = Num(A(ext, "cx"), 0) / 12700.0; a.IH = Num(A(ext, "cy"), 0) / 12700.0;
                                 string rid = blip != null ? A(blip, "embed") : null;
-                                a.Img = rid != null ? LoadImage(rid) : null;
+                                XmlElement svgBlip = Find(c, "svgBlip");
+                                string srid = svgBlip != null ? A(svgBlip, "embed") : null;
+                                if (srid != null) a.Form = LoadSvgForm(srid);
+                                if (a.Form == null) a.Img = rid != null ? LoadImage(rid) : null;
                                 if (a.IW > 0 && a.IH > 0) cur.Atoms.Add(a);
                             }
                             break;
@@ -829,7 +890,7 @@ namespace AutodocPdf
         }
         static void AddImg(Line ln, Atom a)
         {
-            Seg s = new Seg(); s.X = ln.W; s.IsImg = true; s.Img = a.Img; s.IW = a.IW; s.IH = a.IH; s.St = a.St;
+            Seg s = new Seg(); s.X = ln.W; s.IsImg = true; s.Img = a.Img; s.Form = a.Form; s.IW = a.IW; s.IH = a.IH; s.St = a.St;
             ln.Segs.Add(s); ln.W += a.IW;
         }
         static double TrimmedWidth(Line ln) { return ln.W; }
@@ -942,7 +1003,7 @@ namespace AutodocPdf
                 double sx = x + ln.X0 + off + s.X;
                 if (s.IsImg)
                 {
-                    Op o = new Op(); o.Kind = s.Img != null ? 3 : 4; o.Img = s.Img; o.X = sx; o.Y = baseY - s.IH; o.W = s.IW; o.H = s.IH; page.Ops.Add(o);
+                    Op o = new Op(); o.Kind = s.Form != null ? 5 : s.Img != null ? 3 : 4; o.Img = s.Img; o.Form = s.Form; o.X = sx; o.Y = baseY - s.IH; o.W = s.IW; o.H = s.IH; page.Ops.Add(o);
                 }
                 else if (s.Text.Trim(' ').Length > 0)
                 {
@@ -1171,7 +1232,10 @@ namespace AutodocPdf
             {
                 Row r = t.Rows[i];
                 double rh = RowHeight(t, r, CW);
-                if (y + rh > bottom + 0.01 && (rowOnPage || y > MT + 0.01))
+                // a heading row is not left alone at the bottom of a page: it needs the next row with it
+                double need = rh;
+                if (r.Header && i + 1 < t.Rows.Count && !t.Rows[i + 1].Header) need += RowHeight(t, t.Rows[i + 1], CW);
+                if (y + need > bottom + 0.01 && (rowOnPage || y > MT + 0.01))
                 {
                     NewPage();
                     if (!r.Header && header.Count > 0)
@@ -1251,7 +1315,7 @@ namespace AutodocPdf
                         DrawBlocks(pages[i], footer, ML, PH - FootDist - footerH, CW);
                     }
                 }
-                Writer.Write(pdfPath, pages, images, headings, PW, PH, title, WR, WB);
+                Writer.Write(pdfPath, pages, images, headings, PW, PH, title, WR, WB, forms);
                 return pages.Count;
             }
         }
@@ -1309,11 +1373,21 @@ namespace AutodocPdf
 
         public static int Convert(string svgPath, string pdfPath, string title)
         {
-            XmlDocument d = Load(File.ReadAllText(svgPath));
+            List<PdfImage> imgs = new List<PdfImage>();
+            Page p = Render(File.ReadAllText(svgPath), imgs);
+            List<Page> pages = new List<Page>(); pages.Add(p);
+            Writer.Write(pdfPath, pages, imgs, new List<Heading>(), p.W, p.H, title, Converter.WR, Converter.WB, null);
+            return 1;
+        }
+
+        // the whole SVG as one page (content, size, transparency states, link areas)
+        public static Page Render(string svgText, List<PdfImage> images)
+        {
+            XmlDocument d = Load(svgText.TrimStart('\uFEFF'));
             XmlElement root = d.DocumentElement;
             double[] vb = ViewBox(root);
             double w = N(A(root, "width"), vb != null ? vb[2] : 800), h = N(A(root, "height"), vb != null ? vb[3] : 600);
-            Ctx c = new Ctx(); c.Images = new List<PdfImage>();
+            Ctx c = new Ctx(); c.Images = images;
             c.P = new Page(); c.P.W = w * PX; c.P.H = h * PX;
             CollectIds(root, c.Ids);
             c.C.Append("1 1 1 rg 0 0 ").Append(F(c.P.W)).Append(' ').Append(F(c.P.H)).Append(" re f\n");
@@ -1328,9 +1402,7 @@ namespace AutodocPdf
             St st = new St();
             Kids(root, st, c);
             c.P.Raw = c.C.ToString();
-            List<Page> pages = new List<Page>(); pages.Add(c.P);
-            Writer.Write(pdfPath, pages, c.Images, new List<Heading>(), c.P.W, c.P.H, title, Converter.WR, Converter.WB);
-            return 1;
+            return c.P;
         }
 
         static XmlDocument Load(string text)
@@ -2112,12 +2184,14 @@ namespace AutodocPdf
             }
         }
 
-        public static void Write(string path, List<Page> pages, List<PdfImage> images, List<Heading> headings, double PW, double PH, string title, int[] WR, int[] WB)
+        public static void Write(string path, List<Page> pages, List<PdfImage> images, List<Heading> headings, double PW, double PH, string title, int[] WR, int[] WB, List<PdfForm> forms)
         {
+            if (forms == null) forms = new List<PdfForm>();
             // object numbers
             int next = 1;
             int catalog = next++, pagesId = next++, f1 = next++, f2 = next++, info = next++, outlines = next++;
             foreach (PdfImage im in images) { im.Id = next++; if (im.Alpha != null) im.SMaskId = next++; }
+            foreach (PdfForm fm in forms) fm.Id = next++;
             int[] pageIds = new int[pages.Count], contentIds = new int[pages.Count];
             for (int i = 0; i < pages.Count; i++) { pageIds[i] = next++; contentIds[i] = next++; }
             List<Heading> outl = new List<Heading>();
@@ -2184,6 +2258,16 @@ namespace AutodocPdf
 
                 StringBuilder xo = new StringBuilder();
                 foreach (PdfImage im in images) xo.Append("/" + im.Name + " " + im.Id + " 0 R ");
+                string imgRes = xo.ToString();
+                foreach (PdfForm fm in forms) xo.Append("/" + fm.Key + " " + fm.Id + " 0 R ");
+                string fonts = "/Font << /F1 " + f1 + " 0 R /F2 " + f2 + " 0 R >>";
+                foreach (PdfForm fm in forms)
+                {
+                    StringBuilder fgs = new StringBuilder();
+                    foreach (KeyValuePair<string, string> kv in fm.P.GStates) fgs.Append("/" + kv.Key + " " + kv.Value + " ");
+                    string fres = "<< " + fonts + (imgRes.Length > 0 ? " /XObject << " + imgRes + ">>" : "") + (fgs.Length > 0 ? " /ExtGState << " + fgs.ToString() + ">>" : "") + " >>";
+                    o.Stream(fm.Id, " /Type /XObject /Subtype /Form /BBox [0 0 " + F(fm.P.W) + " " + F(fm.P.H) + "] /Resources " + fres + " /Filter /FlateDecode", Zlib(Encoding.ASCII.GetBytes(fm.P.Raw ?? "")));
+                }
 
                 for (int i = 0; i < pages.Count; i++)
                 {
@@ -2191,7 +2275,7 @@ namespace AutodocPdf
                     double pageW = p.W > 0 ? p.W : PW, pageH = p.H > 0 ? p.H : PH;
                     StringBuilder gs = new StringBuilder();
                     foreach (KeyValuePair<string, string> kv in p.GStates) gs.Append("/" + kv.Key + " " + kv.Value + " ");
-                    string res = "<< /Font << /F1 " + f1 + " 0 R /F2 " + f2 + " 0 R >>" + (images.Count > 0 ? " /XObject << " + xo.ToString() + ">>" : "") + (gs.Length > 0 ? " /ExtGState << " + gs.ToString() + ">>" : "") + " >>";
+                    string res = "<< /Font << /F1 " + f1 + " 0 R /F2 " + f2 + " 0 R >>" + (xo.Length > 0 ? " /XObject << " + xo.ToString() + ">>" : "") + (gs.Length > 0 ? " /ExtGState << " + gs.ToString() + ">>" : "") + " >>";
                     StringBuilder c = new StringBuilder();
                     if (p.Raw != null) c.Append(p.Raw);
                     foreach (Op op in p.Ops)
@@ -2206,6 +2290,9 @@ namespace AutodocPdf
                                 break;
                             case 3:
                                 c.Append("q ").Append(F(op.W)).Append(" 0 0 ").Append(F(op.H)).Append(' ').Append(F(op.X)).Append(' ').Append(F(PH - op.Y - op.H)).Append(" cm /").Append(op.Img.Name).Append(" Do Q\n");
+                                break;
+                            case 5:
+                                c.Append("q ").Append(F(op.W / op.Form.P.W)).Append(" 0 0 ").Append(F(op.H / op.Form.P.H)).Append(' ').Append(F(op.X)).Append(' ').Append(F(PH - op.Y - op.H)).Append(" cm /").Append(op.Form.Key).Append(" Do Q\n");
                                 break;
                             case 4:
                                 c.Append("q 0.957 0.965 0.976 rg 0.8 0.82 0.85 RG 0.5 w ").Append(F(op.X)).Append(' ').Append(F(PH - op.Y - op.H)).Append(' ').Append(F(op.W)).Append(' ').Append(F(op.H)).Append(" re B Q\n");

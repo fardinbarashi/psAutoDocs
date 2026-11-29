@@ -58,7 +58,7 @@
     $more = @()
     if ($u.Departments.Count -gt $depts.Count) { $more += "$($u.Departments.Count - $depts.Count) smaller departments" }
     if ($u.Offices.Count -gt $offs.Count) { $more += "$($u.Offices.Count - $offs.Count) smaller offices" }
-    if ($more) { Add-AdText $sb ($x0 + $m.Inner) ($y + 12) ("Not shown: " + ($more -join ' and ') + ' – see Excel sheets 03 and 04') 12 $AC.Muted 'normal' 'end' }
+    if ($more) { Add-AdText $sb ($x0 + $m.Inner) ($y + 12) ((@('Not shown') + $more + @('see Excel sheets 03 and 04')) -join ' · ') 12 $AC.Muted 'normal' 'end' }
     $y += 20
 
     Complete-AdMap -Map $m -Bottom $y -Source 'UserInformation' -MapLabel 'Organisation' -FileName 'Entra ID - Organization Department Officelocation chart' -RemovePattern '*Organization*.svg' -SourceFolder $SourceFolder

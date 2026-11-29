@@ -366,11 +366,42 @@ function Add-AdRect($sb, [double]$x, [double]$y, [double]$w, [double]$h, [string
 }
 
 function Add-AdHeader($sb, [int]$W, [string]$Eyebrow, [string]$Title, [string]$Sub, [string]$Right = '', [int]$H = 150) {
+    # the group lets the HTML report swap this header for a compact title bar (ConvertTo-AdHtmlMapSvg)
+    [void]$sb.AppendLine("<g class='adhead' data-h='$H'>")
     Add-AdRect $sb 0 0 $W $H $script:AdC.Navy
     Add-AdText $sb 48 46 $Eyebrow.ToUpperInvariant() 12 $script:AdC.HeadMuted '600'
     Add-AdText $sb 48 86 $Title 30 '#FFFFFF' '700'
     Add-AdText $sb 48 116 $Sub 14 $script:AdC.HeadSub
     if ($Right) { Add-AdText $sb ($W - 48) 116 $Right 13 $script:AdC.HeadSub 'normal' 'end' }
+    [void]$sb.AppendLine('</g>')
+}
+
+function ConvertTo-AdHtmlMapSvg {
+    <#
+        For maps shown inside the HTML report: the page header already shows the
+        tenant, the environment and the date, so the map's own header is replaced
+        by a compact title bar with the map title (e.g. MICROSOFT ENTRA ID ·
+        OVERVIEW) in large bold text. The map body is not moved: the top of the
+        picture is cut away with the viewBox.
+    #>
+    param([string]$Svg)
+    $m = [regex]::Match($Svg, "(?s)<g class='adhead' data-h='(\d+)'>(.*?)</g>")
+    if (-not $m.Success) { return $Svg }
+    $h = [int]$m.Groups[1].Value
+    $t = [regex]::Match($m.Groups[2].Value, "(?s)<text\b[^>]*>(.*?)</text>")
+    $title = if ($t.Success) { $t.Groups[1].Value } else { '' }
+    $root = [regex]::Match($Svg, "<svg\b[^>]*>")
+    if (-not $root.Success) { return $Svg }
+    $wM = [regex]::Match($root.Value, "\swidth='([\d.]+)'"); $hM = [regex]::Match($root.Value, "\sheight='([\d.]+)'")
+    if (-not $wM.Success -or -not $hM.Success) { return $Svg }
+    $w = [double]::Parse($wM.Groups[1].Value, [cultureinfo]::InvariantCulture); $total = [double]::Parse($hM.Groups[1].Value, [cultureinfo]::InvariantCulture)
+    $bar = 64; $cut = $h - $bar; $newH = $total - $cut
+    $inv = [cultureinfo]::InvariantCulture
+    $head = "<g class='adhead'><rect x='0' y='$cut' width='$($w.ToString($inv))' height='$bar' fill='$($script:AdC.Navy)'/>" +
+        "<text x='48' y='$($cut + 41)' font-size='22' font-weight='700' fill='#FFFFFF' text-anchor='start' letter-spacing='0.5'>$title</text></g>"
+    $newRoot = $root.Value -replace "\sheight='[\d.]+'", " height='$($newH.ToString($inv))'" -replace "\sviewBox='[^']*'", " viewBox='0 $cut $($w.ToString($inv)) $($newH.ToString($inv))'"
+    $Svg = $Svg.Substring(0, $m.Index) + $head + $Svg.Substring($m.Index + $m.Length)
+    return $Svg.Substring(0, $root.Index) + $newRoot + $Svg.Substring($root.Index + $root.Length)
 }
 
 function Add-AdCard($sb, [double]$x, [double]$y, [double]$w, [double]$h, [string]$fill = '') {
@@ -484,4 +515,70 @@ function Save-AdSvg($sb, [string]$SourceFolder, [string]$Name, [string]$RemovePa
     [System.IO.File]::WriteAllText($path, (Convert-AdSvgLang $sb.ToString()), [System.Text.UTF8Encoding]::new($false))
     Write-Host "  SVG: $Name" -ForegroundColor DarkGray
     $path
+}
+
+function ConvertTo-AdWordSvg {
+    <#
+        Makes a map SVG safe for Word (and other Office apps): removes scripts,
+        styles and titles, unwraps links, and turns the embedded SVG icons
+        (data:image/svg+xml) into plain groups, because Office does not draw
+        SVG pictures nested inside an SVG. Ids inside each icon get their own
+        prefix so the icons' gradients do not clash.
+    #>
+    param([Parameter(Mandatory)][string]$Svg)
+    $svgNs = 'http://www.w3.org/2000/svg'
+    $load = {
+        param([string]$text)
+        $x = New-Object System.Xml.XmlDocument
+        $x.XmlResolver = $null
+        $x.LoadXml(($text.TrimStart([char]0xFEFF) -replace '(?s)^\s*<\?xml.*?\?>', ''))
+        $x
+    }
+    $doc = & $load $Svg
+    foreach ($n in @($doc.SelectNodes("//*[local-name()='script' or local-name()='style' or local-name()='title']"))) { [void]$n.ParentNode.RemoveChild($n) }
+    foreach ($a in @($doc.SelectNodes("//*[local-name()='a']"))) {
+        $p = $a.ParentNode
+        while ($a.FirstChild) { [void]$p.InsertBefore($a.FirstChild, $a) }
+        [void]$p.RemoveChild($a)
+    }
+    $inv = [cultureinfo]::InvariantCulture
+    $num = { param($v, $def) $d = 0.0; if ([double]::TryParse(("$v" -replace 'px$', ''), [System.Globalization.NumberStyles]::Float, $inv, [ref]$d)) { $d } else { $def } }
+    $k = 0
+    foreach ($img in @($doc.SelectNodes("//*[local-name()='image']"))) {
+        $href = $img.GetAttribute('href'); if (-not $href) { $href = $img.GetAttribute('href', 'http://www.w3.org/1999/xlink') }
+        if ($href -notmatch '^data:image/svg\+xml;base64,(.+)$') { continue }
+        try { $icon = & $load ([System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Matches[1]))) } catch { continue }
+        $k++; $pre = "ic$($k)_"
+        foreach ($e in @($icon.SelectNodes('//*'))) {
+            foreach ($at in @($e.Attributes)) {
+                if ($at.LocalName -eq 'id') { $at.Value = $pre + $at.Value }
+                elseif ($at.Value -like '*url(#*') { $at.Value = $at.Value.Replace('url(#', "url(#$pre") }
+                elseif ($at.LocalName -eq 'href' -and $at.Value.StartsWith('#')) { $at.Value = '#' + $pre + $at.Value.Substring(1) }
+            }
+        }
+        $r = $icon.DocumentElement
+        $x = & $num $img.GetAttribute('x') 0; $y = & $num $img.GetAttribute('y') 0
+        $w = & $num $img.GetAttribute('width') 0; $h = & $num $img.GetAttribute('height') 0
+        $vb = @("$($r.GetAttribute('viewBox'))" -split '[\s,]+' | Where-Object { $_ -ne '' })
+        if ($vb.Count -eq 4) { $vx = & $num $vb[0] 0; $vy = & $num $vb[1] 0; $vw = & $num $vb[2] $w; $vh = & $num $vb[3] $h }
+        else { $vx = 0; $vy = 0; $vw = & $num $r.GetAttribute('width') $w; $vh = & $num $r.GetAttribute('height') $h }
+        if ($vw -le 0 -or $vh -le 0 -or $w -le 0 -or $h -le 0) { continue }
+        $s = [math]::Min($w / $vw, $h / $vh)
+        $tx = $x + ($w - $vw * $s) / 2 - $vx * $s; $ty = $y + ($h - $vh * $s) / 2 - $vy * $s
+        $g = $doc.CreateElement('g', $svgNs)
+        $g.SetAttribute('transform', ('translate({0} {1}) scale({2})' -f $tx.ToString($inv), $ty.ToString($inv), $s.ToString($inv)))
+        foreach ($c in @($r.ChildNodes)) {
+            if ($c.NodeType -ne [System.Xml.XmlNodeType]::Element -or $c.LocalName -eq 'title') { continue }
+            [void]$g.AppendChild($doc.ImportNode($c, $true))
+        }
+        [void]$img.ParentNode.ReplaceChild($g, $img)
+    }
+    $doc.OuterXml
+}
+
+function New-AdPlainPng {
+    <# Writes a small one-colour PNG (used as the fallback picture for an SVG in Word). #>
+    param([Parameter(Mandatory)][string]$Path, [int]$Width = 400, [int]$Height = 250)
+    Initialize-AdPdfNative
+    [System.IO.File]::WriteAllBytes($Path, [AutodocPdf.DocxPdf]::PlainPng($Width, $Height, 0xF4, 0xF6, 0xF9))
 }

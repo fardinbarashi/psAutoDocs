@@ -153,3 +153,82 @@ function Add-AdXlSection {
         Set-AdXlStyle $Ws.Cells[($a.Row + 1), $a.Column] -Color '#5B6472' -Size 9
     }
 }
+
+function Read-AdKpiTables {
+    <#
+        Reads every table of a KPI workbook as the text Excel shows (formulas
+        calculated, number formats applied), so another document can show
+        exactly the same data. Returns an ordered dictionary: sheet number
+        ("01") -> @{ Sheet; Tables = @(@{ Name; Caption; Rows; Widths; HasTotal }) }.
+        Rows[0] is the header row. Hidden columns are left out.
+    #>
+    param([Parameter(Mandatory)][string]$Path)
+    $out = [ordered]@{}
+    $pkg = Open-ExcelPackage -Path $Path
+    try {
+        # EPPlus cannot calculate table references (tbl[Column]): turn them into plain ranges first
+        # (only in memory - the workbook is not saved)
+        $ranges = @{}
+        foreach ($ws in $pkg.Workbook.Worksheets) {
+            foreach ($t in $ws.Tables) {
+                $a = $t.Address
+                $first = $a.Start.Row + $(if ($t.ShowHeader) { 1 } else { 0 }); $last = $a.End.Row - $(if ($t.ShowTotal) { 1 } else { 0 })
+                foreach ($c in $t.Columns) {
+                    $col = [OfficeOpenXml.ExcelCellAddress]::new(1, $a.Start.Column + $c.Position).Address -replace '\d', ''
+                    $ranges["$($t.Name)[$($c.Name)]".ToLowerInvariant()] = "'$($ws.Name)'!`$$col`$$($first):`$$col`$$last"
+                }
+            }
+        }
+        $rx = [regex]'([A-Za-z_][\w\.]*)\[([^\[\]]+)\]'
+        foreach ($ws in $pkg.Workbook.Worksheets) {
+            if (-not $ws.Dimension) { continue }
+            foreach ($cell in $ws.Cells) {
+                $f = $cell.Formula
+                if (-not $f -or $f -notlike '*[[]*') { continue }
+                $cell.Formula = $rx.Replace($f, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $k = $m.Value.ToLowerInvariant(); if ($ranges.ContainsKey($k)) { $ranges[$k] } else { $m.Value } })
+            }
+        }
+        # totals rows live in the table definition, not in the cells: put them in the cells
+        $fn = @{ 'Sum' = 109; 'Count' = 103; 'Average' = 101; 'Min' = 105; 'Max' = 104; 'CountNums' = 102; 'StdDev' = 107; 'Var' = 110 }
+        foreach ($ws in $pkg.Workbook.Worksheets) {
+            foreach ($t in $ws.Tables) {
+                if (-not $t.ShowTotal) { continue }
+                $a = $t.Address; $tr = $a.End.Row; $first = $a.Start.Row + $(if ($t.ShowHeader) { 1 } else { 0 })
+                foreach ($c in $t.Columns) {
+                    $cell = $ws.Cells[$tr, ($a.Start.Column + $c.Position)]
+                    if ($c.TotalsRowLabel) { $cell.Value = $c.TotalsRowLabel; continue }
+                    $f = ''
+                    if ($c.TotalsRowFormula) { $f = $c.TotalsRowFormula }
+                    elseif ("$($c.TotalsRowFunction)" -ne 'None' -and $fn.ContainsKey("$($c.TotalsRowFunction)")) { $f = "SUBTOTAL($($fn["$($c.TotalsRowFunction)"]),$($t.Name)[$($c.Name)])" }
+                    if (-not $f) { continue }
+                    $cell.Formula = $rx.Replace($f, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $k = $m.Value.ToLowerInvariant(); if ($ranges.ContainsKey($k)) { $ranges[$k] } else { $m.Value } })
+                    if (-not $cell.Style.Numberformat.Format -or $cell.Style.Numberformat.Format -eq 'General') { $cell.Style.Numberformat.Format = $ws.Cells[$first, ($a.Start.Column + $c.Position)].Style.Numberformat.Format }
+                }
+            }
+        }
+        try { [OfficeOpenXml.CalculationExtension]::Calculate($pkg.Workbook) } catch { Write-Verbose "KPI workbook calculation: $($_.Exception.Message)" }
+        foreach ($ws in $pkg.Workbook.Worksheets) {
+            if ($ws.Name -notmatch '^(\d+) ') { continue }
+            $num = $Matches[1]
+            $tabs = [System.Collections.Generic.List[object]]::new()
+            foreach ($t in $ws.Tables) {
+                $a = $t.Address
+                $r1 = $a.Start.Row; $r2 = $a.End.Row; $c1 = $a.Start.Column; $c2 = $a.End.Column
+                $cols = @($c1..$c2 | Where-Object { -not $ws.Column($_).Hidden })
+                if (-not $cols.Count) { continue }
+                $rows = [System.Collections.Generic.List[object]]::new()
+                for ($r = $r1; $r -le $r2; $r++) { $rows.Add([object[]]@($cols | ForEach-Object { "$($ws.Cells[$r, $_].Text)" })) }
+                $cap = ''
+                for ($r = $r1 - 1; $r -ge [math]::Max(1, $r1 - 3); $r--) {
+                    $cell = $ws.Cells[$r, $c1]; $v = "$($cell.Text)"
+                    if ($v -and $cell.Style.Font.Bold -and -not $v.StartsWith([string][char]0x2190) -and $v -notmatch '^[\d\s,.%]+$') { $cap = $v; break }
+                }
+                $widths = @($cols | ForEach-Object { $w = $ws.Column($_).Width; if ($w -le 0) { 10 } else { $w } })
+                $tabs.Add(@{ Name = $t.Name; Caption = $cap; Rows = $rows; Widths = $widths; HasTotal = [bool]$t.ShowTotal })
+            }
+            $out[$num] = @{ Sheet = $ws.Name; Tables = $tabs }
+        }
+    }
+    finally { Close-ExcelPackage $pkg -NoSave }
+    $out
+}

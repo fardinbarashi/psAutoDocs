@@ -57,7 +57,7 @@
     "en": "Contact channels"
   },
   "CH2_2": {
-    "sv": "Helpdesk and Operations",
+    "sv": "Helpdesk och drift",
     "en": "Helpdesk and Operations"
   },
   "CH6": {
@@ -521,7 +521,7 @@
     "en": "The licence volume is dominated by {0} with {1} users ({2}), followed by {3} ({4}, {5}) and {6} ({7}, {8}). The table below shows the full distribution per licence."
   },
   "Lic_util_h": {
-    "sv": "Utilisation % by SKU",
+    "sv": "Användning i % per licens",
     "en": "Utilisation % by SKU"
   },
   "Lic_util_p1": {
@@ -533,7 +533,7 @@
     "en": "The table is sorted by utilisation. Free and trial licences are listed separately in the KPI workbook, sheet 01 Licences."
   },
   "Lic_assigned_h": {
-    "sv": "Assigned vs unused",
+    "sv": "Tilldelade och lediga licenser",
     "en": "Assigned vs unused"
   },
   "Lic_assigned_p": {
@@ -541,7 +541,7 @@
     "en": "This view sets assigned licences against free units per licence type."
   },
   "Lic_top10_h": {
-    "sv": "Top 10 SKUs by assigned units",
+    "sv": "De 10 licenserna med flest tilldelade enheter",
     "en": "Top 10 SKUs by assigned units"
   },
   "Lic_top10_p": {
@@ -549,23 +549,23 @@
     "en": "The ten most assigned licences by number of units are listed below in descending order. Together these ten SKUs make up the bulk of the assigned licence volume in the environment."
   },
   "Lic_dept_h": {
-    "sv": "Licences per department",
+    "sv": "Licenser per avdelning",
     "en": "Licences per department"
   },
   "Lic_dept_p": {
-    "sv": "Fördelningen av licenser per avdelning bygger på attributet Department på användarkontot. Konton utan avdelning redovisas som (no department).",
+    "sv": "Fördelningen av licenser per avdelning bygger på attributet Department på användarkontot. Konton utan avdelning redovisas som (ingen avdelning).",
     "en": "The licence distribution per department is based on the Department attribute of the user account. Accounts without a department are shown as (no department)."
   },
   "Lic_office_h": {
-    "sv": "Licences per office location",
+    "sv": "Licenser per kontor",
     "en": "Licences per office location"
   },
   "Lic_office_p": {
-    "sv": "Licenser fördelade per kontor bygger på attributet OfficeLocation på användarkontot. Konton utan kontor redovisas som (no office).",
+    "sv": "Licenser fördelade per kontor bygger på attributet OfficeLocation på användarkontot. Konton utan kontor redovisas som (inget kontor).",
     "en": "Licences per office are based on the OfficeLocation attribute of the user account. Accounts without an office are shown as (no office)."
   },
   "Lic_peruser_h": {
-    "sv": "Users by number of licences",
+    "sv": "Användare efter antal licenser",
     "en": "Users by number of licences"
   },
   "Lic_peruser_p": {
@@ -577,7 +577,7 @@
     "en": "The distribution of group types shows how the directory is used. In most environments security groups and Microsoft 365 groups dominate, while older distribution groups are all but phased out."
   },
   "Grp_size_h": {
-    "sv": "Members per group (size)",
+    "sv": "Medlemmar per grupp (storlek)",
     "en": "Members per group (size)"
   },
   "Grp_size_p": {
@@ -585,7 +585,7 @@
     "en": "Groups by number of members. Groups with 0 members are shown as empty in the KPI workbook, sheet 05 Groups."
   },
   "Grp_dyn_h": {
-    "sv": "Dynamic vs static groups",
+    "sv": "Dynamiska och statiska grupper",
     "en": "Dynamic vs static groups"
   },
   "Grp_dyn_p": {
@@ -593,7 +593,7 @@
     "en": "Groups have either assigned (static) or dynamic membership. A dynamic group gets its members from a rule on user or device attributes. The number of groups of each type is in the KPI workbook, sheet 05 Groups."
   },
   "Grp_owner_h": {
-    "sv": "Groups per owner (top 10)",
+    "sv": "Grupper per ägare (topp 10)",
     "en": "Groups per owner (top 10)"
   },
   "Grp_owner_p": {
@@ -601,11 +601,11 @@
     "en": "Groups that have an owner are often concentrated among a few people. The most active owners represent a concentration worth being aware of during staff changes."
   },
   "Grp_deptown_h": {
-    "sv": "Groups owned per department & office location",
+    "sv": "Ägda grupper per avdelning och kontor",
     "en": "Groups owned per department & office location"
   },
   "Grp_deptown_p": {
-    "sv": "Ägarskapet för grupper fördelat per förvaltning och office location visar var det administrativa ansvaret för grupper är koncentrerat.",
+    "sv": "Ägarskapet för grupper fördelat per avdelning och kontor visar var det administrativa ansvaret för grupper är koncentrerat.",
     "en": "Group ownership distributed per department and office location shows where the administrative responsibility for groups is concentrated."
   },
   "Ent_p1": {
@@ -751,5 +751,21 @@
   "Cover_Info": {
     "sv": "Dokumentinformation",
     "en": "Document information"
+  },
+  "KPI_from_sheet": {
+    "sv": "Tabellerna nedan är kopierade från KPI-arbetsboken (Excel), fliken {0}.",
+    "en": "The tables below are copied from the KPI workbook (Excel), sheet {0}."
+  },
+  "KPI_rows_cut": {
+    "sv": "Visar de första {0} av {1} raderna. Läs all data i KPI-arbetsboken (Excel), fliken {2}.",
+    "en": "Showing the first {0} of {1} rows. Read all the data in the KPI workbook (Excel), sheet {2}."
+  },
+  "KPI_missing": {
+    "sv": "KPI-arbetsboken kunde inte läsas, så tabellerna från Excel saknas här.",
+    "en": "The KPI workbook could not be read, so the tables from Excel are missing here."
+  },
+  "S_Limits": {
+    "sv": "Tjänstegränser",
+    "en": "Service limits"
   }
 }

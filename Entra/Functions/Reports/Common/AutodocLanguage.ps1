@@ -207,6 +207,14 @@ function Convert-AdXlsxLang {
             $used[$new.ToLowerInvariant()] = $true
             if ($new -cne $old) { $sheetMap[$old] = $new }
         }
+        # formulas as written, read before anything is renamed: EPPlus turns table references
+        # (tbl[Column]) into #REF! when a sheet is renamed, so they are written back afterwards
+        $origFormula = @{}
+        foreach ($ws in $wb.Worksheets) {
+            if (-not $ws.Dimension) { continue }
+            foreach ($cell in $ws.Cells) { if ($cell.Formula) { $origFormula["$($ws.Index)!$($cell.Address)"] = $cell.Formula } }
+        }
+        foreach ($k in @($sheetMap.Keys)) { $wb.Worksheets[$k].Name = $sheetMap[$k] }
         # table columns (the header cell follows the column name)
         $colMap = @{}
         $bodies = @{}
@@ -240,6 +248,8 @@ function Convert-AdXlsxLang {
             foreach ($cf in $ws.ConditionalFormatting) { try { if ($cf.Formula) { $cf.Formula = & $fixFormula $cf.Formula } } catch { Write-Host "  Conditional format not updated: $($_.Exception.Message)" -ForegroundColor DarkGray } }
             if (-not $ws.Dimension) { continue }
             foreach ($cell in $ws.Cells) {
+                $fk = "$($ws.Index)!$($cell.Address)"
+                if ($origFormula.ContainsKey($fk)) { $cell.Formula = & $fixFormula $origFormula[$fk]; continue }
                 if ($cell.Formula) { $cell.Formula = & $fixFormula $cell.Formula; continue }
                 if ($cell.Hyperlink -and $cell.Hyperlink.ReferenceAddress) {
                     $ra = & $fixFormula "$($cell.Hyperlink.ReferenceAddress)"
@@ -251,11 +261,12 @@ function Convert-AdXlsxLang {
                 $inBody = $false
                 foreach ($b in $body) { if ($r -ge $b[0] -and $r -le $b[1] -and $col -ge $b[2] -and $col -le $b[3]) { $inBody = $true; break } }
                 if ($v.StartsWith('=')) { continue }
+                if (-not $inBody -and $sheetMap.Contains($v)) { $cell.Value = $sheetMap[$v]; continue }   # sheet titles and contents list
+                if (-not $inBody -and $v.EndsWith(' →') -and $sheetMap.Contains($v.Substring(0, $v.Length - 2))) { $cell.Value = $sheetMap[$v.Substring(0, $v.Length - 2)] + ' →'; continue }
                 $tr = if ($inBody) { ConvertTo-AdLang $v -ValuesOnly } else { ConvertTo-AdLang $v }
                 if ($tr -cne $v) { $cell.Value = $tr }
             }
         }
-        foreach ($k in $sheetMap.Keys) { $wb.Worksheets[$k].Name = $sheetMap[$k] }
         Close-ExcelPackage $pkg
         $pkg = $null
     }

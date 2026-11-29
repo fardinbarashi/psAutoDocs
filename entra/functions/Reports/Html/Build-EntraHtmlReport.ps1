@@ -33,7 +33,9 @@
         'RBAC roles', 'Privileged access', 'App registrations', 'Enterprise apps',
         'Domains', 'Password reset', 'Service limits')
     function Get-MapTitle([string]$base) {
-        ($base -replace $stampRx, '' -replace '^Entra ID - ', '' -replace '^EntraID - ', '').Trim()
+        $t = ($base -replace $stampRx, '' -replace '^Entra ID - ', '' -replace '^EntraID - ', '').Trim()
+        if ($t -like 'Users (*') { $t = 'Users' }          # menu and heading: just "Users"
+        $t
     }
     function Get-OrderIndex([string]$title) {
         for ($i = 0; $i -lt $order.Count; $i++) { if ($title -like "$($order[$i])*") { return $i } }
@@ -301,6 +303,7 @@
     foreach ($s in $sections) {
         $svg = Get-Content -Raw -LiteralPath $s.File
         $svg = $svg -replace '(?s)^\s*<\?xml.*?\?>', ''   # drop XML declaration
+        $svg = ConvertTo-AdHtmlMapSvg $svg                  # compact title bar instead of the map's own header
         $svg = [regex]::Replace($svg, "<a class='adlink' data-map='([^']*)'(?: href='[^']*')?>", [System.Text.RegularExpressions.MatchEvaluator]{
                 param($mm)
                 $key = [System.Net.WebUtility]::HtmlDecode($mm.Groups[1].Value)

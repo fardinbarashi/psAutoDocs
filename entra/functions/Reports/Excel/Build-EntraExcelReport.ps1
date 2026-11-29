@@ -9,7 +9,7 @@
           Dashboard                headline figures, licence utilisation, identity and access, contents
           01 Licences              purchased products: purchased, assigned, free, utilisation, status
           02 Licences per user     users by number of licences, users per licence, licensed users
-          03 Per department        users per licence (top 5) and department
+          03 Per department        users per licence (top 5) and department; Total = sum of the columns shown
           04 Per office            users and licences per office location
           05 Groups                every group as one table
           06 Conditional Access    one row per policy, detail columns grouped
@@ -116,13 +116,13 @@
         Add-AdXlTitle $ws '02 Licences per user' (& $sheetSub 'How many licences each user holds, and how many users hold each licence') -Columns 9
         Add-AdXlSection $ws 'A5' 'Users by number of licences'
         $hr = foreach ($k in $holding.Keys) { , @($k, [int]$holding[$k], $null) }
-        [void](Add-AdXlTable $ws 6 1 @('Licences held', 'Users', 'Share') @($hr) 'tblHolding' @{ 2 = '#,##0'; 3 = '0.0%' } @(2))
+        [void](Add-AdXlTable $ws 6 1 @('Licences held', 'Users', 'Share of users') @($hr) 'tblHolding' @{ 2 = '#,##0'; 3 = '0.0%' } @(2))
         for ($r = 7; $r -le 6 + $holding.Count; $r++) { $ws.Cells[$r, 3].Formula = "IFERROR(B$r/SUBTOTAL(109,tblHolding[Users]),0)" }
         Add-AdXlDataBar $ws ("B7:B" + (6 + $holding.Count))
         Add-AdXlSection $ws 'E5' 'Users per licence'
         $sortedLic = @($licByUser.GetEnumerator() | Sort-Object { - [int]$_.Value })
         $lr = foreach ($kv in $sortedLic) { , @((Get-AdProductName $kv.Key), $kv.Key, [int]$kv.Value, $null) }
-        [void](Add-AdXlTable $ws 6 5 @('Licence', 'SKU', 'Users', 'Share') @($lr) 'tblUsersPerLicence' @{ 3 = '#,##0'; 4 = '0.0%' } @(3))
+        [void](Add-AdXlTable $ws 6 5 @('Licence', 'SKU', 'Users', 'Share of users') @($lr) 'tblUsersPerLicence' @{ 3 = '#,##0'; 4 = '0.0%' } @(3))
         for ($r = 7; $r -le 6 + $sortedLic.Count; $r++) { $ws.Cells[$r, 8].Formula = "IFERROR(G$r/SUBTOTAL(109,tblUsersPerLicence[Users]),0)" }
         if ($sortedLic.Count) { Add-AdXlDataBar $ws ("G7:G" + (6 + $sortedLic.Count)) }
         $r0 = 10 + [math]::Max($holding.Count, $sortedLic.Count)
@@ -139,7 +139,7 @@
     if ($deptLic.Count -and $sortedLic.Count) {
         $ws = $pkg.Workbook.Worksheets.Add('03 Per department')
         $topSku = @($sortedLic | Select-Object -First $TopLicenses | ForEach-Object { $_.Key })
-        Add-AdXlTitle $ws '03 Per department' (& $sheetSub "Users per licence and department · top $($topSku.Count) licences · colour scale per column") -Columns ($topSku.Count + 2)
+        Add-AdXlTitle $ws '03 Per department' (& $sheetSub "Users per licence and department · top $($topSku.Count) licences · Total = sum of the licences shown") -Columns ($topSku.Count + 2)
         $hdr = @('Department') + @($topSku | ForEach-Object { Get-AdProductName $_ }) + @('Total')
         $dr = foreach ($d in @($deptLic.Keys | Sort-Object)) {
             $vals = @($topSku | ForEach-Object { [int]$deptLic[$d][$_] })
@@ -149,12 +149,22 @@
         $fmt = @{}; foreach ($i in $sumCols) { $fmt[$i] = '#,##0' }
         [void](Add-AdXlTable $ws 5 1 $hdr @($dr) 'tblPerDepartment' $fmt $sumCols)
         $last = 5 + @($dr).Count
-        for ($i = 0; $i -lt $topSku.Count; $i++) {
+        $lastCol = $topSku.Count + 2
+        # Header: long product names wrap over two lines instead of being cut off
+        $ws.Row(5).Height = 34
+        $hdrCells = $ws.Cells[5, 1, 5, $lastCol]
+        $hdrCells.Style.WrapText = $true
+        $hdrCells.Style.VerticalAlignment = [OfficeOpenXml.Style.ExcelVerticalAlignment]::Center
+        # One bar per licence column (keeps the table's row stripes); zeros in grey
+        for ($i = 0; $i -lt $topSku.Count + 1; $i++) {
             $colL = [OfficeOpenXml.ExcelCellAddress]::new(1, 2 + $i).Address -replace '\d', ''
-            Add-AdXlColorScale $ws "${colL}6:$colL$last"
-            $ws.Cells[5, (2 + $i)].AddComment($topSku[$i], 'Autodoc') | Out-Null
+            if ($last -ge 6) {
+                if ($i -lt $topSku.Count) { Add-AdXlDataBar $ws "${colL}6:$colL$last" '#6FA8DC' }
+                Add-AdXlRule $ws "${colL}6:$colL$last" "${colL}6=0" -Color '#A0A8B2'
+            }
         }
-        Set-AdXlWidths $ws (@(28) + @(@(18) * $topSku.Count) + @(12))
+        $ws.Cells[6, $lastCol, [math]::Max(6, $last + 1), $lastCol].Style.Font.Bold = $true
+        Set-AdXlWidths $ws (@(34) + @(@(20) * $topSku.Count) + @(12))
         $ws.View.FreezePanes(6, 2)
         $built.Add(@('03 Per department', 'Users per licence and department'))
     }

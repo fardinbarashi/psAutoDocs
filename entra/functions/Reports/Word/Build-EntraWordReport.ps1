@@ -52,6 +52,8 @@
     $customerLogo   = if ($CustomerLogo   -and (Test-Path $CustomerLogo))   { $CustomerLogo }   elseif (CachedLogo 'clientlogo')  { CachedLogo 'clientlogo' }  elseif ("$($prof.CustomerLogo)"   -and (Test-Path "$($prof.CustomerLogo)"))   { "$($prof.CustomerLogo)" }   else { '' }
 
     $tenant = @(Get-AutodocExportData -ExportFolder $src -BaseName 'TenantInformation') | Select-Object -First 1
+    # customer name: the profile value if one is set, otherwise the tenant's name from the export
+    if (-not "$($prof.CustomerName)" -and $tenant -and "$($tenant.TenantName)".Trim()) { $customer = "$($tenant.TenantName)".Trim() }
     $users   = @(Get-AutodocExportData -ExportFolder $src -BaseName 'UserInformation')
     $groups  = @(Get-AutodocExportData -ExportFolder $src -BaseName 'EntraGroups')
     $apps    = @(Get-AutodocExportData -ExportFolder $src -BaseName 'AppRegEnterpriseApps')
@@ -101,7 +103,18 @@
     function GreyPar($k) { Par -Text (T $k) -Color '808080' }
     function Manual { GreyPar 'Manual' }
     function H1($t) { Par -Text $t -Style 'Heading1' }
-    function Note($t) { Par -Text $t -Color '808080' }
+    # grey working notes for the consultant, in the document's language
+    $noteSv = @{
+        'Add data from EntraID Authentication methods | Policies' = 'Lägg till uppgifter från Entra ID: Autentiseringsmetoder | Principer'
+        'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners' = 'Lägg till uppgifter från KPI-arbetsboken, fliken 05 Grupper; se även kartorna Grupper och Gruppägare'
+        'Add data from the KPI workbook sheet 06 Conditional Access, see also the SVG map Conditional Access' = 'Lägg till uppgifter från KPI-arbetsboken, fliken 06 Villkorlig åtkomst; se även kartan Villkorlig åtkomst'
+        'Add data from the KPI workbook sheet 07 App registrations, see also the SVG map App registrations' = 'Lägg till uppgifter från KPI-arbetsboken, fliken 07 Appregistreringar; se även kartan Appregistreringar'
+        'Add data from the KPI workbook sheet 08 Enterprise apps, see also the SVG map Enterprise apps' = 'Lägg till uppgifter från KPI-arbetsboken, fliken 08 Företagsappar; se även kartan Företagsappar'
+        'Add data from the KPI workbook sheet 09 RBAC, see also the SVG maps Directory roles and Privileged access' = 'Lägg till uppgifter från KPI-arbetsboken, fliken 09 RBAC; se även kartorna Katalogroller och Privilegierad åtkomst'
+        'Add the SVG map Users (types, domains, auth, titles), panel Authentication methods' = 'Lägg till kartan Användare, rutan Autentiseringsmetoder'
+        'See the SVG map Password reset (SSPR)' = 'Se kartan Lösenordsåterställning (SSPR)'
+    }
+    function Note($t) { if ($lang -eq 'sv' -and $noteSv.ContainsKey($t)) { $t = $noteSv[$t] }; Par -Text $t -Color '808080' }
     function BoldRuns($text, $phrases) {
         $rest = "$text"; $runs = ''
         while ($rest.Length) {
@@ -119,20 +132,27 @@
     function H2($t) { Par -Text $t -Style 'Heading2' }
     function PageBreak { "<w:p><w:r><w:br w:type='page'/></w:r></w:p>" }
     function Tbl {
-        param([object[]]$Rows, [int[]]$ColW, [switch]$Header, [switch]$BoldFirstCol)
+        param([object[]]$Rows, [int[]]$ColW, [switch]$Header, [switch]$BoldFirstCol, [int]$FontSize = 0, [switch]$BoldLastRow, [switch]$NoTranslate)
         $total = ($ColW | Measure-Object -Sum).Sum
         $grid = ($ColW | ForEach-Object { "<w:gridCol w:w='$_'/>" }) -join ''
         $trs = ''
+        # label columns: the first one, and the third in a two-pair table (Category | Value | Category | Value)
+        $labelCol = @{ 0 = $true }
+        if ($Rows.Count -and @($Rows[0]).Count -eq 4 -and "$($Rows[0][0])" -eq "$($Rows[0][2])") { $labelCol[2] = $true }
         for ($r = 0; $r -lt $Rows.Count; $r++) {
             $tcs = ''
             for ($c = 0; $c -lt $Rows[$r].Count; $c++) {
                 $hdr = ($Header -and $r -eq 0)
                 $dataIdx = if ($Header) { $r - 1 } else { $r }
                 $shd = if ($hdr) { "<w:shd w:val='clear' w:color='auto' w:fill='0B2545'/>" } elseif ($dataIdx % 2 -eq 1) { "<w:shd w:val='clear' w:color='auto' w:fill='F4F6F9'/>" } else { '' }
-                $b = ($hdr -or ($BoldFirstCol -and $c -eq 0))
+                $b = ($hdr -or ($BoldFirstCol -and $c -eq 0) -or ($BoldLastRow -and $r -eq $Rows.Count - 1))
                 $col = if ($hdr) { "<w:color w:val='FFFFFF'/>" } else { '' }
-                $rpr = if ($b -or $col) { "<w:rPr>$(if($b){'<w:b/>'})$col</w:rPr>" } else { '' }
-                $tcs += "<w:tc><w:tcPr><w:tcW w:w='$($ColW[$c])' w:type='dxa'/>$shd</w:tcPr><w:p><w:pPr><w:spacing w:after='0'/></w:pPr><w:r>$rpr<w:t xml:space='preserve'>$(XmlEsc "$($Rows[$r][$c])")</w:t></w:r></w:p></w:tc>"
+                $sz = if ($FontSize -gt 0) { "<w:sz w:val='$FontSize'/><w:szCs w:val='$FontSize'/>" } else { '' }
+                $rpr = if ($b -or $col -or $sz) { "<w:rPr>$(if($b){'<w:b/>'})$col$sz</w:rPr>" } else { '' }
+                # headings and first-column labels are translated like the other documents; other cells only as values (Yes/No, Enabled ...)
+                $cellText = "$($Rows[$r][$c])"
+                if ($cellText -and -not $NoTranslate) { $cellText = if ($hdr -or $labelCol.ContainsKey($c)) { ConvertTo-AdLang $cellText } else { ConvertTo-AdLang $cellText -ValuesOnly } }
+                $tcs += "<w:tc><w:tcPr><w:tcW w:w='$($ColW[$c])' w:type='dxa'/>$shd</w:tcPr><w:p><w:pPr><w:spacing w:after='0'/></w:pPr><w:r>$rpr<w:t xml:space='preserve'>$(XmlEsc $cellText)</w:t></w:r></w:p></w:tc>"
             }
             $trs += "<w:tr>$tcs</w:tr>"
         }
@@ -173,19 +193,98 @@
         "<w:drawing><wp:inline distT='0' distB='0' distL='0' distR='0' xmlns:wp='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'><wp:extent cx='$wEmu' cy='$hEmu'/><wp:docPr id='$id' name='Logo$id'/><a:graphic xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/picture'><pic:pic xmlns:pic='http://schemas.openxmlformats.org/drawingml/2006/picture'><pic:nvPicPr><pic:cNvPr id='$id' name='Logo$id'/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed='$relId'/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='$wEmu' cy='$hEmu'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>"
     }
 
+    # A map as a vector picture: Word shows the SVG itself (Word 2016 and later), with a plain
+    # PNG as the fallback picture that the file format requires. No web browser is needed.
+    function MapDrawing($svgPath, $maxWidthInch) {
+        if (-not $svgPath -or -not (Test-Path -LiteralPath $svgPath)) { return $null }
+        try { $text = ConvertTo-AdWordSvg -Svg (Get-Content -Raw -LiteralPath $svgPath -Encoding UTF8) }
+        catch { Write-Host "  Map not added to Word ($(Split-Path $svgPath -Leaf)): $($_.Exception.Message)" -ForegroundColor DarkYellow; return $null }
+        $pw = 1400.0; $ph = 800.0
+        if ($text -match "<svg[^>]*\swidth=['""]([\d.]+)") { $pw = [double]::Parse($Matches[1], [cultureinfo]::InvariantCulture) }
+        if ($text -match "<svg[^>]*\sheight=['""]([\d.]+)") { $ph = [double]::Parse($Matches[1], [cultureinfo]::InvariantCulture) }
+        $script:imgSeq++
+        $id = $script:imgSeq
+        $tmpBase = Join-Path ([System.IO.Path]::GetTempPath()) ("wrmap_" + [guid]::NewGuid().ToString('N'))
+        [System.IO.File]::WriteAllText("$tmpBase.svg", $text, (New-Object System.Text.UTF8Encoding($false)))
+        New-AdPlainPng -Path "$tmpBase.png" -Width 400 -Height ([int][math]::Max(1, 400 * $ph / $pw))
+        $images.Add(@{ Path = "$tmpBase.png"; MediaName = "image$id.png"; RelId = "rIdImg$id" })
+        $images.Add(@{ Path = "$tmpBase.svg"; MediaName = "image$id.svg"; RelId = "rIdSvg$id" })
+        $wEmu = [int]($maxWidthInch * 914400); $hEmu = [int]($maxWidthInch * 914400 * $ph / $pw)
+        "<w:drawing><wp:inline distT='0' distB='0' distL='0' distR='0' xmlns:wp='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'><wp:extent cx='$wEmu' cy='$hEmu'/><wp:docPr id='$id' name='Map$id'/><a:graphic xmlns:a='http://schemas.openxmlformats.org/drawingml/2006/main'><a:graphicData uri='http://schemas.openxmlformats.org/drawingml/2006/picture'><pic:pic xmlns:pic='http://schemas.openxmlformats.org/drawingml/2006/picture'><pic:nvPicPr><pic:cNvPr id='$id' name='Map$id'/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed='rIdImg$id'><a:extLst><a:ext uri='{96DAC541-7B7A-43D3-8B79-37D633B846F1}'><asvg:svgBlip xmlns:asvg='http://schemas.microsoft.com/office/drawing/2016/SVG/main' r:embed='rIdSvg$id'/></a:ext></a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x='0' y='0'/><a:ext cx='$wEmu' cy='$hEmu'/></a:xfrm><a:prstGeom prst='rect'><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>"
+    }
+
     function Get-MapPng($namePattern, $builder, $maxWidthInch) {
         $svgDir = Join-Path $src 'Report\svg'
         $find = { Get-ChildItem -Path $svgDir -Filter "*$namePattern*.svg" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 }
+        # rebuild the map first so it is in the document's language and shows the current data
+        if ($builder) { try { & $builder | Out-Null } catch { } }
         $svg = & $find
-        if (-not $svg -and $builder) { try { & $builder | Out-Null } catch { } ; $svg = & $find }
         if (-not $svg) { return $null }
-        $png = Join-Path ([System.IO.Path]::GetTempPath()) ("wrmap_" + [guid]::NewGuid().ToString('N') + '.png')
-        if (Convert-SvgToPng -SvgPath $svg.FullName -PngPath $png) { return (LogoDrawing $png $maxWidthInch) }
-        return $null
+        return (MapDrawing $svg.FullName $maxWidthInch)
     }
 
     # ---- simple horizontal bar chart (SVG -> PNG) for KPI distributions ----
     # ---- KPI subsection: H2 + 2-col table (+ optional bar) from label/value pairs ----
+    # ---- tables copied from the Excel KPI workbook: Word shows exactly the same data as Excel ----
+    $kpiMaxRows = 20
+    $kpiSheets = [ordered]@{}
+    $kpiRead = $false
+    try {
+        Import-Module ImportExcel -ErrorAction Stop
+        $dashName = if ($lang -eq 'sv') { 'Instrumentpanel' } else { 'Dashboard' }      # the workbook must be in the document's language
+        $kpiFile = $null
+        foreach ($kf in @(Get-ChildItem -Path (Join-Path $src 'Report\excelkpi') -Filter '*.xlsx' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)) {
+            $ok = $false
+            try { $kp = Open-ExcelPackage -Path $kf.FullName; $ok = @($kp.Workbook.Worksheets | ForEach-Object Name) -contains $dashName; Close-ExcelPackage $kp -NoSave } catch { $ok = $false }
+            if ($ok) { $kpiFile = $kf.FullName; break }
+        }
+        if (-not $kpiFile) {
+            Write-Host "  Building the KPI workbook so the Word file can show the same tables..." -ForegroundColor DarkGray
+            $kpiFile = @(Build-EntraExcelReport -ExportsRoot $ExportsRoot -SourceFolder $src) | Where-Object { "$_" -like '*.xlsx' } | Select-Object -Last 1
+        }
+        if ($kpiFile -and (Test-Path -LiteralPath $kpiFile)) { $kpiSheets = Read-AdKpiTables -Path $kpiFile; $kpiRead = $true }
+    }
+    catch { Write-Host "  The KPI workbook could not be read for the Word file: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+
+    function KpiTables([string]$num, [string[]]$Only) {
+        if (-not $kpiRead) { return (GreyPar 'KPI_missing') }
+        $sh = $kpiSheets[$num]
+        if (-not $sh) { return '' }
+        $x = [System.Text.StringBuilder]::new()
+        $sheetTitle = $sh.Sheet -replace '^\d+\s+', ''
+        $first = $true
+        foreach ($t in $sh.Tables) {
+            if ($Only -and $Only -notcontains $t.Name) { continue }
+            if ($first) { [void]$x.Append(((Par -Text ((T 'KPI_from_sheet') -f $sh.Sheet) -Color '808080') -replace '^<w:p><w:pPr>', '<w:p><w:pPr><w:keepNext/>' -replace '^<w:p><w:r>', '<w:p><w:pPr><w:keepNext/></w:pPr><w:r>')); $first = $false }
+            $rows = @($t.Rows)
+            if (-not $rows.Count) { continue }
+            $hdrRow = $rows[0]
+            $body = @($rows | Select-Object -Skip 1)
+            $total = $null
+            if ($t.HasTotal -and $body.Count) { $total = $body[$body.Count - 1]; $body = @($body | Select-Object -First ($body.Count - 1)) }
+            $n = $body.Count
+            $all = @(, $hdrRow) + @($body | Select-Object -First $kpiMaxRows)
+            $withTotal = [bool]($total -and $n -le $kpiMaxRows)
+            if ($withTotal) { $all += , $total }
+            # caption kept on the same page as its table
+            [void]$x.Append(((Par -Text $(if ($t.Caption) { $t.Caption } else { $sheetTitle }) -Bold) -replace '^<w:p><w:r>', '<w:p><w:pPr><w:keepNext/></w:pPr><w:r>'))
+            # column widths from the content: the longest word of the heading and the longest cell (capped)
+            $nc = @($hdrRow).Count
+            $weights = for ($ci = 0; $ci -lt $nc; $ci++) {
+                $longWord = (@("$($hdrRow[$ci])" -split '\s+') | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
+                $longCell = (@($all | ForEach-Object { "$($_[$ci])".Length }) | Measure-Object -Maximum).Maximum
+                [math]::Max(4, [math]::Max($longWord + 1, [math]::Min(28, $longCell)))
+            }
+            $sum = ($weights | Measure-Object -Sum).Sum; if ($sum -le 0) { $sum = 1 }
+            $colW = @($weights | ForEach-Object { [int](9000 * $_ / $sum) })
+            $fs = if (@($hdrRow).Count -gt 7) { 14 } elseif (@($hdrRow).Count -gt 5) { 17 } else { 0 }
+            [void]$x.Append((Tbl -Header -Rows $all -ColW $colW -FontSize $fs -BoldLastRow:$withTotal -NoTranslate))
+            if ($n -gt $kpiMaxRows) { [void]$x.Append((Par -Text ((T 'KPI_rows_cut') -f $kpiMaxRows, $n, $sh.Sheet) -Color '808080')) }
+            [void]$x.Append((Par ''))
+        }
+        $x.ToString()
+    }
+
     # ---- body ----
     $sb = [System.Text.StringBuilder]::new()
 
@@ -373,8 +472,8 @@
     [void]$sb.Append((H1 (T 'S_KPI')))
     $kpiSvg = Build-KpiDashboardSvg -SourceFolder $src   # always rebuild so the image reflects current data
     if ($kpiSvg -and (Test-Path $kpiSvg)) {
-        $kpiPng = Join-Path ([System.IO.Path]::GetTempPath()) ("wrdash_" + [guid]::NewGuid().ToString('N') + '.png')
-        if (Convert-SvgToPng -SvgPath $kpiSvg -PngPath $kpiPng) { [void]$sb.Append("<w:p><w:pPr><w:jc w:val='center'/></w:pPr><w:r>$(LogoDrawing $kpiPng 6.3)</w:r></w:p>"); [void]$sb.Append((Par '')) }
+        $kpiDraw = MapDrawing $kpiSvg 6.3
+        if ($kpiDraw) { [void]$sb.Append("<w:p><w:pPr><w:jc w:val='center'/></w:pPr><w:r>$kpiDraw</w:r></w:p>"); [void]$sb.Append((Par '')) }
     }
     [void]$sb.Append((Par (T 'KPI_seeExcel')))
 
@@ -411,19 +510,7 @@
     if ($kpiCards['Groups']) { [void]$sb.Append((KpiCards 'Groups')) }
     else { [void]$sb.Append((RedMissing (T 'S5_2'))) }
     [void]$sb.Append((Par (T 'Grp_types_p')))
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
-    [void]$sb.Append((H2 (T 'Grp_size_h')))
-    [void]$sb.Append((Par (T 'Grp_size_p')))
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
-    [void]$sb.Append((H2 (T 'Grp_dyn_h')))
-    [void]$sb.Append((Par (T 'Grp_dyn_p')))
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
-    [void]$sb.Append((H2 (T 'Grp_owner_h')))
-    [void]$sb.Append((Par (T 'Grp_owner_p')))
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
-    [void]$sb.Append((H2 (T 'Grp_deptown_h')))
-    [void]$sb.Append((Par (T 'Grp_deptown_p')))
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 05 Groups, see also the SVG maps Groups and Group owners'))
+    [void]$sb.Append((KpiTables '05'))
 
     [void]$sb.Append((H2 (T 'S5_3')))
     [void]$sb.Append((Par (T 'Exp_RBAC')))
@@ -431,13 +518,7 @@
     if ($rbac.Count) { [void]$sb.Append((Par ((T 'S5_3_body') -f $rbacActive, $rbacEligible))) }
     else { [void]$sb.Append((RedMissing (T 'S5_3'))) }
     [void]$sb.Append((Par (T 'Role_p1')))
-    if ($rbacAssign.Count) {
-        $rrows = @(, @('Role', 'Assignments', 'Share'))
-        foreach ($g in (@($rbacAssign | Group-Object RoleDefinitionName | Sort-Object Count -Descending))) { $rrows += , @("$($g.Name)", (Num $g.Count), (Pct ([double]$g.Count / $rbacAssign.Count * 100))) }
-        [void]$sb.Append((Tbl -Header -Rows $rrows -ColW @(5000, 2000, 2000)))
-    }
-
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 09 RBAC, see also the SVG maps Directory roles and Privileged access'))
+    [void]$sb.Append((KpiTables '09'))
     [void]$sb.Append((H2 (T 'S5_4')))
     [void]$sb.Append((Par (T 'Exp_PIM')))
     if ($rbacEligible -gt 0) { [void]$sb.Append((Par ((T 'S5_4_inuse') -f $rbacEligible))) }
@@ -454,13 +535,9 @@
     [void]$sb.Append((KpiCards 'ConditionalAccess'))
     if ($caPol.Count) {
         [void]$sb.Append((Par ((T 'S6_1_body') -f $caPol.Count, $caEnabled, $caReport, $caDisabled)))
-        $crows = @(, @((T 'L_Policy'), (T 'L_State')))
-        foreach ($p in ($caPol | Sort-Object DisplayName)) { $crows += , @("$($p.DisplayName)", "$($p.State)") }
-        [void]$sb.Append((Tbl -Header -Rows $crows -ColW @(6500, 2500)))
+        [void]$sb.Append((KpiTables '06'))
     }
     else { [void]$sb.Append((RedMissing (T 'S6_1'))) }
-
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 06 Conditional Access, see also the SVG map Conditional Access'))
     [void]$sb.Append((H2 (T 'S6_3')))
     [void]$sb.Append((Par (T 'Exp_MFA')))
     [void]$sb.Append((GreyPar 'S6_3_body'))
@@ -487,40 +564,15 @@
     }
     else { [void]$sb.Append((RedMissing (T 'L_AppRegs'))) }
     [void]$sb.Append((Par (T 'App_kpiRisk')))
-
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 07 App registrations, see also the SVG map App registrations'))
+    [void]$sb.Append((KpiTables '07'))
     [void]$sb.Append((H2 (T 'S7_2')))
     [void]$sb.Append((Par (T 'Exp_Enterprise')))
     [void]$sb.Append((Par (T 'Ent_p1')))
-    # same basis as the Excel KPI sheet "11 Enterprise apps": registrations that have a service principal
-    function IsYes($v) { $v -eq $true -or "$v" -match '^(Yes|True)$' }
-    $spApps = @($apps | Where-Object { IsYes $_.ServicePrincipalExists })
-    if ($spApps.Count) {
-        $spTotal  = $spApps.Count
-        $spGraph  = @($spApps | Where-Object { IsYes $_.UsesGraphPermissions }).Count
-        $spPublic = @($spApps | Where-Object { IsYes $_.PublicClient }).Count
-        $grpApps = @{}
-        foreach ($g in $groups) { foreach ($an in @("$($g.Applications)" -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) { $grpApps[$an] = $true } }
-        $spViaGrp = @($spApps | Where-Object { $grpApps.ContainsKey("$($_.AppName)") }).Count
-        [void]$sb.Append((KpiCards 'EnterpriseApps'))
-        $kpiTbl = {
-            param($title, $hdr, $pairs)
-            [void]$sb.Append((Par ''))
-            [void]$sb.Append((Par -Text $title -Bold))
-            $rows = @(, @($hdr, 'Apps', 'Share'))
-            foreach ($p in $pairs) { $rows += , @("$($p[0])", (Num $p[1]), (Pct ([double]$p[1] / $spTotal * 100))) }
-            [void]$sb.Append((Tbl -Header -Rows $rows -ColW @(4600, 2200, 2200)))
-        }
-        $ssoPairs = @($spApps | Group-Object { if ("$($_.SSOType)") { "$($_.SSOType)" } else { 'None' } } | Sort-Object Count -Descending | ForEach-Object { , @($_.Name, $_.Count) })
-        & $kpiTbl 'Authentication protocol (SSO type)' 'SSO type' $ssoPairs
-        $bands = @($spApps | ForEach-Object { try { Get-SignInRecencyBand -LastSignIn $_.LastSignInDateTime } catch { 'Never / no data' } })
-        $recPairs = @(foreach ($b in 'Last 7 days', '8-30 days', '31-90 days', '90+ days', 'Never / no data') { $c = @($bands | Where-Object { $_ -eq $b }).Count; if ($c) { , @($b, $c) } })
-        & $kpiTbl 'Last sign-in' 'Last sign-in' $recPairs
-        & $kpiTbl 'Microsoft Graph permissions' 'Graph' @(@('Uses Graph API', $spGraph), @('No Graph API', ($spTotal - $spGraph)))
-        & $kpiTbl 'Client type' 'Client' @(@('Public client', $spPublic), @('Confidential client', ($spTotal - $spPublic)))
-        & $kpiTbl 'App assignment through groups' 'Assignment' @(@('Assigned via group', $spViaGrp), @('No group assignment', ($spTotal - $spViaGrp)))
-    }
-    [void]$sb.Append((Note 'Add data from the KPI workbook sheet 08 Enterprise apps, see also the SVG map Enterprise apps'))
+    [void]$sb.Append((KpiCards 'EnterpriseApps'))
+    [void]$sb.Append((KpiTables '08'))
+
+    [void]$sb.Append((H2 (T 'S_Limits')))
+    [void]$sb.Append((KpiTables '10'))
 
     # ============ 9 Beroenden till andra system ============
     [void]$sb.Append((H1 (T 'CH9')))
@@ -530,73 +582,23 @@
     # ============ 10 Licenser och avtal ============
     [void]$sb.Append((H1 (T 'CH10')))
     [void]$sb.Append((H2 (T 'S8_1')))
-    if ($licenses.Count) {
-        $lrows = @(, @((T 'L_SKU'), (T 'L_LicEnabled'), (T 'L_LicConsumed'), (T 'L_LicFree')))
-        foreach ($l in ($licenses | Sort-Object @{ E = { [int]$_.consumedUnits } } -Descending)) {
-            $lrows += , @("$($l.skuPartNumber)", ('{0:N0}' -f [int]$l.enabledUnits), ('{0:N0}' -f [int]$l.consumedUnits), ('{0:N0}' -f [int]$l.freeUnits))
-        }
-        [void]$sb.Append((Tbl -Header -Rows $lrows -ColW @(3600, 1800, 1800, 1800)))
-    }
+    if ($licenses.Count) { [void]$sb.Append((KpiTables '01')) }
     else { [void]$sb.Append((RedMissing (T 'S8_1'))) }
 
     [void]$sb.Append((H2 (T 'CH_LicShare')))
-    if ($licenses.Count) {
-        $licSorted = @($licenses | Sort-Object @{ E = { [int]$_.consumedUnits } } -Descending)
-        $totCons = [int]((@($licenses | ForEach-Object { [int]$_.consumedUnits }) | Measure-Object -Sum).Sum); if ($totCons -le 0) { $totCons = 1 }
-        if ($licSorted.Count -ge 3) {
-            $a = $licSorted[0]; $b = $licSorted[1]; $c = $licSorted[2]
-            [void]$sb.Append((Par ((T 'CH_LicShare_intro') -f `
-                        "$($a.skuPartNumber)", (Num $a.consumedUnits), (Pct ([double][int]$a.consumedUnits / $totCons * 100)), `
-                        "$($b.skuPartNumber)", (Num $b.consumedUnits), (Pct ([double][int]$b.consumedUnits / $totCons * 100)), `
-                        "$($c.skuPartNumber)", (Num $c.consumedUnits), (Pct ([double][int]$c.consumedUnits / $totCons * 100)))))
-        }
-        $srows = @(, @('Licence', 'Users', 'Share'))
-        foreach ($l in $licSorted) {
-            $srows += , @("$($l.skuPartNumber)", (Num $l.consumedUnits), (Pct ([double][int]$l.consumedUnits / $totCons * 100)))
-        }
-        [void]$sb.Append((Tbl -Header -Rows $srows -ColW @(4600, 2200, 2200)))
-    }
-    else { [void]$sb.Append((RedMissing (T 'CH_LicShare'))) }
+    [void]$sb.Append((KpiTables '02' 'tblUsersPerLicence'))
 
-    [void]$sb.Append((H2 (T 'Lic_util_h')))
-    if ($licenses.Count) {
-        [void]$sb.Append((Par (T 'Lic_util_p1')))
-        $urows = @(, @('Sku', 'Category', 'Enabled', 'Consumed', 'Free', 'Util %', 'Status'))
-        foreach ($l in ($licenses | Sort-Object @{ E = { [int]$_.consumedUnits } } -Descending)) {
-            $en = [int]$l.enabledUnits; $co = [int]$l.consumedUnits
-            $util = if ($en -gt 0) { Pct ([double]$co / $en * 100) } else { Pct 0 }
-            $cat = try { Get-LicenseSkuCategory -SkuPartNumber "$($l.skuPartNumber)" } catch { '' }
-            $urows += , @("$($l.skuPartNumber)", "$cat", (Num $l.enabledUnits), (Num $l.consumedUnits), (Num $l.freeUnits), $util, "$($l.capabilityStatus)")
-        }
-        [void]$sb.Append((Tbl -Header -Rows $urows -ColW @(2500, 1300, 1150, 1300, 1150, 1050, 1300)))
-        [void]$sb.Append((Par (T 'Lic_util_p2')))
-    }
-    else { [void]$sb.Append((RedMissing (T 'Lic_util_h'))) }
-
-    [void]$sb.Append((H2 (T 'Lic_assigned_h')))
-    if ($licenses.Count) {
-        [void]$sb.Append((Par (T 'Lic_assigned_p')))
-        $arows = @(, @('Sku', 'Assigned', 'Unused'))
-        foreach ($l in ($licenses | Sort-Object @{ E = { [int]$_.freeUnits } } -Descending)) { $arows += , @("$($l.skuPartNumber)", (Num $l.consumedUnits), (Num $l.freeUnits)) }
-        [void]$sb.Append((Tbl -Header -Rows $arows -ColW @(4600, 2200, 2200)))
-    }
-    else { [void]$sb.Append((RedMissing (T 'Lic_assigned_h'))) }
-
-    [void]$sb.Append((H2 (T 'Lic_top10_h')))
-    if ($licenses.Count) {
-        [void]$sb.Append((Par (T 'Lic_top10_p')))
-        $trows2 = @(, @('Sku', 'Assigned units'))
-        foreach ($l in (@($licenses | Sort-Object @{ E = { [int]$_.consumedUnits } } -Descending | Select-Object -First 10))) { $trows2 += , @("$($l.skuPartNumber)", (Num $l.consumedUnits)) }
-        [void]$sb.Append((Tbl -Header -Rows $trows2 -ColW @(6000, 3000)))
-    }
-    else { [void]$sb.Append((RedMissing (T 'Lic_top10_h'))) }
+    [void]$sb.Append((H2 (T 'Lic_peruser_h')))
+    [void]$sb.Append((Par (T 'Lic_peruser_p')))
+    [void]$sb.Append((KpiTables '02' 'tblHolding', 'tblLicensedUsers'))
 
     [void]$sb.Append((H2 (T 'Lic_dept_h')))
     [void]$sb.Append((Par (T 'Lic_dept_p')))
+    [void]$sb.Append((KpiTables '03'))
+
     [void]$sb.Append((H2 (T 'Lic_office_h')))
     [void]$sb.Append((Par (T 'Lic_office_p')))
-    [void]$sb.Append((H2 (T 'Lic_peruser_h')))
-    [void]$sb.Append((Par (T 'Lic_peruser_p')))
+    [void]$sb.Append((KpiTables '04'))
 
     # ============ 11 Certifikat ============
     [void]$sb.Append((H1 (T 'CH11')))
@@ -669,7 +671,7 @@
 
     $contentTypes = @'
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="svg" ContentType="image/svg+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>
 '@
     $relsRoot = @'
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>

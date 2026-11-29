@@ -53,6 +53,11 @@
     $adDomains = D 'ADDomains'; $dcs = D 'ADDomainControllers'; $sites = D 'ADSites'; $subnets = D 'ADSubnets'; $links = D 'ADSiteLinks'; $trusts = D 'ADTrusts'
     $ous = D 'ADOUs'; $users = D 'ADUsers'; $computers = D 'ADComputers'; $groups = D 'ADGroups'; $priv = D 'ADPrivilegedMembers'; $pwdPol = D 'ADPasswordPolicies'
     $gpos = D 'ADGPOs'; $svcAcc = D 'ADServiceAccounts'; $zones = D 'ADDnsZones'
+    # customer name: the profile value if one is set, otherwise taken from the data (see Get-OnPremCustomerName)
+    if (-not "$($prof.CustomerName)") {
+        $found = Get-OnPremCustomerName -Forest $forest -AdDomains $adDomains -Users $users -Servers $srv -EntraRoot $entraRoot
+        if ($found) { $customer = $found }
+    }
     $srv = D 'ServerInfo'; $disks = D 'ServerDisks'; $net = D 'ServerNetwork'; $roles = D 'ServerRoles'; $services = D 'ServerServices'; $updates = D 'ServerUpdates'
     $shares = D 'ServerShares'; $admins = D 'ServerLocalAdmins'; $soft = D 'ServerSoftware'
     $adfs = D 'AdfsFarm'; $adfsNodes = D 'AdfsNodes'; $rps = D 'AdfsRelyingParties'; $cps = D 'AdfsClaimsProviders'; $adfsCerts = D 'AdfsCertificates'; $eps = D 'AdfsEndpoints'

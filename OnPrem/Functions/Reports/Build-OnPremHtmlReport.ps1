@@ -209,7 +209,7 @@
     [void]$sb.AppendLine('<div id="panel-maps">')
     if (-not $sections.Count) { [void]$sb.AppendLine("<p>No maps were found in $(HtmlEnc $svgDir).</p>") }
     foreach ($s in $sections) {
-        $svg = (Get-Content -Raw -LiteralPath $s.File) -replace '(?s)^\s*<\?xml.*?\?>', ''
+        $svg = ConvertTo-AdHtmlMapSvg ((Get-Content -Raw -LiteralPath $s.File) -replace '(?s)^\s*<\?xml.*?\?>', '')
         [void]$sb.AppendLine("<section class='map' id='$($s.Id)'>")
         [void]$sb.AppendLine("  <h2>$(HtmlEnc $s.Title)</h2>")
         [void]$sb.AppendLine("  <div class='canvas'>$svg</div>")

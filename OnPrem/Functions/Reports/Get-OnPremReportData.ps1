@@ -101,3 +101,40 @@ function Format-OnPremYesNo {
     param($Value)
     if ($Value -eq $true -or "$Value" -eq 'True') { 'Yes' } elseif ($Value -eq $false -or "$Value" -eq 'False') { 'No' } else { "$Value" }
 }
+
+function Get-OnPremCustomerName {
+    <#
+        Customer name for the on-premises Word documents, without typing it in:
+        1) the tenant name from an Entra ID export on this computer whose
+           domains match the AD domains or UPN suffixes (same organisation),
+        2) otherwise the AD forest name (or the servers' domain).
+        Returns '' when nothing is known.
+    #>
+    param($Forest, $AdDomains, $Users, $Servers, [string]$EntraRoot)
+
+    $names = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    if ($Forest) {
+        foreach ($v in @("$($Forest.Name)", "$($Forest.RootDomain)") + @("$($Forest.UPNSuffixes)" -split '[;,]')) { if ($v.Trim()) { [void]$names.Add($v.Trim()) } }
+    }
+    foreach ($d in @($AdDomains)) { foreach ($v in @("$($d.DNSRoot)", "$($d.Name)", "$($d.Domain)")) { if ($v.Trim()) { [void]$names.Add($v.Trim()) } } }
+    foreach ($u in @($Users | Select-Object -First 5000)) { $upn = "$($u.UserPrincipalName)"; $i = $upn.IndexOf('@'); if ($i -gt 0) { [void]$names.Add($upn.Substring($i + 1)) } }
+
+    if ($EntraRoot -and $names.Count) {
+        $exports = Join-Path $EntraRoot 'files\exports'
+        if (Test-Path $exports) {
+            foreach ($dir in @(Get-ChildItem -Path $exports -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 10)) {
+                try {
+                    $t = @(Get-AutodocExportData -ExportFolder $dir.FullName -BaseName 'TenantInformation' 6>$null) | Select-Object -First 1
+                    if (-not $t -or -not "$($t.TenantName)".Trim()) { continue }
+                    $doms = @(Get-AutodocExportData -ExportFolder $dir.FullName -BaseName 'TenantInformationDomain' 6>$null | ForEach-Object { "$($_.Domain)" }) + @("$($t.PrimaryDomain)")
+                    foreach ($dm in $doms) { if ($dm -and $names.Contains($dm.Trim())) { return "$($t.TenantName)".Trim() } }
+                }
+                catch { continue }
+            }
+        }
+    }
+    if ($Forest -and "$($Forest.Name)".Trim()) { return "$($Forest.Name)".Trim() }
+    $s = @($Servers | Where-Object { "$($_.Domain)".Trim() } | Select-Object -First 1)
+    if ($s) { return "$($s[0].Domain)".Trim() }
+    return ''
+}
