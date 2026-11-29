@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-ServicePrincipalSignInActivityLookup {
+﻿function Get-ServicePrincipalSignInActivityLookup {
     <#
         Builds an AppId -> sign-in activity lookup from the beta
         servicePrincipalSignInActivities report. Requires AuditLog.Read.All.

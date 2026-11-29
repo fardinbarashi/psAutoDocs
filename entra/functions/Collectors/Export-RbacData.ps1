@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Export-RbacData {
+﻿function Export-RbacData {
     <#
         Section 1.6 - RBAC / PIM: active and eligible directory role assignments
         plus role-assignable groups, with principals resolved to names/types.

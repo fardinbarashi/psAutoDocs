@@ -1,7 +1,6 @@
-﻿# Autodoc v1.0
-<#
-    Shared styling for the Excel workbooks (KPI workbook and Rekommendation
-    workbook): title block, KPI cells, Excel tables with a navy header, total
+﻿<#
+    Shared styling for the Excel workbooks (KPI workbook and the raw data
+    workbooks): title block, KPI cells, Excel tables with a navy header, total
     rows, data bars, status colours and "back to" links. Works on the EPPlus
     objects that ImportExcel loads (EPPlus 4.5 API).
 #>
@@ -123,7 +122,7 @@ function Add-AdXlDataBar {
 }
 
 function Add-AdXlRule {
-    <# Conditional format with a formula, e.g. '$G6="Critical"', for font and fill colour. #>
+    <# Conditional format with a formula, e.g. '$G6="Yes"', for font and fill colour. #>
     param($Ws, [string]$Address, [string]$Formula, [string]$Color = '', [string]$Fill = '', [switch]$Bold)
     $cf = $Ws.ConditionalFormatting.AddExpression($Ws.Cells[$Address])
     $cf.Formula = $Formula

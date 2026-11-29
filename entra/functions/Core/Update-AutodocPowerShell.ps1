@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function ConvertTo-AutodocVersion {
+﻿function ConvertTo-AutodocVersion {
     <# '7.5.4', 'v7.7.0' or '7.6.0-preview.5' -> [version] 7.5.4 / 7.7.0 / 7.6.0; $null when it is not a version. #>
     param([string]$Text)
     $t = ("$Text".Trim() -replace '^v', '' -replace '[-+].*$', '')

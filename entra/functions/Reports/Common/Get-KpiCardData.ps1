@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-KpiCardData {
+﻿function Get-KpiCardData {
     <#
         Returns the KPI cards shown at the top of the Excel KPI sheets, computed
         with the same rules as the sheets themselves, so other reports (Word)
@@ -122,7 +121,6 @@ function Get-KpiCardData {
             @{ Label = 'Multi tenant';            Value = ($appReg.Count - $single) }
             @{ Label = 'Without owner';           Value = @($appReg | Where-Object { "$($_.OwnerInfo)" -eq 'MissingOwners' -or -not $_.OwnerInfo }).Count }
             @{ Label = 'Expires < 30 days';       Value = @($appReg | Where-Object { "$($_.CredentialExpiresWithin30Days)" -eq 'Yes' }).Count }
-            @{ Label = 'Apps with risk';          Value = @($appReg | Where-Object { (Get-AppRiskFinding -App $_).Risk }).Count }
         )
 
         $sp = @($appReg | Where-Object { "$($_.ServicePrincipalExists)" -eq 'Yes' })
@@ -134,7 +132,6 @@ function Get-KpiCardData {
                 @{ Label = 'Without SSO';                 Value = ($sp.Count - $sso) }
                 @{ Label = 'Used last 30 days';           Value = @($sp | Where-Object { "$($_.UsedWithin30Days)" -eq 'Yes' }).Count }
                 @{ Label = 'Uses Graph API';              Value = @($sp | Where-Object { "$($_.UsesGraphPermissions)" -eq 'Yes' }).Count }
-                @{ Label = 'Apps with risk';              Value = @($sp | Where-Object { (Get-AppRiskFinding -App $_).Risk }).Count }
             )
         }
     }

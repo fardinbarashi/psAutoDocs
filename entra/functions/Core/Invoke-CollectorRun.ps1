@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Invoke-CollectorRun {
+﻿function Invoke-CollectorRun {
     <#
         Runs the selected collectors (by Key) in registry order, passing the
         shared run context and merging each result into $Context.Collected.

@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-EntraSvgMaps {
+﻿function Build-EntraSvgMaps {
     <#
         Builds every SVG map for an export into <export>\Report\svg and returns
         that folder. Shared by the SVG report and the HTML report so the list of

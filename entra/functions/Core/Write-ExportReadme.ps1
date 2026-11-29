@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Write-ExportReadme {
+﻿function Write-ExportReadme {
     <#
         Writes a README.md at the root of an export folder describing what every
         sub-folder holds and, for each JSON file, its purpose and the fields
@@ -30,7 +29,7 @@ function Write-ExportReadme {
         'EnterpriseApps'          = 'Enterprise applications (service principals): single sign-on, Microsoft Graph usage and client type.'
         'RBAC'                    = 'Directory role assignments (active and eligible) with the principal that holds each role.'
         'PasswordReset'           = 'Self-service password reset (SSPR) configuration for the tenant.'
-        'TenantPolicies'          = 'Tenant-wide settings used by the recommendations (authorization policy, security defaults, authentication methods, device join, password protection, branding, partners, cross-tenant access, CA flows, consent grants, authentication strengths, PIM role settings, access reviews, Intune compliance and devices, open risky users).'
+        'TenantPolicies'          = 'Tenant-wide settings (authorization policy, security defaults, authentication methods, device join, password protection, branding, partners, cross-tenant access, CA flows, consent grants, authentication strengths, PIM role settings, access reviews, Intune compliance and devices, open risky users).'
         'UserSignInActivity'      = 'Last sign-in per user, password expiry flag and synced / cloud-only.'
         'UserRegistrationDetails' = 'MFA, SSPR and passwordless registration per user.'
     }
@@ -44,7 +43,6 @@ function Write-ExportReadme {
         @{ N = 'Report\excelkpi';      D = 'The KPI workbook "KPI <stamp>.xlsx": dashboard and sheets 01-10 (licences, licences per user, department, office, groups, Conditional Access, app registrations, enterprise apps, RBAC, limits) as Excel tables.' }
         @{ N = 'Report\svg';           D = 'Vector maps of the tenant (open in a web browser). That folder has its own README.' }
         @{ N = 'Report\pdf';           D = 'PDF copies of every SVG map, gathered in one place for sharing or printing.' }
-        @{ N = 'Report\recommendations';     D = 'The recommendations, "Rekommendation yyyy-MM-dd HHmm" (Recommendation in English): a JSON file, and the Word document, Excel workbook (with Status, Ansvarig and Klart columns) and map (SVG + PDF) built from it.' }
         @{ N = 'Report\word';          D = 'The Word system-documentation report (.docx).' }
     )
 

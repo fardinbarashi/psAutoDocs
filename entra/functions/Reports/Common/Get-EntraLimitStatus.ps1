@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-EntraLimitStatus {
+﻿function Get-EntraLimitStatus {
     <#
         Compares the tenant's actual counts against the documented Microsoft
         Entra service limits. The limits themselves come from an editable config
@@ -7,9 +6,7 @@ function Get-EntraLimitStatus {
         the current values are counted from the exported JSON.
 
         Returns one object per limit: Area, Label, Current, Limit, Type,
-        PercentUsed, Status (OK/Watch/Near/Over), Color, Note, SourceUrl.
-
-        Thresholds: OK < 60 %, Watch 60-85 %, Near >= 85 %, Over above the limit.
+        PercentUsed, Note, SourceUrl.
     #>
     [CmdletBinding()]
     param(
@@ -77,17 +74,6 @@ function Get-EntraLimitStatus {
         $cur = [int]$current[$m.key]
         $lim = [int]$m.limit
         $pct = if ($lim -gt 0) { [math]::Round($cur / $lim * 100, 1) } else { 0 }
-        $status =
-            if ($cur -gt $lim) { 'Over' }
-            elseif ($pct -ge 85) { 'Near' }
-            elseif ($pct -ge 60) { 'Watch' }
-            else { 'OK' }
-        $color = switch ($status) {
-            'OK'    { '#2E7D32' }
-            'Watch' { '#F9A825' }
-            'Near'  { '#C62828' }
-            'Over'  { '#B71C1C' }
-        }
         [pscustomobject]@{
             Area        = $m.area
             Label       = $m.label
@@ -95,8 +81,6 @@ function Get-EntraLimitStatus {
             Limit       = $lim
             Type        = $m.type
             PercentUsed = $pct
-            Status      = $status
-            Color       = $color
             Note        = $m.note
             SourceUrl   = $config.sourceUrl
         }

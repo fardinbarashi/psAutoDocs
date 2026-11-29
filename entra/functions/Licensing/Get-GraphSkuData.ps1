@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-GraphSkuData {
+﻿function Get-GraphSkuData {
     <#
         Loads subscribed SKUs from Microsoft Graph and builds lookup tables
         for SKU and service-plan names. Used together with the CSV reference

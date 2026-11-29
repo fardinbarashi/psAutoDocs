@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Export-AppRegistrationData {
+﻿function Export-AppRegistrationData {
     <#
         Section 1.4 - App registrations + matching enterprise apps (service
         principals): owners, secret/certificate expiry, API permissions, SSO

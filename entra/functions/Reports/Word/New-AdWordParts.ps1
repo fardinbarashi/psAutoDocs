@@ -1,7 +1,5 @@
-﻿# Autodoc v1.0
-<#
-    Shared OOXML parts for the Word documents (system documentation and the
-    Rekommendation file): the cover page and rows of KPI tiles, in the same
+﻿<#
+    Shared OOXML parts for the Word system documentation: the cover page and rows of KPI tiles, in the same
     look as the SVG maps and the Excel workbooks.
 #>
 
@@ -64,29 +62,47 @@ function New-AdWordFactTable {
 
 function New-AdWordCover {
     <#
-        The cover page: eyebrow and consultant logo on top, the tenant name,
-        two subtitle lines, a rule in the accent colour, the metadata table,
-        "at a glance" tiles, the customer logo and a small footer line.
-        Logos are passed as ready <w:drawing> runs (or '' for a placeholder).
+        Page 1, the title page: the consultant logo on top, then centred the
+        document title (for example "Systemdokumentation Servrar"), the
+        environment, the parts, today's date and the customer logo.
+        Page 2: the document information (metadata table) and the "at a glance"
+        tiles. Logos are passed as ready <w:drawing> runs (or '' for a placeholder).
     #>
     param(
         [string]$Eyebrow, [string]$Accent = '0F6CBD', [string]$Title, [string]$Sub1, [string]$Sub2,
         $Meta, [string]$BriefTitle, $Brief,
         [string]$ConsultantDrawing = '', [string]$ConsultantText = '', [string]$CustomerDrawing = '', [string]$CustomerText = '',
-        [string[]]$FootLines = @()
+        [string[]]$FootLines = @(),
+        [string]$DocTitle = '', [string]$Date = '', [string]$InfoTitle = 'Document information'
     )
     $sb = [System.Text.StringBuilder]::new()
     $noB = "<w:tblBorders><w:top w:val='nil'/><w:left w:val='nil'/><w:bottom w:val='nil'/><w:right w:val='nil'/><w:insideH w:val='nil'/><w:insideV w:val='nil'/></w:tblBorders>"
+    if (-not $DocTitle) { $DocTitle = "$Eyebrow $Sub1".Trim() }
+    if (-not $Date) { $Date = Get-Date -Format 'yyyy-MM-dd' }
+
+    # ---- page 1: title page ----
     $logo = if ($ConsultantDrawing) { "<w:r>$ConsultantDrawing</w:r>" } else { New-AdWordRun $ConsultantText 18 '9AA5B1' }
     [void]$sb.Append("<w:tbl><w:tblPr><w:tblW w:w='9070' w:type='dxa'/>$noB</w:tblPr><w:tblGrid><w:gridCol w:w='5070'/><w:gridCol w:w='4000'/></w:tblGrid><w:tr>")
-    [void]$sb.Append("<w:tc><w:tcPr><w:tcW w:w='5070' w:type='dxa'/><w:vAlign w:val='center'/></w:tcPr>$(New-AdWordPara (New-AdWordRun $Eyebrow.ToUpperInvariant() 19 $Accent -Bold -Spacing 30) -After 0)</w:tc>")
+    [void]$sb.Append("<w:tc><w:tcPr><w:tcW w:w='5070' w:type='dxa'/><w:vAlign w:val='center'/></w:tcPr>$(New-AdWordPara '' -After 0)</w:tc>")
     [void]$sb.Append("<w:tc><w:tcPr><w:tcW w:w='4000' w:type='dxa'/><w:vAlign w:val='center'/></w:tcPr>$(New-AdWordPara $logo -Align 'right' -After 0)</w:tc></w:tr></w:tbl>")
+    1..9 | ForEach-Object { [void]$sb.Append((New-AdWordPara '')) }
+    # "Systemdokumentation" on the first line and the subject (Servrar, Microsoft Entra ID ...) under it
+    if ($Eyebrow -and $DocTitle.StartsWith("$Eyebrow ") -and $DocTitle.Length -gt $Eyebrow.Length + 1) {
+        [void]$sb.Append((New-AdWordPara (New-AdWordRun $Eyebrow 56 '0B2545' -Bold) -Align 'center' -After 40))
+        [void]$sb.Append((New-AdWordPara (New-AdWordRun $DocTitle.Substring($Eyebrow.Length + 1) 44 '0B2545' -Bold) -Align 'center' -After 160))
+    }
+    else { [void]$sb.Append((New-AdWordPara (New-AdWordRun $DocTitle 56 '0B2545' -Bold) -Align 'center' -After 160)) }
+    if ($Title) { [void]$sb.Append((New-AdWordPara (New-AdWordRun $Title 34 $Accent) -Align 'center' -After 60)) }
+    if ($Sub2) { [void]$sb.Append((New-AdWordPara (New-AdWordRun $Sub2 22 '5B6472') -Align 'center' -After 60)) }
+    [void]$sb.Append((New-AdWordPara (New-AdWordRun $Date 24 '5B6472') -Align 'center' -After 0))
     1..4 | ForEach-Object { [void]$sb.Append((New-AdWordPara '')) }
-    [void]$sb.Append((New-AdWordPara (New-AdWordRun $Title 64 '0B2545' -Bold) -After 60))
-    if ($Sub1) { [void]$sb.Append((New-AdWordPara (New-AdWordRun $Sub1 34 $Accent) -After 40)) }
-    if ($Sub2) { [void]$sb.Append((New-AdWordPara (New-AdWordRun $Sub2 22 '5B6472') -After 120 -BottomRule $Accent)) }
+    if ($CustomerDrawing) { [void]$sb.Append((New-AdWordPara "<w:r>$CustomerDrawing</w:r>" -Align 'center')) }
+    elseif ($CustomerText) { [void]$sb.Append((New-AdWordPara (New-AdWordRun $CustomerText 18 '9AA5B1') -Align 'center')) }
+    [void]$sb.Append("<w:p><w:r><w:br w:type='page'/></w:r></w:p>")
+
+    # ---- page 2: document information ----
+    [void]$sb.Append((New-AdWordPara (New-AdWordRun $InfoTitle 32 '0B2545' -Bold) -After 120 -BottomRule $Accent))
     [void]$sb.Append((New-AdWordPara ''))
-    # metadata
     $trs = ''
     foreach ($m in $Meta) {
         $trs += "<w:tr><w:trPr><w:trHeight w:val='360'/></w:trPr><w:tc><w:tcPr><w:tcW w:w='2400' w:type='dxa'/></w:tcPr>$(New-AdWordPara (New-AdWordRun "$($m[0])" 19 '5B6472') -After 0)</w:tc><w:tc><w:tcPr><w:tcW w:w='6670' w:type='dxa'/></w:tcPr>$(New-AdWordPara (New-AdWordRun "$($m[1])" 19 '1B1F24' -Bold) -After 0)</w:tc></w:tr>"
@@ -97,10 +113,6 @@ function New-AdWordCover {
         [void]$sb.Append((New-AdWordPara (New-AdWordRun $BriefTitle 20 '0B2545' -Bold) -After 80))
         [void]$sb.Append((New-AdWordTiles -Tiles $Brief -ValueFirst))
     }
-    1..2 | ForEach-Object { [void]$sb.Append((New-AdWordPara '')) }
-    if ($CustomerDrawing) { [void]$sb.Append((New-AdWordPara "<w:r>$CustomerDrawing</w:r>" -Align 'left')) }
-    elseif ($CustomerText) { [void]$sb.Append((New-AdWordPara (New-AdWordRun $CustomerText 18 '9AA5B1'))) }
-    foreach ($fl in $FootLines) { [void]$sb.Append((New-AdWordPara (New-AdWordRun $fl 16 '5B6472') -After 0)) }
     [void]$sb.Append("<w:p><w:r><w:br w:type='page'/></w:r></w:p>")
     $sb.ToString()
 }

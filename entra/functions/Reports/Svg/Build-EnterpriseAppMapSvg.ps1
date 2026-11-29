@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-EnterpriseAppMapSvg {
+﻿function Build-EnterpriseAppMapSvg {
     <#
         Enterprise apps (service principals): single sign-on, recent use,
         origin and access control, then every app that uses single sign-on.

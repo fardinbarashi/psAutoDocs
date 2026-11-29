@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-CollectorRegistry {
+﻿function Get-CollectorRegistry {
     <#
         Central manifest of collectable datasets, in run order. One entry per
         dataset, so the picker shows one checkbox per dataset. Each entry has:
@@ -85,7 +84,7 @@ function Get-CollectorRegistry {
         }
         [pscustomobject]@{
             Key = 'TenantPolicies'; Name = 'Tenant policies and settings'; Owner = 'TenantPolicies'; Slow = $false
-            Description = 'Tenant-wide settings for the recommendations: guest access, consent, security defaults, authentication methods, device join, password protection, branding, partners, cross-tenant access and CA flows.'
+            Description = 'Tenant-wide settings: guest access, consent, security defaults, authentication methods, device join, password protection, branding, partners, cross-tenant access and CA flows.'
             Invoke = { param($c) Export-TenantPolicies -Paths $c.Paths }
         }
         [pscustomobject]@{

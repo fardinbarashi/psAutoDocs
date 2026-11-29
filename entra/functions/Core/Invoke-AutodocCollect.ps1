@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Invoke-AutodocCollect {
+﻿function Invoke-AutodocCollect {
     <#
         STEP 1 - Runs a full collection: module check, Graph connect, reference
         data, then the selected collectors. Extracted from the launcher so the

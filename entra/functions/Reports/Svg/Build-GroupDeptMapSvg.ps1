@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-GroupDeptMapSvg {
+﻿function Build-GroupDeptMapSvg {
     <#
         Groups x departments: the largest groups (rows) and how many of their
         members come from each department (columns), as a heat map. Replaces

@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Export-InventoryData {
+﻿function Export-InventoryData {
     <#
         Writes a dataset to CSV, JSON and Excel in one call.
         Replaces the repeated Export-Csv / ConvertTo-Json / Export-Excel block.

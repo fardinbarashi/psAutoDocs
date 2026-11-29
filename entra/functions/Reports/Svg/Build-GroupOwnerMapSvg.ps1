@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-GroupOwnerMapSvg {
+﻿function Build-GroupOwnerMapSvg {
     <#
         Group owners: how many people own groups, the largest owners, owner
         coverage, and a table of every owner with the groups they own.

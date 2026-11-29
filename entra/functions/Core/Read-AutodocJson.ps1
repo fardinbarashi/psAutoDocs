@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Read-AutodocJson {
+﻿function Read-AutodocJson {
     <#
         Reads a JSON file the same way in Windows PowerShell 5.1 and PowerShell 7.
 

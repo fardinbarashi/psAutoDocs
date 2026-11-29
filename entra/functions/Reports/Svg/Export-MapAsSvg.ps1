@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Export-MapAsSvg {
+﻿function Export-MapAsSvg {
     <#
         Renders a shape/connector model as a self-contained SVG picture that
         can be viewed in any browser.
@@ -187,6 +186,6 @@ function Export-MapAsSvg {
         }
     }
     [void]$sb.AppendLine('</svg>')
-    [IO.File]::WriteAllText($Path, $sb.ToString(), (New-Object Text.UTF8Encoding $false))
+    [IO.File]::WriteAllText($Path, (Convert-AdSvgLang $sb.ToString()), (New-Object Text.UTF8Encoding $false))
     $Path
 }

@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function New-AutodocPaths {
+﻿function New-AutodocPaths {
     <#
         Builds every path the script uses for a single run and creates the
         folder structure. Returns a hashtable so nothing relies on global state.

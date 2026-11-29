@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-MapIconSet {
+﻿function Get-MapIconSet {
     <#
         Indexes the icon folder once. Returns @{ Files = <FileInfo[]>; ByName = @{} }
         where ByName is keyed on the file name in upper case.

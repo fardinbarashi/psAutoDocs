@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-<#
+﻿<#
     Shared drawing kit for the SVG maps: one look for every map (navy header,
     white cards on a light grey page, bars instead of doughnuts, status colours
     with a text label, source in the footer). Every function appends SVG markup
@@ -240,7 +239,17 @@ function Complete-AdMap {
     $H = [int][math]::Ceiling($Bottom + 64)
     $exp = $Map.Facts.Tenant.ExportDate
     $srcText = if ($Source -eq 'Autodoc export') { "Source: Autodoc export $exp" } else { "Source: $Source · Autodoc export $exp" }
-    Add-AdFooter $Map.Sb $Map.W $H $srcText "Autodoc 1.0 · $MapLabel"
+    if (-not $script:AdAppVersion) {
+        # the program version from Config\Version.json (Svg\Common -> Svg -> Reports -> Functions -> Entra -> root)
+        $script:AdAppVersion = '2.0'
+        try {
+            $root = $PSScriptRoot; foreach ($i in 1..5) { $root = Split-Path $root }
+            $vj = Get-Content -LiteralPath (Join-Path (Join-Path $root 'Config') 'Version.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json
+            if ("$($vj.version)") { $script:AdAppVersion = "$($vj.version)" }
+        }
+        catch { Write-Host "  Version.json not read, the map footer shows version $($script:AdAppVersion): $($_.Exception.Message)" -ForegroundColor DarkGray }
+    }
+    Add-AdFooter $Map.Sb $Map.W $H $srcText "Autodoc $($script:AdAppVersion) · $MapLabel"
     # only earlier copies of this map: "<name> <timestamp>.svg" (a looser pattern such as
     # *Domains* would also catch "Users (types, domains, ...)")
     $RemovePattern = "$FileName 2*.svg"
@@ -272,7 +281,7 @@ function Add-AdTable {
         $cx = $x
         foreach ($c in $Cols) {
             $tx = switch ($c.A) { 'end' { $cx + $c.W - 12 } 'middle' { $cx + $c.W / 2 } default { $cx + 12 } }
-            Add-AdText $sb $tx ($y + 21) $c.H 12 '#FFFFFF' '600' $(if ($c.A) { $c.A } else { 'start' })
+            Add-AdText $sb $tx ($y + 21) $c.H 12 '#FFFFFF' '600' $(if ($c.A) { $c.A } else { 'start' }) ([int](($c.W - 12) / 7))
             $cx += $c.W
         }
         $y += 32
@@ -345,6 +354,8 @@ function Split-AdText([string]$Text, [int]$Max) {
 
 function Add-AdText($sb, [double]$x, [double]$y, [string]$text, [double]$size = 13, [string]$color = '', [string]$weight = 'normal', [string]$anchor = 'start', [int]$max = 0) {
     if (-not $color) { $color = $script:AdC.Text }
+    # translated before it is shortened, so a longer Swedish text still fits its space
+    $text = ConvertTo-AdLang $text
     $t = if ($max -gt 0) { Limit-AdText $text $max } else { $text }
     [void]$sb.AppendLine("<text x='$([math]::Round($x,1))' y='$([math]::Round($y,1))' font-size='$size' font-weight='$weight' fill='$color' text-anchor='$anchor'>$(ConvertTo-AdXml $t)</text>")
 }
@@ -440,9 +451,7 @@ function Get-AdHeatColor([double]$t) {
 }
 
 function Get-AdStatusColor([double]$pctUsed) {
-    # licence / limit style thresholds: >= 90 bad, >= 70 warn, else primary
-    if ($pctUsed -ge 90) { return $script:AdC.Bad }
-    if ($pctUsed -ge 70) { return $script:AdC.Warn }
+    # usage bars: one colour for every value - the maps describe, they do not rate
     $script:AdC.Primary
 }
 
@@ -471,7 +480,8 @@ function Save-AdSvg($sb, [string]$SourceFolder, [string]$Name, [string]$RemovePa
     if ($RemovePattern) { Get-ChildItem -Path $svgDir -Filter $RemovePattern -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue }
     $stamp = Get-Date -Format 'yyyy-MM-dd_HH.mm.ss'
     $path = Join-Path $svgDir "$Name $stamp.svg"
-    [System.IO.File]::WriteAllText($path, $sb.ToString(), [System.Text.UTF8Encoding]::new($false))
+    # the document language (Set-AdDocLanguage): the map text is translated when it is saved
+    [System.IO.File]::WriteAllText($path, (Convert-AdSvgLang $sb.ToString()), [System.Text.UTF8Encoding]::new($false))
     Write-Host "  SVG: $Name" -ForegroundColor DarkGray
     $path
 }

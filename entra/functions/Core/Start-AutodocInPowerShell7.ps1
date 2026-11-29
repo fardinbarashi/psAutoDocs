@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Find-AutodocPwsh {
+﻿function Find-AutodocPwsh {
     <# The path of pwsh (PowerShell 7) on this computer, or $null. #>
     $cmd = Get-Command pwsh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cmd) { return $cmd.Source }

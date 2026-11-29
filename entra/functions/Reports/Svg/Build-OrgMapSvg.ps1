@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-OrgMapSvg {
+﻿function Build-OrgMapSvg {
     <#
         Organisation: members by department (rows) and office (columns) as a
         heat map, with totals. Departments and offices come from the user

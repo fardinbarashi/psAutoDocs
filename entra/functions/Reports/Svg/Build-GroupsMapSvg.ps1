@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-GroupsMapSvg {
+﻿function Build-GroupsMapSvg {
     <#
         Groups: totals and housekeeping figures, type, source, members per
         group, visibility of Microsoft 365 groups and other properties. The

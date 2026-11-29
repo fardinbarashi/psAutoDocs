@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Resolve-ApiPermissionName {
+﻿function Resolve-ApiPermissionName {
     <#
         Turns an application's RequiredResourceAccess into readable text, e.g.
           "Microsoft Graph: Directory.Read.All (Application), User.Read (Delegated)"

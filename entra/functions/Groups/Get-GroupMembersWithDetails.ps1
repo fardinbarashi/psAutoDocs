@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-GroupMembersWithDetails {
+﻿function Get-GroupMembersWithDetails {
     <#
         Returns user members of a group enriched with UPN, department, office
         and manager. Uses the shared user lookup first and falls back to a direct

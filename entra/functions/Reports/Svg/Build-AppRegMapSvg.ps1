@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-AppRegMapSvg {
+﻿function Build-AppRegMapSvg {
     <#
         App registrations: credential health, ownership and reach. Expired and
         soon-expiring credentials are listed in full below the summary, then a

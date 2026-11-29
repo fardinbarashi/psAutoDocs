@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Read-AutodocAnswer {
+﻿function Read-AutodocAnswer {
     <#
         Asks a question in the PowerShell window and repeats until the answer
         matches -Pattern. The question and the answer are also written as

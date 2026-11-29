@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-AutodocExportData {
+﻿function Get-AutodocExportData {
     <#
         Loads one exported dataset from an export folder. Prefers JSON, falls
         back to CSV if the JSON is missing or unreadable (e.g. truncated).

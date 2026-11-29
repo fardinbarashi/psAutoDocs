@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-LicenseSkuCategory {
+﻿function Get-LicenseSkuCategory {
     <#
         Classifies a SKU as 'Purchased' or 'Free/Viral'.
 

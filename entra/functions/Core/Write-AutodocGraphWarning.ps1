@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Write-AutodocGraphWarning {
+﻿function Write-AutodocGraphWarning {
     <#
         A Graph read for one object failed (for example the owners of one group).
         The first failure of each kind is written with its reason; the rest of

@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-PdfConverterExe {
+﻿function Get-PdfConverterExe {
     <#
         Locates an external converter executable by probing the usual install
         paths (Windows) and PATH (any OS). Returns the full path or $null.
@@ -51,8 +50,10 @@ function Convert-WithSoffice {
 
 function Convert-SvgToPdf {
     <#
-        SVG map -> PDF. Prefers Edge/Chrome headless (built into Windows), falls
-        back to LibreOffice. Returns $true on success.
+        SVG map -> PDF. Autodoc's built-in PDF writer draws the map itself (no
+        web browser or other program needed). Edge/Chrome headless and then
+        LibreOffice are only used if the built-in writer fails. Returns $true
+        on success.
     #>
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$SvgPath, [Parameter(Mandatory)][string]$PdfPath)
@@ -60,6 +61,10 @@ function Convert-SvgToPdf {
     if (-not (Test-Path $SvgPath)) { return $false }
     $dir = Split-Path $PdfPath -Parent
     if ($dir -and -not (Test-Path $dir)) { New-Item -Path $dir -ItemType Directory -Force | Out-Null }
+
+    # 0) built-in PDF writer
+    try { if (Convert-AdSvgToPdfNative -SvgPath $SvgPath -PdfPath $PdfPath) { return $true } }
+    catch { Write-Host "  PDF: the built-in PDF writer failed for $(Split-Path $SvgPath -Leaf) ($($_.Exception.Message)) - trying a web browser." -ForegroundColor DarkYellow }
 
     # 1) Edge or Chrome headless
     $browser = Get-PdfConverterExe -Which Edge
@@ -136,4 +141,50 @@ function Convert-SvgToPng {
 
     Write-Host "  PNG: no Edge/Chrome or LibreOffice available to convert $(Split-Path $SvgPath -Leaf)." -ForegroundColor DarkYellow
     return $false
+}
+
+function Convert-DocxToPdf {
+    <#
+        Word system documentation -> PDF. Microsoft Word is used first: it
+        fills in the table of contents and the page fields before the PDF is
+        written, and saves the filled table of contents in the .docx too.
+        Without Word, Autodoc's built-in PDF writer is used (no extra program
+        needed); LibreOffice is the last fallback. Returns $true when the PDF
+        was written.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$DocxPath, [Parameter(Mandatory)][string]$PdfPath)
+
+    $dir = Split-Path $PdfPath
+    if ($dir -and -not (Test-Path $dir)) { New-Item -Path $dir -ItemType Directory -Force | Out-Null }
+    if ($env:OS -eq 'Windows_NT') {
+        $word = $null; $doc = $null
+        try {
+            $word = New-Object -ComObject Word.Application -ErrorAction Stop
+            $word.Visible = $false
+            $word.DisplayAlerts = 0                                  # wdAlertsNone: no dialogs
+            $doc = $word.Documents.Open($DocxPath, $false, $false, $false)
+            foreach ($toc in $doc.TablesOfContents) { [void]$toc.Update() }
+            [void]$doc.Fields.Update()
+            $doc.Save()
+            $doc.ExportAsFixedFormat($PdfPath, 17)                   # wdExportFormatPDF
+            if (Test-Path -LiteralPath $PdfPath) { return $true }
+        }
+        catch { Write-Host "  Microsoft Word is not available for the PDF ($($_.Exception.Message)) - using the built-in PDF writer." -ForegroundColor DarkGray }
+        finally {
+            if ($doc) { try { $doc.Close(0) } catch { Write-Host "  Word document not closed: $($_.Exception.Message)" -ForegroundColor DarkGray } }
+            if ($word) {
+                try { $word.Quit() } catch { Write-Host "  Word not closed: $($_.Exception.Message)" -ForegroundColor DarkGray }
+                try { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($word) } catch { Write-Host "  Word COM object not released: $($_.Exception.Message)" -ForegroundColor DarkGray }
+            }
+        }
+    }
+    try {
+        if (Convert-AdDocxToPdfNative -DocxPath $DocxPath -PdfPath $PdfPath) { return $true }
+    }
+    catch { Write-Host "  The built-in PDF writer failed ($($_.Exception.Message)) - trying LibreOffice." -ForegroundColor DarkYellow }
+    $soffice = Get-PdfConverterExe -Which Soffice
+    if ($soffice) { return (Convert-WithSoffice -SrcPath $DocxPath -PdfPath $PdfPath -Soffice $soffice) }
+    Write-Host "  No PDF of the Word document could be written." -ForegroundColor Yellow
+    $false
 }

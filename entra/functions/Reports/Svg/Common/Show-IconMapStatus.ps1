@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Show-IconMapStatus {
+﻿function Show-IconMapStatus {
     <#
         Reports how the tenant's SKUs line up with the icons on disk: which SKUs
         have an icon and how it was found, which have none, and which icon files

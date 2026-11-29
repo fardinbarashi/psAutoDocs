@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-WordTemplateValues {
+﻿function Get-WordTemplateValues {
     <#
         Builds the flat {placeholder} -> value table used to fill the Word
         template text files. Every number comes from the exported JSON (via the
@@ -88,7 +87,6 @@ function Get-WordTemplateValues {
         & $set 'MultiTenantApps'  ($areg.Total - $single)
         & $set 'AppsWithoutOwner' (@($appRaw | Where-Object { "$($_.OwnerInfo)" -eq 'MissingOwners' -or -not $_.OwnerInfo }).Count)
         & $set 'AppsExpiringSoon' (@($appRaw | Where-Object { "$($_.CredentialExpiresWithin30Days)" -eq 'Yes' }).Count)
-        & $set 'AppsWithRisk'     (@($appRaw | Where-Object { (Get-AppRiskFinding -App $_).Risk }).Count)
     }
 
     # ---- enterprise apps ----

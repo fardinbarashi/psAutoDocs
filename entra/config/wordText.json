@@ -185,20 +185,20 @@
     "en": "Each section begins with a short summary intended for all readers, followed by more technical detail for those who want to go deeper. English headings, product names and established technical terms have been kept in English."
   },
   "CH1_p3": {
-    "sv": "I alla uppdrag och projekt ska ett system- och driftdokument tas fram. Uppdragsledaren ansvarar för att detta blir utfört. Dokumentet ska vara ifyllt och klart i samband med att uppdraget eller projektet lämnas över i drift.",
-    "en": "A system and operations document must be produced for every assignment and project. The engagement manager is responsible for ensuring this is done. The document must be complete when the assignment or project is handed over to operations."
+    "sv": "Det här dokumentet är system- och driftdokumentet för uppdraget eller projektet. Det lämnas över när uppdraget eller projektet lämnas över i drift.",
+    "en": "This document is the system and operations document for the assignment or project. It is handed over when the assignment or project is handed over to operations."
   },
   "CH1_p4": {
     "sv": "Syftet med dokumentet är att förkorta oförutsedda avbrott i löpande drift, även när ordinarie personal inte finns på plats.",
     "en": "The purpose of the document is to shorten unforeseen interruptions in ongoing operations, even when regular staff are unavailable."
   },
   "CH1_p5": {
-    "sv": "Driftpersonal och systemansvarig ska på ett säkert och systematiskt sätt kunna lokalisera fel och vidta lämpliga åtgärder för att åter sätta systemet i drift.",
-    "en": "Operations staff and the system owner should be able to locate faults safely and systematically and take appropriate action to restore the system."
+    "sv": "Dokumentet ger driftpersonal och systemansvarig underlag för att lokalisera fel och åter sätta systemet i drift.",
+    "en": "The document gives operations staff and the system owner the information to locate faults and restore the system to operation."
   },
   "CH1_1_body": {
-    "sv": "{0}: Dokumentationen riktar sig till dem som har kunskap i och ansvar för systemet, samt till drift- och supportpersonal. Den ska säkerställa drift, support och övrig hantering.",
-    "en": "{0}: The documentation is aimed at those with knowledge of and responsibility for the system, and at operations and support staff. It should ensure operations, support and other handling."
+    "sv": "{0}: Dokumentationen riktar sig till dem som har kunskap i och ansvar för systemet, samt till drift- och supportpersonal. Den används för drift, support och övrig hantering.",
+    "en": "{0}: The documentation is aimed at those with knowledge of and responsibility for the system, and at operations and support staff. It is used for operations, support and other handling."
   },
   "CH1_1_b1": {
     "sv": "Leverantören bidrar med delar gällande systemet.",
@@ -213,8 +213,8 @@
     "en": "{0} operations contributes the infrastructure parts."
   },
   "CH2_1_body": {
-    "sv": "För kundens alla system ska en utsedd systemansvarig finnas.",
-    "en": "A designated system owner must exist for all of the customer's systems."
+    "sv": "Systemansvarig för systemet anges nedan.",
+    "en": "The system owner for the system is given below."
   },
   "Exp_Users": {
     "sv": "Användare är identiteterna i katalogen (medlemmar och gäster) och utgör grunden för åtkomst till resurser.",
@@ -297,8 +297,8 @@
     "en": "Document maintenance"
   },
   "S1_1_body": {
-    "sv": "Systemansvarig ansvarar för att detta dokument är aktuellt och relevant. En årlig översyn ska utföras.",
-    "en": "The system owner is responsible for keeping this document current and relevant. An annual review should be performed."
+    "sv": "Systemansvarig ansvarar för att detta dokument är aktuellt och relevant.",
+    "en": "The system owner is responsible for keeping this document current and relevant."
   },
   "S1_2": {
     "sv": "Versionshantering",
@@ -525,8 +525,8 @@
     "en": "Utilisation % by SKU"
   },
   "Lic_util_p1": {
-    "sv": "Tabellen nedan visar hur varje köpt licenstyp används: köpta enheter, tilldelade enheter, lediga enheter och nyttjandegrad. Produkter med 10 % eller färre lediga enheter är markerade Kritisk, 11–30 % lediga Bevaka, i KPI-arbetsboken och SVG-kartan.",
-    "en": "The table below shows how each purchased licence type is used: purchased units, assigned units, free units and utilisation. Products with 10 % or fewer free units are marked Critical, and 11–30 % free Watch, in the KPI workbook and the SVG map."
+    "sv": "Tabellen nedan visar hur varje köpt licenstyp används: köpta enheter, tilldelade enheter, lediga enheter och nyttjandegrad. Status är prenumerationens status hos Microsoft.",
+    "en": "The table below shows how each purchased licence type is used: purchased units, assigned units, free units and utilisation. Status is the subscription status at Microsoft."
   },
   "Lic_util_p2": {
     "sv": "Tabellen är sorterad efter nyttjandegrad. Gratis- och testlicenser redovisas separat i KPI-arbetsboken, flik 01 Licences.",
@@ -589,8 +589,8 @@
     "en": "Dynamic vs static groups"
   },
   "Grp_dyn_p": {
-    "sv": "Nästan alla grupper har statiskt medlemskap, medan endast en liten andel är dynamic. Ökad användning av dynamic groups kan minska manuellt underhåll för grupper som följer tydliga attribut, men förutsätter licensiering och genomtänkta regler.",
-    "en": "Almost all groups have static membership, while only a small share are dynamic. Increased use of dynamic groups can reduce manual maintenance for groups that follow clear attributes, but requires licensing and well-considered rules."
+    "sv": "Grupper har antingen tilldelat (statiskt) eller dynamiskt medlemskap. En dynamisk grupp får sina medlemmar från en regel på användarnas eller enheternas attribut. Antalet grupper av varje typ finns i KPI-arbetsboken, flik 05 Groups.",
+    "en": "Groups have either assigned (static) or dynamic membership. A dynamic group gets its members from a rule on user or device attributes. The number of groups of each type is in the KPI workbook, sheet 05 Groups."
   },
   "Grp_owner_h": {
     "sv": "Groups per owner (top 10)",
@@ -617,8 +617,8 @@
     "en": "The permission model comprises a number of distinct roles with role assignments, some of which are classed as privileged. The distribution per role, per principal type and per activation state is shown below."
   },
   "App_kpiRisk": {
-    "sv": "I KPI-arbetsboken, flik 07 App registrations, har varje riskflagga en egen kolumn som kan filtreras och räknas.",
-    "en": "In the KPI workbook, sheet 07 App registrations, every risk flag has its own column that can be filtered and counted."
+    "sv": "I KPI-arbetsboken, flik 07 App registrations, har varje egenskap en egen kolumn som kan filtreras och räknas.",
+    "en": "In the KPI workbook, sheet 07 App registrations, every property has its own column that can be filtered and counted."
   },
   "Cover_Eyebrow": {
     "sv": "Systemdokumentation",
@@ -747,5 +747,9 @@
   "Sum_F_Lic": {
     "sv": "Köpta licenstyper",
     "en": "Purchased licence types"
+  },
+  "Cover_Info": {
+    "sv": "Dokumentinformation",
+    "en": "Document information"
   }
 }

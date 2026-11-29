@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function ConvertTo-ExcelColumnLetter {
+﻿function ConvertTo-ExcelColumnLetter {
     <# 1 -> A, 28 -> AB. Used to place KPI cards and chart source tables. #>
     param([Parameter(Mandatory)][int]$Index)
     $s = ''

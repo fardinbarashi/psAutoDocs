@@ -1,8 +1,7 @@
-﻿# Autodoc v1.0
-function Export-TenantPolicies {
+﻿function Export-TenantPolicies {
     <#
-        Tenant-wide settings and per-user facts the "Entra ID recommendations"
-        checks need. Read-only (GET only). Writes three datasets:
+        Tenant-wide settings and per-user facts for the documentation.
+        Read-only (GET only). Writes three datasets:
 
           TenantPolicies           one JSON object with every setting below
                                    (CSV / Excel: one row per setting)

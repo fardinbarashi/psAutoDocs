@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Write-SvgReadme {
+﻿function Write-SvgReadme {
     <#
         Writes a README.md into the SVG output folder describing each generated
         SVG map and what it contains. Called by the SVG report step so a fresh
@@ -16,8 +15,7 @@ This folder contains the SVG maps generated from the Microsoft Entra ID export
 picture - open it in a web browser. Every map has the same layout: a navy
 header with the tenant, the figures, and the data source in the footer.
 
-The maps describe the current state only. Suggestions and recommendations are
-in the separate Rekommendation files (`../recommendations`).
+The maps describe the current state only.
 
 Filenames end with a timestamp (yyyy-MM-dd_HH.mm.ss) so re-runs never overwrite
 earlier output. A PDF copy of every map is written to the `../pdf` folder.
@@ -36,8 +34,8 @@ earlier output. A PDF copy of every map is written to the `../pdf` folder.
   sign-in names by domain. Source: `UserInformation`, `UserSignInActivity`,
   `UserRegistrationDetails`.
 - **Licenses (SKUs)** - purchased products by utilisation with the product name
-  and SKU code, free units and a status (Critical = 10% or fewer free, Watch =
-  11-30% free, OK = more), then free and trial products. Source:
+  and SKU code, free units and the share of free units, then free and trial
+  products. Source:
   `LicensesInformation` and Microsoft's licensing reference CSV in the cache.
 - **Organization Department Officelocation chart** - members per department
   (rows) and office (columns) as a heat map with totals. Source: `UserInformation`.
@@ -66,7 +64,7 @@ earlier output. A PDF copy of every map is written to the `../pdf` folder.
 - **Password reset (SSPR)** - who can reset, methods, administrator policy and
   registration. Source: `PasswordReset`, `UserRegistrationDetails`.
 - **Service limits** - current counts against the documented Microsoft Entra
-  limits (60% plan ahead, 85% act now). Source: several JSON files +
+  limits, with the share used. Source: several JSON files +
   `Config/EntraServiceLimits.json`.
 
 '@

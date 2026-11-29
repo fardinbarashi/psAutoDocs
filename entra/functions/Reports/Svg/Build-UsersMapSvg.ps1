@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-UsersMapSvg {
+﻿function Build-UsersMapSvg {
     <#
         Users: types and status, last interactive sign-in, authentication
         methods besides password, the most common job titles and the UPN

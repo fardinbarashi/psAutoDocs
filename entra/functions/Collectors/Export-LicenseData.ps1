@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Export-LicenseData {
+﻿function Export-LicenseData {
     <#
         Section 1.2.2 - Subscribed SKUs / license inventory.
         Requires Organization.Read.All.

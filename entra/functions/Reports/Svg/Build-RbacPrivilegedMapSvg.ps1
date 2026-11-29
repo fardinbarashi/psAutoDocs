@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-RbacPrivilegedMapSvg {
+﻿function Build-RbacPrivilegedMapSvg {
     <#
         Privileged access: the privileged directory roles in use and who holds
         them (user, group or app), active or eligible. Replaces the roles x

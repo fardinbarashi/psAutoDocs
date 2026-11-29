@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-AdFacts {
+﻿function Get-AdFacts {
     <#
         Reads an export once and returns the figures the maps, the Excel
         dashboard and the Word summary share, so every output shows the same
@@ -237,7 +236,7 @@ function Get-AdFacts {
     $fA = $null
     $apps = & $load 'AppRegEnterpriseApps'
     if ($apps.Count) {
-        $exp = @(); $soon = @(); $high = 0; $noOwn = 0; $multi = 0; $pub = 0; $graph = 0; $sec = 0; $cert = 0; $both = 0; $noCred = 0
+        $exp = @(); $soon = @(); $noOwn = 0; $multi = 0; $pub = 0; $graph = 0; $sec = 0; $cert = 0; $both = 0; $noCred = 0
         foreach ($a in $apps) {
             $owned = (& $s $a 'OwnerInfo') -notmatch 'Missing|^None$|^$'
             if (-not $owned) { $noOwn++ }
@@ -246,8 +245,6 @@ function Get-AdFacts {
             if (& $isYes $a.UsesGraphPermissions) { $graph++ }
             $hs = & $isYes $a.HasSecrets; $hc = & $isYes $a.HasCertificates
             if ($hs) { $sec++ }; if ($hc) { $cert++ }; if ($hs -and $hc) { $both++ }; if (-not $hs -and -not $hc) { $noCred++ }
-            $risk = try { (Get-AppRiskFinding -App $a).Risk } catch { '' }
-            if ($risk -eq 'High') { $high++ }
             $near = & $parseDate $(if ((& $s $a 'NearestCredentialExpiry') -match '^\d') { $a.NearestCredentialExpiry } elseif ($hs) { $a.NearestSecretExpiry } else { $a.NearestCertificateExpiry })
             $item = [pscustomobject]@{ App = "$($a.AppName)"; Date = $(if ($near) { $near.ToString('yyyy-MM-dd') } else { '' }); When = $near; Owner = $owned; Permissions = [int]('0' + ((& $s $a 'ApiPermissionCount') -replace '\D', '')) }
             if (& $isYes $a.CredentialExpired) {
@@ -260,7 +257,7 @@ function Get-AdFacts {
         }
         $fA = [pscustomobject]@{
             Total = $apps.Count; SingleTenant = $apps.Count - $multi; MultiTenant = $multi; PublicClient = $pub; Graph = $graph
-            NoOwner = $noOwn; HighRisk = $high; Secrets = $sec; Certificates = $cert; Both = $both; NoCredentials = $noCred
+            NoOwner = $noOwn; Secrets = $sec; Certificates = $cert; Both = $both; NoCredentials = $noCred
             Expired = @($exp | Sort-Object When); ExpiresSoon = @($soon | Sort-Object When)
         }
     }

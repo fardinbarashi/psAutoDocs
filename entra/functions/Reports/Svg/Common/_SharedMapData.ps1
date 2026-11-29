@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-# ---------------------------------------------------------------------------
+﻿# ---------------------------------------------------------------------------
 # Shared DATA for the maps. These only read and shape the exported
 # data - they do NOT build any drawing model. Each SVG map builder makes its
 # own shapes from this data, so a change to one map never affects another.
@@ -254,7 +253,7 @@ function Get-AppRegMapData {
     <#
         Reads the AppRegEnterpriseApps export and shapes each app registration for
         the map: name, owner, SignInAudience (used for banding), credential health
-        (expired / expiring / healthy), API-permission count, public-client flag
+        (expired / expiring / valid), API-permission count, public-client flag
         and last sign-in. Same file also feeds the enterprise-apps map.
     #>
     param([Parameter(Mandatory)][string]$SourceFolder)
@@ -266,7 +265,7 @@ function Get-AppRegMapData {
     $nodes = foreach ($a in $apps) {
         $expired  = ("$($a.CredentialExpired)".Trim() -eq 'Yes')
         $expiring = ("$($a.CredentialExpiresWithin30Days)".Trim() -eq 'Yes')
-        $health   = if ($expired) { 'expired' } elseif ($expiring) { 'expiring' } else { 'healthy' }
+        $health   = if ($expired) { 'expired' } elseif ($expiring) { 'expiring' } else { 'valid' }
         $apiCount = 0; [void][int]::TryParse("$($a.ApiPermissionCount)".Trim(), [ref]$apiCount)
         [pscustomobject]@{
             Name          = [string]$a.AppName

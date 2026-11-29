@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Connect-EntraGraph {
+﻿function Connect-EntraGraph {
     <#
         Connects to Microsoft Graph with the given scopes and checks that the
         connection works before anything is collected:

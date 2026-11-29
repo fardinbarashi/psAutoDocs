@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-EntraWordReport {
+﻿function Build-EntraWordReport {
     <#
         Builds a Word system-documentation report (.docx) from an export, in pure
         PowerShell - it writes the Office Open XML parts and zips them, so it needs
@@ -217,7 +216,7 @@ function Build-EntraWordReport {
 
     # cover
     $cLogo = LogoDrawing $consultantLogo 1.6
-    $kLogo = LogoDrawing $customerLogo 2.0
+    $kLogo = LogoDrawing $customerLogo 2.6
     $brief = @()
     if ($af.Users) { $brief += @{ V = (Num $af.Users.Total); L = (T 'Brief_Users') } }
     if ($af.Groups) { $brief += @{ V = (Num $af.Groups.Total); L = (T 'Brief_Groups') } }
@@ -233,7 +232,7 @@ function Build-EntraWordReport {
     )
     [void]$sb.Append((New-AdWordCover -Eyebrow (T 'Cover_Eyebrow') -Accent '0F6CBD' -Title $tName -Sub1 'Microsoft Entra ID' -Sub2 (T 'Cover_Sub') `
         -Meta $meta -BriefTitle (T 'Cover_Brief') -Brief $brief -ConsultantDrawing $cLogo -ConsultantText "[$("$consultant".Trim('[', ']')) logo]" `
-        -CustomerDrawing $kLogo -CustomerText (T 'Cover_CustomerLogo') -FootLines @("$docId · $tName", "Version $version · $today")))
+        -CustomerDrawing $kLogo -CustomerText (T 'Cover_CustomerLogo') -DocTitle "$(T 'Cover_Eyebrow') Microsoft Entra ID" -Date $today -InfoTitle (T 'Cover_Info')))
 
     # table of contents (populated when the field is updated in Word)
     [void]$sb.Append((Par -Text (T 'TOC_Title') -Style 'TOCHeading'))
@@ -248,8 +247,8 @@ function Build-EntraWordReport {
     }
     $tiles = @()
     if ($af.Users) { $tiles += @{ L = (T 'Sum_K_Users'); V = (Num $af.Users.Total); S = ((T 'Sum_K_UsersSub') -f (Pct (100 * $af.Users.Enabled / [math]::Max(1, $af.Users.Total)))) } }
-    if ($af.Users -and $af.Users.HasRegistration -and $af.Users.Members) { $mp = 100 * $af.Users.Mfa / $af.Users.Members; $tiles += @{ L = (T 'Sum_K_Mfa'); V = (Pct ([math]::Round($mp))); S = ((T 'Sum_K_Of') -f (Num $af.Users.Mfa), (Num $af.Users.Members)); C = $(if ($mp -lt 50) { 'A4262C' } elseif ($mp -lt 80) { 'D9822B' } else { '1E7F4F' }) } }
-    if ($af.Licences -and $af.Licences.Units) { $lp = 100 * $af.Licences.Used / $af.Licences.Units; $tiles += @{ L = (T 'Sum_K_Lic'); V = (Pct ([math]::Round($lp))); S = ((T 'Sum_K_Of') -f (Num $af.Licences.Used), (Num $af.Licences.Units)); C = $(if ($lp -ge 90) { 'A4262C' } elseif ($lp -ge 70) { 'D9822B' } else { '0F6CBD' }) } }
+    if ($af.Users -and $af.Users.HasRegistration -and $af.Users.Members) { $mp = 100 * $af.Users.Mfa / $af.Users.Members; $tiles += @{ L = (T 'Sum_K_Mfa'); V = (Pct ([math]::Round($mp))); S = ((T 'Sum_K_Of') -f (Num $af.Users.Mfa), (Num $af.Users.Members)) } }
+    if ($af.Licences -and $af.Licences.Units) { $lp = 100 * $af.Licences.Used / $af.Licences.Units; $tiles += @{ L = (T 'Sum_K_Lic'); V = (Pct ([math]::Round($lp))); S = ((T 'Sum_K_Of') -f (Num $af.Licences.Used), (Num $af.Licences.Units)) } }
     if ($tiles.Count) { [void]$sb.Append((New-AdWordTiles -Tiles $tiles)); [void]$sb.Append((Par '')) }
     $facts = @()
     $facts += , @((T 'Sum_F_Devices'), (NumOr $af.Tenant.Devices))
@@ -645,7 +644,7 @@ function Build-EntraWordReport {
     [void]$sb.Append((H1 (T 'CH18')))
     [void]$sb.Append((Manual))
 
-    $sectPr = "<w:sectPr><w:footerReference w:type='default' r:id='rId3'/><w:pgSz w:w='11906' w:h='16838'/><w:pgMar w:top='1417' w:right='1417' w:bottom='1417' w:left='1417' w:header='708' w:footer='708' w:gutter='0'/></w:sectPr>"
+    $sectPr = "<w:sectPr><w:footerReference w:type='default' r:id='rId3'/><w:pgSz w:w='11906' w:h='16838'/><w:pgMar w:top='1417' w:right='1417' w:bottom='1417' w:left='1417' w:header='708' w:footer='708' w:gutter='0'/><w:titlePg/></w:sectPr>"
     $bodyXml = $sb.ToString() + $sectPr
 
     # ---- fixed parts ----
@@ -664,7 +663,7 @@ function Build-EntraWordReport {
     $ftrVal = '<w:tr>' + (FtrCell $fw[0] $author $false) + (FtrCell $fw[1] $docId $false) + (FtrCell $fw[2] $today $false) + (FtrCell $fw[3] $version $false) + $sidaCell + '</w:tr>'
     $ftrGrid = ($fw | ForEach-Object { "<w:gridCol w:w='$_'/>" }) -join ''
     $restW = $fw[1] + $fw[2] + $fw[3] + $fw[4]
-    $ftrClass = '<w:tr>' + (FtrCell $fw[0] 'Informationsklass' $true) + "<w:tc><w:tcPr><w:tcW w:w='$restW' w:type='dxa'/><w:gridSpan w:val='4'/></w:tcPr><w:p><w:pPr><w:spacing w:after='0'/></w:pPr></w:p></w:tc>" + '</w:tr>'
+    $ftrClass = '<w:tr>' + (FtrCell $fw[0] (T 'Cover_Class') $true) + "<w:tc><w:tcPr><w:tcW w:w='$restW' w:type='dxa'/><w:gridSpan w:val='4'/></w:tcPr><w:p><w:pPr><w:spacing w:after='0'/></w:pPr></w:p></w:tc>" + '</w:tr>'
     $footerTbl = "<w:tbl><w:tblPr><w:tblW w:w='$(($fw|Measure-Object -Sum).Sum)' w:type='dxa'/><w:tblBorders><w:top w:val='single' w:sz='4' w:color='BFBFBF'/><w:bottom w:val='single' w:sz='4' w:color='BFBFBF'/><w:insideH w:val='single' w:sz='4' w:color='BFBFBF'/><w:insideV w:val='single' w:sz='4' w:color='BFBFBF'/></w:tblBorders></w:tblPr><w:tblGrid>$ftrGrid</w:tblGrid>$ftrHead$ftrVal$ftrClass</w:tbl>"
     $footerXml = "<?xml version=`"1.0`" encoding=`"UTF-8`" standalone=`"yes`"?>`n<w:ftr xmlns:w=`"http://schemas.openxmlformats.org/wordprocessingml/2006/main`" xmlns:r=`"http://schemas.openxmlformats.org/officeDocument/2006/relationships`">$footerTbl</w:ftr>"
 

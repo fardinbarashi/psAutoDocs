@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-PasswordResetMapSvg {
+﻿function Build-PasswordResetMapSvg {
     <#
         Self-service password reset: who can reset, with which methods, the
         administrator policy and how many members have registered.

@@ -291,6 +291,9 @@
                     <Border x:Name="NavEntra" Tag="Entra" Style="{StaticResource NavItem}">
                         <StackPanel Orientation="Horizontal"><Path Style="{StaticResource NavIcon}" Data="M10,2 L17,6 L17,14 L10,18 L3,14 L3,6 Z"/><TextBlock Text="Entra ID" Style="{StaticResource NavLabel}"/></StackPanel>
                     </Border>
+                    <Border x:Name="NavOnPrem" Tag="OnPrem" Style="{StaticResource NavItem}">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource NavIcon}" Data="M4,3 L16,3 L16,8 L4,8 Z M4,12 L16,12 L16,17 L4,17 Z M7,5.5 L8,5.5 M7,14.5 L8,14.5"/><TextBlock Text="On-premises" Style="{StaticResource NavLabel}"/></StackPanel>
+                    </Border>
                     <Border Height="2" Background="#E8A33D" CornerRadius="1" Margin="14,10,14,0"/>
                     <StackPanel Orientation="Horizontal" Margin="16,8,16,4">
                         <Path Data="M5,2 L12,2 L16,6 L16,18 L5,18 Z M12,2 L12,6 L16,6 M8,10 L13,10 M8,13 L13,13" Stroke="#F2C27A" StrokeThickness="1.4" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -431,52 +434,66 @@
                 <!-- ===== Entra ID: generate documents ===== -->
                 <ScrollViewer x:Name="PageEntraGenerate" VerticalScrollBarVisibility="Auto" Margin="0,0,14,0" Visibility="Collapsed">
                     <StackPanel>
+                        <Border Style="{StaticResource Card}" Padding="6" Margin="0,0,0,14">
+                            <UniformGrid Columns="2">
+                                <Button x:Name="GenSecEntra" Content="Entra ID and Microsoft 365" Style="{StaticResource PrimaryButton}" Margin="0,0,6,0"
+                                        ToolTip="Documents from an Entra ID export (Entra\files\exports)"/>
+                                <Button x:Name="GenSecOnPrem" Content="On-premises" Style="{StaticResource SecondaryButton}"
+                                        ToolTip="Documents from an on-premises export (OnPrem\files\exports), one set per area"/>
+                            </UniformGrid>
+                        </Border>
                         <TextBlock Text="What should be created?" Style="{StaticResource CardTitle}"/>
-                        <UniformGrid Columns="3" Margin="0,0,-12,2">
+                        <UniformGrid Columns="2" Margin="0,0,-12,2">
                             <CheckBox x:Name="DocExcel" Style="{StaticResource Tile}" IsChecked="True">
                                 <StackPanel Margin="0,0,24,0">
                                     <Border Width="30" Height="30" CornerRadius="7" Background="#1E7F4F" HorizontalAlignment="Left"/>
                                     <TextBlock Text="KPI workbook" FontWeight="SemiBold" Margin="0,10,0,2"/>
-                                    <TextBlock Text="Excel · dashboard and sheets 01-10" Style="{StaticResource Hint}"/>
+                                    <TextBlock x:Name="TileExcelHint" Text="Excel · dashboard and sheets 01-10" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
                             <CheckBox x:Name="DocSvg" Style="{StaticResource Tile}" IsChecked="True">
                                 <StackPanel Margin="0,0,24,0">
                                     <Border Width="30" Height="30" CornerRadius="7" Background="#0F6CBD" HorizontalAlignment="Left"/>
                                     <TextBlock Text="SVG maps" FontWeight="SemiBold" Margin="0,10,0,2"/>
-                                    <TextBlock Text="17 maps with PDF copies" Style="{StaticResource Hint}"/>
+                                    <TextBlock x:Name="TileSvgHint" Text="17 maps with PDF copies" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
                             <CheckBox x:Name="DocHtml" Style="{StaticResource Tile}">
                                 <StackPanel Margin="0,0,24,0">
                                     <Border Width="30" Height="30" CornerRadius="7" Background="#5A3C9A" HorizontalAlignment="Left"/>
                                     <TextBlock Text="HTML report" FontWeight="SemiBold" Margin="0,10,0,2"/>
-                                    <TextBlock Text="One file with every map" Style="{StaticResource Hint}"/>
+                                    <TextBlock x:Name="TileHtmlHint" Text="One file with every map" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
                             <CheckBox x:Name="DocWord" Style="{StaticResource Tile}" IsChecked="True">
                                 <StackPanel Margin="0,0,24,0">
                                     <Border Width="30" Height="30" CornerRadius="7" Background="#0B3D6E" HorizontalAlignment="Left"/>
                                     <TextBlock Text="Word system documentation" FontWeight="SemiBold" Margin="0,10,0,2" TextWrapping="Wrap"/>
-                                    <TextBlock Text="Cover, summary and chapters" Style="{StaticResource Hint}"/>
-                                </StackPanel>
-                            </CheckBox>
-                            <CheckBox x:Name="DocRecommendations" Style="{StaticResource Tile}" IsChecked="True">
-                                <StackPanel Margin="0,0,24,0">
-                                    <Border Width="30" Height="30" CornerRadius="7" Background="#D9822B" HorizontalAlignment="Left"/>
-                                    <TextBlock Text="Recommendation" FontWeight="SemiBold" Margin="0,10,0,2"/>
-                                    <TextBlock Text="Word and Excel with follow-up columns" Style="{StaticResource Hint}"/>
+                                    <TextBlock x:Name="TileWordHint" Text="Cover, summary and chapters, with a PDF copy" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </CheckBox>
                         </UniformGrid>
 
+                        <Border x:Name="GenAreaCard" Style="{StaticResource Card}" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="Area" Style="{StaticResource CardTitle}"/>
+                                <WrapPanel>
+                                    <CheckBox x:Name="GenAreaAD" Content="Active Directory" IsChecked="True" Margin="0,0,28,6"/>
+                                    <CheckBox x:Name="GenAreaServers" Content="Servers (Windows, DHCP, DNS, AD FS, IIS, WAP)" IsChecked="True" Margin="0,0,28,6"/>
+                                    <CheckBox x:Name="GenAreaSharePoint" Content="SharePoint Server" IsChecked="True" Margin="0,0,28,6"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="GenAreaHint" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
-                                <TextBlock Text="Word settings" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Text="Language and Word settings" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,8" Text="The language applies to every document: Word, Excel, the maps and HTML."/>
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                    <TextBlock Text="Language" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Language" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" ToolTip="The language of every document: Word, Excel, maps (SVG and PDF) and HTML"/>
                                     <ComboBox x:Name="WordLanguage" Grid.Column="1" Width="120" HorizontalAlignment="Left" Margin="0,0,0,10"/>
                                     <TextBlock Grid.Row="1" Text="Company logo" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
                                     <TextBox x:Name="WordCompanyLogo" Grid.Row="1" Grid.Column="1" Margin="0,0,8,10" ToolTip="Optional - shown on the cover"/>
@@ -514,6 +531,114 @@
                                 <TextBlock x:Name="PsHint" Style="{StaticResource Hint}" FontSize="12" Margin="0,2,0,10"/>
                                 <Button x:Name="BtnPsUpdate" Content="Install / update PowerShell 7" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" MinWidth="220"/>
                             </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button x:Name="BtnModCheck" DockPanel.Dock="Right" Content="Check again" Style="{StaticResource LinkButton}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="PowerShell modules" Style="{StaticResource CardTitle}" FontSize="15" Margin="0"/>
+                                </DockPanel>
+                                <TextBlock x:Name="ModSummary" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <StackPanel x:Name="ToolModules" Margin="0,0,0,10"/>
+                                <TextBlock Style="{StaticResource Hint}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"
+                                           Text="Installs what is missing on this computer: Microsoft Graph and ImportExcel from the PowerShell Gallery (for your user), and the RSAT Active Directory module (needs PowerShell started as administrator). The DHCP, DNS, AD FS, WAP, IIS and SharePoint modules come with their roles and are read on those servers."/>
+                                <Button x:Name="BtnModInstall" Content="Install missing modules" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" MinWidth="220"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== On-premises: download data ===== -->
+                <ScrollViewer x:Name="PageOnPrem" VerticalScrollBarVisibility="Auto" Margin="0,0,14,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="Reads Active Directory, Windows servers, DHCP, DNS, AD FS, IIS, Web Application Proxy and SharePoint Server with read-only cmdlets. The documents are built under Generate documents › On-premises." Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="2,0,0,12"/>
+                        <UniformGrid Columns="2" Margin="0,0,-12,2">
+                            <CheckBox x:Name="OnPremAD" Style="{StaticResource Tile}" IsChecked="True">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Active Directory" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Forest, domains, domain controllers, sites with subnets and site links, trusts, OUs, users, computers, groups, privileged groups, password policies, Group Policy, managed service accounts, DNS zones" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="OnPremServer" Style="{StaticResource Tile}" IsChecked="True">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Windows servers" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Operating system, hardware, disks, network, roles and features, services, updates, shares, local administrators, installed programs" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="OnPremDhcp" Style="{StaticResource Tile}">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="DHCP" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Authorization in AD, IPv4 and IPv6 scopes with ranges, exclusions, lease time and use, reservations, router / DNS / domain options, failover, audit log, conflict detection, dynamic DNS updates" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="OnPremDns" Style="{StaticResource Tile}">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="DNS" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Zones with type, AD integration, replication scope and dynamic updates, aging and scavenging, forwarders and conditional forwarders, recursion, DNSSEC, the query block list" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="OnPremAdfs" Style="{StaticResource Tile}">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="AD FS" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Federation service, farm servers, certificates, relying party and claims provider trusts, enabled endpoints" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="OnPremIis" Style="{StaticResource Tile}">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="IIS" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Sites, bindings and certificates, applications and virtual directories, application pools" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="OnPremWap" Style="{StaticResource Tile}">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Web Application Proxy" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                    <TextBlock Text="AD FS address, connected servers, published applications with URLs, pre-authentication and certificates" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="OnPremSharePoint" Style="{StaticResource Tile}">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="SharePoint Server" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                                    <TextBlock Text="Farm, servers, web applications, alternate access mappings, content databases, site collections, service applications, solutions, managed accounts" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </CheckBox>
+                        </UniformGrid>
+                        <Border Style="{StaticResource Card}">
+                            <Expander IsExpanded="False">
+                                <Expander.Header><TextBlock Text="Where to read · empty fields mean this computer" Style="{StaticResource CardTitle}" Margin="0"/></Expander.Header>
+                                <StackPanel Margin="0,10,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <TextBlock Text="Domain or domain controller" VerticalAlignment="Center" Margin="0,0,8,10" TextWrapping="Wrap"/>
+                                    <TextBox x:Name="OnPremAdServer" Grid.Column="1" Margin="0,0,0,10" ToolTip="Empty: the domain of this computer"/>
+                                    <TextBlock Grid.Row="1" Text="Windows servers" VerticalAlignment="Center" Margin="0,0,8,10"/>
+                                    <TextBox x:Name="OnPremServers" Grid.Row="1" Grid.Column="1" Margin="0,0,0,10" ToolTip="Server names separated by commas. Empty: this computer"/>
+                                    <TextBlock Grid.Row="2" Text="DHCP servers" VerticalAlignment="Center" Margin="0,0,8,10"/>
+                                    <TextBox x:Name="OnPremDhcpServers" Grid.Row="2" Grid.Column="1" Margin="0,0,0,10" ToolTip="DHCP server names separated by commas. Empty: this computer"/>
+                                    <TextBlock Grid.Row="3" Text="DNS servers" VerticalAlignment="Center" Margin="0,0,8,10"/>
+                                    <TextBox x:Name="OnPremDnsServers" Grid.Row="3" Grid.Column="1" Margin="0,0,0,10" ToolTip="DNS server names separated by commas, often the domain controllers. Empty: this computer"/>
+                                    <TextBlock Grid.Row="4" Text="AD FS servers" VerticalAlignment="Center" Margin="0,0,8,10"/>
+                                    <TextBox x:Name="OnPremAdfsServers" Grid.Row="4" Grid.Column="1" Margin="0,0,0,10" ToolTip="AD FS server names separated by commas. Empty: this computer"/>
+                                    <TextBlock Grid.Row="5" Text="IIS servers" VerticalAlignment="Center" Margin="0,0,8,10"/>
+                                    <TextBox x:Name="OnPremIisServers" Grid.Row="5" Grid.Column="1" Margin="0,0,0,10" ToolTip="IIS server names separated by commas. Empty: this computer"/>
+                                    <TextBlock Grid.Row="6" Text="WAP servers" VerticalAlignment="Center" Margin="0,0,8,10"/>
+                                    <TextBox x:Name="OnPremWapServers" Grid.Row="6" Grid.Column="1" Margin="0,0,0,10" ToolTip="Web Application Proxy server names separated by commas. Empty: this computer"/>
+                                    <TextBlock Grid.Row="7" Text="SharePoint server" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="OnPremSharePointServer" Grid.Row="7" Grid.Column="1" ToolTip="One server in the SharePoint farm. Empty: this computer"/>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,10,0,0"
+                                           Text="Empty fields mean this computer. Separate several names with commas. Other servers are read with PowerShell remoting (WinRM) using the account that runs Autodoc."/>
+                                </StackPanel>
+                            </Expander>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <Expander IsExpanded="False">
+                                <Expander.Header><TextBlock Text="Requirements and result" Style="{StaticResource CardTitle}" Margin="0"/></Expander.Header>
+                                <StackPanel Margin="0,10,0,0">
+                                <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="Active Directory: the ActiveDirectory module (RSAT, can be installed under Tools) and an account that can read the directory. DHCP and DNS: run on the server or name it above; the DhcpServer and DnsServer modules come with the roles. AD FS and WAP: run on the server or name it above; the modules come with the roles. IIS: read from applicationHost.config. SharePoint Server: an account with the Shell Admin role; site collections need the content databases, so run it on the SharePoint server itself or use CredSSP. Remote servers: WinRM and an account that is an administrator there."/>
+                                <TextBlock x:Name="OnPremResult" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Expander>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
@@ -565,6 +690,13 @@
                                 <TextBlock Text="Microsoft Graph permissions (read-only)" Style="{StaticResource CardTitle}"/>
                                 <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8" Text="Asked for at sign-in. Listed in Entra\Config\Settings.psd1."/>
                                 <WrapPanel x:Name="SetScopes"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="PowerShell modules" Style="{StaticResource CardTitle}"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,4" TextWrapping="Wrap" Text="Every module Autodoc uses, what it is used for and where it comes from. Microsoft Graph and ImportExcel are listed in Entra\Config\Settings.psd1. Install the missing ones under Tools."/>
+                                <StackPanel x:Name="SetModules"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Card}">

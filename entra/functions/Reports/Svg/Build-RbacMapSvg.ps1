@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-RbacMapSvg {
+﻿function Build-RbacMapSvg {
     <#
         Directory roles by category. Each role shows a PRIV or READ tag, one
         dot per assignment (filled = active, ring = eligible through PIM) and

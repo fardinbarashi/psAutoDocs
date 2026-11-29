@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-OverviewMapSvg {
+﻿function Build-OverviewMapSvg {
     <#
         -Style hub   : the tenant in the middle and one card per area around it,
                        each with its Azure icon, headline number and one fact.
@@ -35,7 +34,7 @@ function Build-OverviewMapSvg {
         if ($d) { $areas += @{ T = 'Domains'; V = "$($d.Total)"; S = "$($d.Federated) federated · $($d.Managed) managed"; I = '10222-icon-service-Entra-Domain-Services'; M = 'Entra ID - Domains' } }
         if ($r) { $areas += @{ T = 'Directory roles'; V = "$($r.Roles.Count) roles"; S = "$($r.Total) assignments · $($r.Eligible) eligible"; I = '10340-icon-service-Entra-Identity-Roles-and-Administrators'; M = 'Entra ID - RBAC roles by category' } }
         if ($ca) { $areas += @{ T = 'Conditional Access'; V = "$($ca.Total) policies"; S = "$($ca.Enabled) enabled · $($ca.ReportOnly) report-only"; I = '10233-icon-service-Conditional-Access'; M = 'Entra ID - Conditional Access policies' } }
-        if ($a) { $areas += @{ T = 'App registrations'; V = (& $n $a.Total); S = "$(& $n $a.HighRisk) marked high risk"; I = '10232-icon-service-App-Registrations'; M = 'Entra ID - App registrations' } }
+        if ($a) { $areas += @{ T = 'App registrations'; V = (& $n $a.Total); S = "$(& $n $a.MultiTenant) multi-tenant"; I = '10232-icon-service-App-Registrations'; M = 'Entra ID - App registrations' } }
         if ($e) { $areas += @{ T = 'Enterprise apps'; V = (& $n $e.Total); S = "$(& $n $e.Sso) with single sign-on"; I = '10225-icon-service-Enterprise-Applications'; M = 'Entra ID - Enterprise apps' } }
         if ($f.Sspr -or ($u -and $u.HasRegistration)) {
             $sub = if ($u -and $u.Members) { "$(Format-AdPct $u.Sspr $u.Members) of members registered" } else { 'configuration' }
@@ -119,7 +118,7 @@ function Build-OverviewMapSvg {
     }
     if ($a) {
         $cols += @{ T = 'App registrations'; C = (& $n $a.Total); M = @(, @('App registrations map', 'Entra ID - App registrations'))
-            I = @(@('Multi-tenant', (& $n $a.MultiTenant)), @('Expired credentials', (& $n $a.Expired.Count)), @('Expires within 30 days', (& $n $a.ExpiresSoon.Count)), @('Without owner', (& $n $a.NoOwner)), @('Marked high risk', (& $n $a.HighRisk))) }
+            I = @(@('Multi-tenant', (& $n $a.MultiTenant)), @('Expired credentials', (& $n $a.Expired.Count)), @('Expires within 30 days', (& $n $a.ExpiresSoon.Count)), @('Without owner', (& $n $a.NoOwner)), @('Public client', (& $n $a.PublicClient))) }
     }
     if ($e) {
         $it = @(@('Single sign-on', (& $n $e.Sso)), @('Used, last 30 days', (& $n $e.Used30)), @('Disabled', (& $n $e.Disabled)), @('Assignment required', (& $n $e.AssignmentRequired)))

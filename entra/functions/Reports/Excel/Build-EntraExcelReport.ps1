@@ -1,11 +1,9 @@
-﻿# Autodoc v1.0
-function Build-EntraExcelReport {
+﻿function Build-EntraExcelReport {
     <#
         STEP 2 - Builds "KPI <date>_<time>.xlsx": a dashboard and one sheet per
         area, every list as an Excel table (filters, total rows), data bars and
         status colours instead of charts, and a link back to the dashboard on
-        every sheet. Facts only - recommendations are in the separate
-        Rekommendation workbook.
+        every sheet. Facts only.
 
         Sheets:
           Dashboard                headline figures, licence utilisation, identity and access, contents
@@ -71,19 +69,15 @@ function Build-EntraExcelReport {
     $l = $f.Licences
     if ($l) {
         $ws = $pkg.Workbook.Worksheets.Add('01 Licences')
-        Add-AdXlTitle $ws '01 Licences' (& $sheetSub 'Purchased products, assigned units and free units') -Columns 7
-        $rows = foreach ($p in $l.Products) { , @($p.Name, $p.Sku, [int]$p.Enabled, [int]$p.Consumed, [int]$p.Free, $null, $null) }
-        $tbl = Add-AdXlTable $ws 5 1 @('Product', 'SKU', 'Purchased', 'Assigned', 'Free', 'Utilisation', 'Status') @($rows) 'tblLicences' @{ 3 = '#,##0'; 4 = '#,##0'; 5 = '#,##0'; 6 = '0%' } @(3, 4, 5) 'Total' @{ 6 = 'IFERROR(SUBTOTAL(109,tblLicences[Assigned])/SUBTOTAL(109,tblLicences[Purchased]),0)' }
+        Add-AdXlTitle $ws '01 Licences' (& $sheetSub 'Purchased products, assigned units and free units') -Columns 6
+        $rows = foreach ($p in $l.Products) { , @($p.Name, $p.Sku, [int]$p.Enabled, [int]$p.Consumed, [int]$p.Free, $null) }
+        $tbl = Add-AdXlTable $ws 5 1 @('Product', 'SKU', 'Purchased', 'Assigned', 'Free', 'Utilisation') @($rows) 'tblLicences' @{ 3 = '#,##0'; 4 = '#,##0'; 5 = '#,##0'; 6 = '0%' } @(3, 4, 5) 'Total' @{ 6 = 'IFERROR(SUBTOTAL(109,tblLicences[Assigned])/SUBTOTAL(109,tblLicences[Purchased]),0)' }
         $last = 5 + @($rows).Count
         for ($r = 6; $r -le $last; $r++) {
             $ws.Cells[$r, 6].Formula = "IFERROR(D$r/C$r,0)"
-            $ws.Cells[$r, 7].Formula = "IF(C$r=0,`"No units`",IF(E$r/C$r<=0.1,`"Critical`",IF(E$r/C$r<=0.3,`"Watch`",`"OK`")))"
         }
         Add-AdXlDataBar $ws "F6:F$last"
-        Add-AdXlRule $ws "G6:G$last" '$G6="Critical"' '#A4262C' -Bold
-        Add-AdXlRule $ws "G6:G$last" '$G6="Watch"' '#9A5A12' -Bold
-        Add-AdXlRule $ws "G6:G$last" '$G6="OK"' '#1E7F4F' -Bold
-        $ws.Cells['A4'].Value = 'Status: Critical = 10% or fewer units free · Watch = 11–30% free · OK = more than 30% free. Utilisation and status are formulas.'
+        $ws.Cells['A4'].Value = 'Utilisation = assigned units / purchased units (formula).'
         Set-AdXlStyle $ws.Cells['A4'] -Color '#5B6472' -Size 9
         if ($l.FreeTrial.Count) {
             $r0 = $last + 4
@@ -91,7 +85,7 @@ function Build-EntraExcelReport {
             $fr = foreach ($p in $l.FreeTrial) { , @($p.Name, $p.Sku, [int]$p.Enabled, [int]$p.Consumed) }
             [void](Add-AdXlTable $ws ($r0 + 2) 1 @('Product', 'SKU', 'Units', 'Assigned') @($fr) 'tblFreeLicences' @{ 3 = '#,##0'; 4 = '#,##0' })
         }
-        Set-AdXlWidths $ws @(40, 28, 13, 13, 13, 14, 14)
+        Set-AdXlWidths $ws @(40, 28, 13, 13, 13, 14)
         $ws.View.FreezePanes(6, 2)
         $built.Add(@('01 Licences', 'Purchased, assigned and free units per product'))
     }
@@ -189,7 +183,7 @@ function Build-EntraExcelReport {
         Add-AdXlTitle $ws '05 Groups' (& $sheetSub "All $(Format-AdNum $g.Total) groups as one table · filters on every column") -Columns 8
         Add-AdXlKpis $ws 5 1 @(
             @{ L = 'Groups'; V = $g.Total; F = '#,##0' }, @{ L = 'Security'; V = $g.Security; F = '#,##0' }, @{ L = 'Microsoft 365'; V = $g.M365; F = '#,##0' }, @{ L = 'Dynamic'; V = $g.Dynamic; F = '#,##0' },
-            @{ L = 'Synced from AD'; V = $g.OnPrem; F = '#,##0' }, @{ L = 'Without owner'; V = $g.NoOwner; F = '#,##0'; C = '#A4262C'; VC = '#A4262C' }, @{ L = 'Empty'; V = $g.Empty; F = '#,##0'; C = '#A4262C'; VC = '#A4262C' }, @{ L = 'Role-assignable'; V = $g.RoleAssignable; F = '#,##0' }) -Span 1
+            @{ L = 'Synced from AD'; V = $g.OnPrem; F = '#,##0' }, @{ L = 'Without owner'; V = $g.NoOwner; F = '#,##0' }, @{ L = 'Empty'; V = $g.Empty; F = '#,##0' }, @{ L = 'Role-assignable'; V = $g.RoleAssignable; F = '#,##0' }) -Span 1
         # departments per group from GroupMembers
         $gDept = @{}
         foreach ($mbr in (Get-AutodocExportData -ExportFolder $SourceFolder -BaseName 'GroupMembers')) {
@@ -212,8 +206,8 @@ function Build-EntraExcelReport {
         }
         [void](Add-AdXlTable $ws 9 1 @('Group', 'Type', 'Members', 'Departments', 'Source', 'Visibility', 'Owner', 'Role-assignable', 'Description') @($gr) 'tblGroups' @{ 3 = '#,##0' })
         $last = 9 + @($gr).Count
-        Add-AdXlRule $ws "G10:G$last" '$G10="No owner"' '#A4262C' -Bold
-        Add-AdXlRule $ws "C10:C$last" '$C10=0' '#A4262C' -Bold
+        Add-AdXlRule $ws "G10:G$last" '$G10="No owner"' '#0B2545' -Bold
+        Add-AdXlRule $ws "C10:C$last" '$C10=0' '#0B2545' -Bold
         Set-AdXlWidths $ws @(36, 16, 11, 40, 16, 16, 44, 15, 50)
         $ws.View.FreezePanes(10, 2)
         $built.Add(@('05 Groups', 'Every group: type, members, departments, source, owner'))
@@ -226,7 +220,7 @@ function Build-EntraExcelReport {
     if ($ca) {
         $ws = $pkg.Workbook.Worksheets.Add('06 Conditional Access')
         Add-AdXlTitle $ws '06 Conditional Access' (& $sheetSub 'One row per policy · the detail columns are grouped and open with +') -Columns 7
-        Add-AdXlKpis $ws 5 1 @(@{ L = 'Policies'; V = $ca.Total }, @{ L = 'Enabled'; V = $ca.Enabled; C = '#1E7F4F' }, @{ L = 'Report-only'; V = $ca.ReportOnly; C = '#D9822B' }, @{ L = 'Disabled'; V = $ca.Disabled; C = '#9AA5B1' }) -Span 1
+        Add-AdXlKpis $ws 5 1 @(@{ L = 'Policies'; V = $ca.Total }, @{ L = 'Enabled'; V = $ca.Enabled }, @{ L = 'Report-only'; V = $ca.ReportOnly }, @{ L = 'Disabled'; V = $ca.Disabled }) -Span 1
         $v = { param($a, $b) $x = "$b".Trim(); if (-not $x -or $x -eq 'None') { $x = "$a".Trim() }; if ($x -eq 'None') { '' } else { $x } }
         $cr = foreach ($p in $ca.Policies) {
             $r = $p.Raw
@@ -239,8 +233,8 @@ function Build-EntraExcelReport {
         }
         [void](Add-AdXlTable $ws 9 1 @('Policy', 'State', 'Users', 'Cloud apps', 'Conditions', 'Grant / session', 'MFA', 'Include users', 'Exclude users', 'Include groups', 'Exclude groups', 'Include roles', 'Exclude roles', 'Include locations', 'Exclude locations', 'Client apps') @($cr) 'tblConditionalAccess')
         $last = 9 + @($cr).Count
-        Add-AdXlRule $ws "B10:B$last" '$B10="Enabled"' '#1E7F4F' -Bold
-        Add-AdXlRule $ws "B10:B$last" '$B10="Report-only"' '#9A5A12' -Bold
+        Add-AdXlRule $ws "B10:B$last" '$B10="Enabled"' '#0B2545' -Bold
+        Add-AdXlRule $ws "B10:B$last" '$B10="Report-only"' '#0B2545' -Bold
         Add-AdXlRule $ws "B10:B$last" '$B10="Disabled"' '#5B6472' -Bold
         Set-AdXlWidths $ws @(42, 14, 22, 26, 34, 34, 8, 30, 30, 30, 30, 30, 30, 26, 26, 22)
         for ($i = 8; $i -le 16; $i++) { $ws.Column($i).OutlineLevel = 1 }
@@ -254,37 +248,32 @@ function Build-EntraExcelReport {
     if ($apps.Count) {
         $a = $f.Apps
         $ws = $pkg.Workbook.Worksheets.Add('07 App registrations')
-        Add-AdXlTitle $ws '07 App registrations' (& $sheetSub 'One column per risk flag, so each can be filtered and counted') -Columns 12
+        Add-AdXlTitle $ws '07 App registrations' (& $sheetSub 'One column per property, so each can be filtered and counted') -Columns 11
         Add-AdXlKpis $ws 5 1 @(
-            @{ L = 'App registrations'; V = $a.Total; F = '#,##0' }, @{ L = 'Multi-tenant'; V = $a.MultiTenant; F = '#,##0' }, @{ L = 'Without owner'; V = $a.NoOwner; F = '#,##0'; C = '#A4262C'; VC = '#A4262C' },
-            @{ L = 'Expired credential'; V = $a.Expired.Count; F = '#,##0'; C = '#A4262C'; VC = '#A4262C' }, @{ L = 'Expires ≤ 30 days'; V = $a.ExpiresSoon.Count; F = '#,##0'; C = '#D9822B'; VC = '#9A5A12' }, @{ L = 'Marked high risk'; V = $a.HighRisk; F = '#,##0'; C = '#A4262C' }) -Span 2
+            @{ L = 'App registrations'; V = $a.Total; F = '#,##0' }, @{ L = 'Multi-tenant'; V = $a.MultiTenant; F = '#,##0' }, @{ L = 'Without owner'; V = $a.NoOwner; F = '#,##0' },
+            @{ L = 'Expired credential'; V = $a.Expired.Count; F = '#,##0' }, @{ L = 'Expires ≤ 30 days'; V = $a.ExpiresSoon.Count; F = '#,##0' }, @{ L = 'Public client'; V = @($apps | Where-Object { & $yes $_.PublicClient }).Count; F = '#,##0' }) -Span 2
         $flag = { param($b) if ($b) { 'Yes' } else { '' } }
         $ar = foreach ($x in ($apps | Sort-Object AppName)) {
             $owned = "$($x.OwnerInfo)" -notmatch 'Missing|^None$|^$'
             $graph = & $yes $x.UsesGraphPermissions
             $cred = (& $yes $x.HasSecrets) -or (& $yes $x.HasCertificates)
             $unused = $cred -and ("$($x.UsedWithin30Days)" -notmatch '^Yes')
-            $risk = try { Get-AppRiskFinding -App $x } catch { @{ Risk = ''; Reason = '' } }
             $flags = @((-not $owned), ((-not $owned) -and $graph), $unused, (& $yes $x.CredentialExpired), (& $yes $x.CredentialExpiresWithin30Days), (& $yes $x.PublicClient), ("$($x.SignInAudience)" -ne 'AzureADMyOrg'))
             $n = @($flags | Where-Object { $_ }).Count
-            , (@("$($x.AppName)", $(if ($owned) { 'Yes' } else { 'None' })) + @($flags | ForEach-Object { & $flag $_ }) + @($n, "$($risk.Risk)", "$($risk.Reason)", "$($x.AppId)"))
+            , (@("$($x.AppName)", $(if ($owned) { 'Yes' } else { 'None' })) + @($flags | ForEach-Object { & $flag $_ }) + @($n, "$($x.AppId)"))
         }
-        $hdr = @('App', 'Owner', 'No owner', 'No owner + Graph', 'No sign-in 30 d, has credentials', 'Expired credential', 'Expires ≤ 30 days', 'Public client', 'Multi-tenant', 'Flags', 'Risk', 'Reason', 'AppId')
+        $hdr = @('App', 'Owner', 'No owner', 'No owner + Graph', 'No sign-in 30 d, has credentials', 'Expired credential', 'Expires ≤ 30 days', 'Public client', 'Multi-tenant', 'Marked', 'AppId')
         $tbl = Add-AdXlTable $ws 9 1 $hdr @($ar) 'tblAppRegistrations' @{} @() 'Count'
         $tbl.ShowTotal = $true; $tbl.Columns[0].TotalsRowLabel = 'Count'
         for ($i = 2; $i -le 8; $i++) { $tbl.Columns[$i].TotalsRowFunction = [OfficeOpenXml.Table.RowFunctions]::Count }
         $last = 9 + @($ar).Count
-        Set-AdXlStyle $ws.Cells[($last + 1), 1, ($last + 1), 13] -Bold -Fill '#E9EDF2'
+        Set-AdXlStyle $ws.Cells[($last + 1), 1, ($last + 1), 11] -Bold -Fill '#E9EDF2'
         Set-AdXlStyle $ws.Cells[10, 3, $last, 9] -HAlign Center
-        Add-AdXlRule $ws "B10:B$last" '$B10="None"' '#A4262C' -Bold
-        Add-AdXlRule $ws "J10:J$last" '$J10>=3' '#A4262C' -Bold
-        Add-AdXlRule $ws "K10:K$last" '$K10="High"' '#FFFFFF' '#A4262C' -Bold
-        Add-AdXlRule $ws "K10:K$last" '$K10="Medium"' '#7A4A0E' '#F7E1C8' -Bold
-        Add-AdXlRule $ws "C10:I$last" 'C10="Yes"' '#7A1B21' '#FDE7E9'
-        Set-AdXlWidths $ws @(34, 9, 11, 14, 18, 14, 14, 11, 12, 8, 10, 60, 38)
-        $ws.Row(9).Height = 32; $ws.Cells[9, 1, 9, 13].Style.WrapText = $true
+        Add-AdXlRule $ws "C10:I$last" 'C10="Yes"' '#0B2545' '#E8F1FA'
+        Set-AdXlWidths $ws @(34, 9, 11, 14, 18, 14, 14, 11, 12, 9, 38)
+        $ws.Row(9).Height = 32; $ws.Cells[9, 1, 9, 11].Style.WrapText = $true
         $ws.View.FreezePanes(10, 2)
-        $built.Add(@('07 App registrations', 'Every app registration with one column per risk flag'))
+        $built.Add(@('07 App registrations', 'Every app registration with one column per property'))
     }
 
     # =========================================================
@@ -296,7 +285,7 @@ function Build-EntraExcelReport {
         Add-AdXlTitle $ws '08 Enterprise apps' (& $sheetSub "All $(Format-AdNum $e.Total) service principals · apps with single sign-on first") -Columns 9
         Add-AdXlKpis $ws 5 1 @(
             @{ L = 'Enterprise apps'; V = $e.Total; F = '#,##0' }, @{ L = 'Single sign-on'; V = $e.Sso; F = '#,##0' }, @{ L = 'Used, last 30 days'; V = $e.Used30; F = '#,##0' },
-            @{ L = 'Assignment required'; V = $e.AssignmentRequired; F = '#,##0' }, @{ L = 'Disabled'; V = $e.Disabled; F = '#,##0'; C = '#D9822B' }, @{ L = 'Without owner'; V = $e.NoOwner; F = '#,##0'; C = '#A4262C'; VC = '#A4262C' }) -Span 1
+            @{ L = 'Assignment required'; V = $e.AssignmentRequired; F = '#,##0' }, @{ L = 'Disabled'; V = $e.Disabled; F = '#,##0' }, @{ L = 'Without owner'; V = $e.NoOwner; F = '#,##0' }) -Span 1
         $er = foreach ($x in ($eapps | Sort-Object @{ e = { -not (& $yes $_.SSOConfigured) } }, AppName)) {
             $sso = if (& $yes $x.SSOConfigured) { "$($x.SSOType)" } else { 'None' }
             $last = "$($x.LastSignInDateTime)"; if ($last -match '^None') { $last = '' }
@@ -306,8 +295,8 @@ function Build-EntraExcelReport {
         }
         [void](Add-AdXlTable $ws 9 1 @('App', 'SSO type', 'Origin', 'Assignment required', 'Enabled', 'Used 30 d', 'Owner', 'Last sign-in', 'AppId') @($er) 'tblEnterpriseApps')
         $last = 9 + @($er).Count
-        Add-AdXlRule $ws "B10:B$last" '$B10="Password"' '#9A5A12' -Bold
-        Add-AdXlRule $ws "G10:G$last" '$G10="None"' '#A4262C' -Bold
+        Add-AdXlRule $ws "B10:B$last" '$B10="Password"' '#0B2545' -Bold
+        Add-AdXlRule $ws "G10:G$last" '$G10="None"' '#0B2545' -Bold
         Add-AdXlRule $ws "E10:E$last" '$E10="No"' '#5B6472'
         Set-AdXlWidths $ws @(36, 14, 22, 12, 10, 10, 10, 20, 38)
         $ws.View.FreezePanes(10, 2)
@@ -322,8 +311,8 @@ function Build-EntraExcelReport {
         $ws = $pkg.Workbook.Worksheets.Add('09 RBAC')
         Add-AdXlTitle $ws '09 RBAC' (& $sheetSub "All $($rb.Total) role assignments in one table") -Columns 9
         Add-AdXlKpis $ws 5 1 @(
-            @{ L = 'Roles in use'; V = $rb.Roles.Count }, @{ L = 'Assignments'; V = $rb.Total }, @{ L = 'Privileged'; V = $rb.Privileged.Count; C = '#A4262C' },
-            @{ L = 'Eligible (PIM)'; V = $rb.Eligible; C = '#1E7F4F' }, @{ L = 'To groups'; V = @($rb.Assignments | Where-Object Type -eq 'Group').Count; C = '#D9822B' }, @{ L = 'To apps'; V = @($rb.Assignments | Where-Object Type -eq 'ServicePrincipal').Count; C = '#D9822B' }) -Span 1
+            @{ L = 'Roles in use'; V = $rb.Roles.Count }, @{ L = 'Assignments'; V = $rb.Total }, @{ L = 'Privileged'; V = $rb.Privileged.Count },
+            @{ L = 'Eligible (PIM)'; V = $rb.Eligible }, @{ L = 'To groups'; V = @($rb.Assignments | Where-Object Type -eq 'Group').Count }, @{ L = 'To apps'; V = @($rb.Assignments | Where-Object Type -eq 'ServicePrincipal').Count }) -Span 1
         $typeName = @{ User = 'User'; Group = 'Group'; ServicePrincipal = 'App' }
         $rr = foreach ($x in ($rb.Assignments | Sort-Object @{ e = { -not $_.Privileged } }, Role, Principal)) {
             $tn = $typeName["$($x.Type)"]; if (-not $tn) { $tn = "$($x.Type)" }
@@ -331,8 +320,8 @@ function Build-EntraExcelReport {
         }
         [void](Add-AdXlTable $ws 9 1 @('Role', 'Principal', 'Type', 'Assignment', 'Privileged') @($rr) 'tblRbac')
         $last = 9 + @($rr).Count
-        Add-AdXlRule $ws "E10:E$last" '$E10="Yes"' '#A4262C' -Bold
-        Add-AdXlRule $ws "D10:D$last" '$D10="Eligible (PIM)"' '#1E7F4F' -Bold
+        Add-AdXlRule $ws "E10:E$last" '$E10="Yes"' '#0B2545' -Bold
+        Add-AdXlRule $ws "D10:D$last" '$D10="Eligible (PIM)"' '#0B2545' -Bold
         Add-AdXlSection $ws 'G8' 'Assignments per role'
         $pr = foreach ($ro in $rb.Roles) { , @($ro.Role, [int]($ro.Active + $ro.Eligible), [int]$ro.Eligible) }
         [void](Add-AdXlTable $ws 9 7 @('Role', 'Assignments', 'Eligible') @($pr) 'tblRbacPerRole' @{} @(2, 3))
@@ -348,25 +337,21 @@ function Build-EntraExcelReport {
     $lim = @($f.Limits | Sort-Object { - [double]$_.PercentUsed })
     if ($lim.Count) {
         $ws = $pkg.Workbook.Worksheets.Add('10 Limits')
-        Add-AdXlTitle $ws '10 Limits' (& $sheetSub 'Microsoft Entra service limits against this export · limits from Microsoft Learn via Config\EntraServiceLimits.json') -Columns 8
+        Add-AdXlTitle $ws '10 Limits' (& $sheetSub 'Microsoft Entra service limits against this export · limits from Microsoft Learn via Config\EntraServiceLimits.json') -Columns 7
         $top = [double]$lim[0].PercentUsed
         Add-AdXlKpis $ws 5 1 @(
             @{ L = 'Limits tracked'; V = $lim.Count }, @{ L = 'Highest usage'; V = $top / 100; F = '0.0%' },
-            @{ L = 'At 60% or more'; V = @($lim | Where-Object { [double]$_.PercentUsed -ge 60 }).Count; C = '#D9822B' }, @{ L = 'At 85% or more'; V = @($lim | Where-Object { [double]$_.PercentUsed -ge 85 }).Count; C = '#A4262C' }) -Span 1
+            @{ L = 'At 60% or more'; V = @($lim | Where-Object { [double]$_.PercentUsed -ge 60 }).Count }, @{ L = 'At 85% or more'; V = @($lim | Where-Object { [double]$_.PercentUsed -ge 85 }).Count }) -Span 1
         $lr = foreach ($x in $lim) {
             $p = [double]$x.PercentUsed
-            $st = if ($p -gt 100) { 'Over the limit' } elseif ($p -ge 85) { 'Act now' } elseif ($p -ge 60) { 'Plan ahead' } else { 'OK' }
-            , @("$($x.Area)", "$($x.Label)", [double]$x.Current, [double]$x.Limit, ($p / 100), $st, "$($x.Type)", "$($x.Note)")
+            , @("$($x.Area)", "$($x.Label)", [double]$x.Current, [double]$x.Limit, ($p / 100), "$($x.Type)", "$($x.Note)")
         }
-        [void](Add-AdXlTable $ws 9 1 @('Area', 'Limit', 'Current', 'Limit value', '% used', 'Status', 'Type', 'Note') @($lr) 'tblLimits' @{ 3 = '#,##0'; 4 = '#,##0'; 5 = '0.0%' })
+        [void](Add-AdXlTable $ws 9 1 @('Area', 'Limit', 'Current', 'Limit value', '% used', 'Type', 'Note') @($lr) 'tblLimits' @{ 3 = '#,##0'; 4 = '#,##0'; 5 = '0.0%' })
         $last = 9 + @($lr).Count
         Add-AdXlDataBar $ws "E10:E$last"
-        Add-AdXlRule $ws "F10:F$last" '$F10="OK"' '#1E7F4F' -Bold
-        Add-AdXlRule $ws "F10:F$last" '$F10="Plan ahead"' '#9A5A12' -Bold
-        Add-AdXlRule $ws "F10:F$last" 'OR($F10="Act now",$F10="Over the limit")' '#A4262C' -Bold
-        $ws.Cells["A$($last + 2)"].Value = 'Thresholds as in the SVG map: 60% plan ahead, 85% act now. Source: Microsoft Entra service limits and restrictions (learn.microsoft.com).'
+        $ws.Cells["A$($last + 2)"].Value = 'Source: Microsoft Entra service limits and restrictions (learn.microsoft.com).'
         Set-AdXlStyle $ws.Cells["A$($last + 2)"] -Color '#5B6472' -Size 9
-        Set-AdXlWidths $ws @(20, 34, 12, 12, 12, 14, 30, 80)
+        Set-AdXlWidths $ws @(20, 34, 12, 12, 12, 30, 80)
         $built.Add(@('10 Limits', 'Microsoft Entra service limits'))
     }
 
@@ -382,7 +367,7 @@ function Build-EntraExcelReport {
     if ($u) { $kp += @{ L = 'Users'; V = $u.Total; F = '#,##0'; S = "$(Format-AdNum $u.Members) members"; Span = 1 }; $kp += @{ L = 'Guests'; V = $u.Guests; F = '#,##0'; S = "$(Format-AdPct $u.Guests $u.Total) of users" } }
     if ($t.Devices) { $kp += @{ L = 'Devices'; V = $t.Devices; F = '#,##0'; S = $(if ($f.Intune) { "$(Format-AdNum $f.Intune.Managed) in Intune" } else { '' }) } }
     if ($g) { $kp += @{ L = 'Groups'; V = $g.Total; F = '#,##0'; S = "$(Format-AdNum $g.M365) Microsoft 365" } }
-    if ($f.Apps) { $kp += @{ L = 'App registrations'; V = $f.Apps.Total; F = '#,##0'; S = "$(Format-AdNum $f.Apps.HighRisk) marked high risk" } }
+    if ($f.Apps) { $kp += @{ L = 'App registrations'; V = $f.Apps.Total; F = '#,##0'; S = "$(Format-AdNum $f.Apps.MultiTenant) multi-tenant" } }
     if ($l -and $l.Units) { $kp += @{ L = 'Licence units used'; V = $l.Used / $l.Units; F = '0%'; S = "$(Format-AdNum $l.Used) of $(Format-AdNum $l.Units)" } }
     Add-AdXlKpis $ws 5 1 $kp -Span 2
 
@@ -393,7 +378,6 @@ function Build-EntraExcelReport {
         [void](Add-AdXlTable $ws ($r0 + 2) 1 @('Product', 'Used', 'Assigned', 'Purchased') @($lu) 'tblDashLicences' @{ 2 = '0%'; 3 = '#,##0'; 4 = '#,##0' })
         $lastL = $r0 + 2 + @($lu).Count
         Add-AdXlDataBar $ws ("B$($r0 + 3):B$lastL")
-        Add-AdXlRule $ws ("A$($r0 + 3):A$lastL") '$B13>=0.9' '#A4262C' -Bold
     }
     # identity and access
     $ia = [System.Collections.Generic.List[object]]::new()
@@ -423,6 +407,7 @@ function Build-EntraExcelReport {
 
     try { $pkg.SaveAs([System.IO.FileInfo]::new($reportPath)) }
     finally { $pkg.Dispose() }
+    Convert-AdXlsxLang -Path $reportPath
 
     Write-Host ""
     Write-Host "Done. KPI workbook created:" -ForegroundColor Green

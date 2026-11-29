@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-<#
+﻿<#
     The group details read with Invoke-AutodocGraphBatch (one batch request for
     many groups) turned into exactly what the per-group functions return:
     Get-AllGroupOwners, Get-GroupMemberOfInfo, Get-GroupRoleAssignments,

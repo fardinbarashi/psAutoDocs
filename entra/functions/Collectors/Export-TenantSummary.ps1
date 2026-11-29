@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Export-TenantSummary {
+﻿function Export-TenantSummary {
     <#
         Section 1.12 - Builds the consolidated TenantSummary: a multi-sheet Excel
         workbook (Dashboard + DataSets index + one sheet per dataset), plus a CSV

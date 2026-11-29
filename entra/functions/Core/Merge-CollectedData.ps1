@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Merge-CollectedData {
+﻿function Merge-CollectedData {
     <#
         Merges a collector's returned hashtable of named datasets into the
         shared $Target dictionary. Ignores $null results (a failed section),

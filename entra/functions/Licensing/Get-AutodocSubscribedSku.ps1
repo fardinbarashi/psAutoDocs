@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-AutodocErrorDetail {
+﻿function Get-AutodocErrorDetail {
     <#
         The whole chain of messages of an error. The Graph SDK often throws
         "One or more errors occurred." and keeps the real reason (sign-in,

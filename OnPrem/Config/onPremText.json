@@ -1,0 +1,1151 @@
+﻿{
+  "_comment": "Text of the on-premises Word system documentation per language (sv / en). Shared text (cover labels, table of contents) comes from Entra\\Config\\wordText.json.",
+  "DocIdDefault": {
+    "sv": "Systemdokumentation On-premises",
+    "en": "System documentation On-premises"
+  },
+  "Cover_Eyebrow": {
+    "sv": "Systemdokumentation",
+    "en": "System documentation"
+  },
+  "Cover_Sub1": {
+    "sv": "On-premises",
+    "en": "On-premises"
+  },
+  "Cover_Env": {
+    "sv": "Miljö",
+    "en": "Environment"
+  },
+  "Cover_Export": {
+    "sv": "Insamling",
+    "en": "Collected"
+  },
+  "Part_AD": {
+    "sv": "Active Directory",
+    "en": "Active Directory"
+  },
+  "Part_Server": {
+    "sv": "Windows-servrar",
+    "en": "Windows servers"
+  },
+  "Part_Adfs": {
+    "sv": "AD FS",
+    "en": "AD FS"
+  },
+  "Part_Iis": {
+    "sv": "IIS",
+    "en": "IIS"
+  },
+  "Brief_Domains": {
+    "sv": "domäner",
+    "en": "domains"
+  },
+  "Brief_DCs": {
+    "sv": "domänkontrollanter",
+    "en": "domain controllers"
+  },
+  "Brief_Users": {
+    "sv": "användare",
+    "en": "users"
+  },
+  "Brief_Servers": {
+    "sv": "servrar",
+    "en": "servers"
+  },
+  "Brief_RPs": {
+    "sv": "förlitande parter",
+    "en": "relying parties"
+  },
+  "Brief_Sites": {
+    "sv": "IIS-webbplatser",
+    "en": "IIS sites"
+  },
+  "Sum_H": {
+    "sv": "Sammanfattning",
+    "en": "Summary"
+  },
+  "Sum_p": {
+    "sv": "Dokumentet beskriver {0} som miljön såg ut vid insamlingen {1}. Det omfattar: {2}.",
+    "en": "This document describes {0} as the environment was at the collection on {1}. It covers: {2}."
+  },
+  "Sum_Facts_H": {
+    "sv": "Nyckeltal",
+    "en": "Key figures"
+  },
+  "Intro_H": {
+    "sv": "Inledning",
+    "en": "Introduction"
+  },
+  "Intro_p1": {
+    "sv": "Dokumentet är framtaget med Autodoc från data som lästs med enbart läsande anrop (Get-*). Det beskriver hur miljön är uppbyggd och konfigurerad vid insamlingen.",
+    "en": "This document was produced with Autodoc from data read with read-only calls (Get-*) only. It describes how the environment is built and configured at the time of the collection."
+  },
+  "Intro_p2": {
+    "sv": "Uppgifter som inte kan läsas ur systemen, till exempel kontaktpersoner, rutiner och avtal, fylls i manuellt.",
+    "en": "Information that cannot be read from the systems, such as contacts, routines and agreements, is completed manually."
+  },
+  "Intro_p3": {
+    "sv": "Rådata finns i exportmappen som JSON och CSV (och Excel när modulen ImportExcel finns), en fil per datamängd.",
+    "en": "The raw data is in the export folder as JSON and CSV (and Excel when the ImportExcel module is installed), one file per dataset."
+  },
+  "Ver_H": {
+    "sv": "Versionshantering",
+    "en": "Version history"
+  },
+  "Ver_Cols": {
+    "sv": "Version|Datum|Ändring|Av",
+    "en": "Version|Date|Change|By"
+  },
+  "Ver_First": {
+    "sv": "Dokumentet skapat med Autodoc",
+    "en": "Document created with Autodoc"
+  },
+  "Contacts_H": {
+    "sv": "Kontaktpersoner",
+    "en": "Contacts"
+  },
+  "Manual": {
+    "sv": "Fylls i manuellt.",
+    "en": "To be completed manually."
+  },
+  "NotInExport": {
+    "sv": "Ingen data för detta i exporten.",
+    "en": "No data for this in the export."
+  },
+  "MoreInExport": {
+    "sv": "Tabellen visar de första {0} av {1} raderna. Alla rader finns i datamängden {2} i exportmappen.",
+    "en": "The table shows the first {0} of {1} rows. All rows are in the dataset {2} in the export folder."
+  },
+  "Yes": {
+    "sv": "Ja",
+    "en": "Yes"
+  },
+  "No": {
+    "sv": "Nej",
+    "en": "No"
+  },
+  "AD_intro": {
+    "sv": "Active Directory är katalogtjänsten för användare, datorer och grupper i den lokala miljön. Avsnittet beskriver skogen, domänerna, domänkontrollanterna, platserna och objekten i katalogen.",
+    "en": "Active Directory is the directory service for users, computers and groups in the on-premises environment. This section describes the forest, the domains, the domain controllers, the sites and the objects in the directory."
+  },
+  "AD_Forest_H": {
+    "sv": "Skog",
+    "en": "Forest"
+  },
+  "AD_F_Name": {
+    "sv": "Skogens namn",
+    "en": "Forest name"
+  },
+  "AD_F_Root": {
+    "sv": "Rotdomän",
+    "en": "Root domain"
+  },
+  "AD_F_Mode": {
+    "sv": "Funktionsnivå för skogen",
+    "en": "Forest functional level"
+  },
+  "AD_F_Schema": {
+    "sv": "Schemaversion",
+    "en": "Schema version"
+  },
+  "AD_F_Domains": {
+    "sv": "Domäner",
+    "en": "Domains"
+  },
+  "AD_F_Sites": {
+    "sv": "Platser",
+    "en": "Sites"
+  },
+  "AD_F_GC": {
+    "sv": "Globala kataloger",
+    "en": "Global catalogs"
+  },
+  "AD_F_SchemaMaster": {
+    "sv": "Schemahanterare",
+    "en": "Schema master"
+  },
+  "AD_F_DNM": {
+    "sv": "Domännamnshanterare",
+    "en": "Domain naming master"
+  },
+  "AD_F_Upn": {
+    "sv": "UPN-suffix",
+    "en": "UPN suffixes"
+  },
+  "AD_F_Recycle": {
+    "sv": "Papperskorgen i AD",
+    "en": "AD Recycle Bin"
+  },
+  "AD_Domains_H": {
+    "sv": "Domäner",
+    "en": "Domains"
+  },
+  "AD_Domains_Cols": {
+    "sv": "Domän|NetBIOS|Funktionsnivå|PDC-emulator|RID-hanterare|Infrastrukturhanterare",
+    "en": "Domain|NetBIOS|Functional level|PDC emulator|RID master|Infrastructure master"
+  },
+  "AD_DC_H": {
+    "sv": "Domänkontrollanter",
+    "en": "Domain controllers"
+  },
+  "AD_DC_Cols": {
+    "sv": "Namn|Domän|Plats|IP-adress|Operativsystem|GC|Skrivskyddad|FSMO-roller",
+    "en": "Name|Domain|Site|IP address|Operating system|GC|Read-only|FSMO roles"
+  },
+  "AD_Sites_H": {
+    "sv": "Platser och replikering",
+    "en": "Sites and replication"
+  },
+  "AD_Sites_p": {
+    "sv": "Skogen har {0} platser, {1} subnät och {2} platslänkar.",
+    "en": "The forest has {0} sites, {1} subnets and {2} site links."
+  },
+  "AD_Sites_Cols": {
+    "sv": "Plats|Subnät|Domänkontrollanter|Beskrivning",
+    "en": "Site|Subnets|Domain controllers|Description"
+  },
+  "AD_Links_Cols": {
+    "sv": "Platslänk|Replikeringskostnad|Replikeringsintervall (min)|Platser",
+    "en": "Site link|Replication cost|Replication interval (min)|Sites"
+  },
+  "AD_Trusts_H": {
+    "sv": "Förtroenden",
+    "en": "Trusts"
+  },
+  "AD_Trusts_None": {
+    "sv": "Inga förtroenden är registrerade i domänerna.",
+    "en": "No trusts are registered in the domains."
+  },
+  "AD_Trusts_Cols": {
+    "sv": "Domän|Mål|Riktning|Typ|Skogsförtroende|Selektiv autentisering|SID-filtrering",
+    "en": "Domain|Target|Direction|Type|Forest trust|Selective authentication|SID filtering"
+  },
+  "AD_OU_H": {
+    "sv": "Organisationsenheter",
+    "en": "Organizational units"
+  },
+  "AD_OU_p": {
+    "sv": "Katalogen har {0} organisationsenheter. {1} av dem har länkade grupprinciper och {2} är skyddade mot oavsiktlig borttagning.",
+    "en": "The directory has {0} organizational units. {1} of them have linked Group Policy objects and {2} are protected from accidental deletion."
+  },
+  "AD_OU_Cols": {
+    "sv": "Organisationsenhet|Länkade GPO:er|Skyddad|Beskrivning",
+    "en": "Organizational unit|Linked GPOs|Protected|Description"
+  },
+  "AD_Users_H": {
+    "sv": "Användare",
+    "en": "Users"
+  },
+  "AD_U_Total": {
+    "sv": "Användarkonton",
+    "en": "User accounts"
+  },
+  "AD_U_Enabled": {
+    "sv": "Aktiverade",
+    "en": "Enabled"
+  },
+  "AD_U_Disabled": {
+    "sv": "Inaktiverade",
+    "en": "Disabled"
+  },
+  "AD_U_Logon90": {
+    "sv": "Inloggade senaste 90 dagarna",
+    "en": "Logged on in the last 90 days"
+  },
+  "AD_U_NoLogon90": {
+    "sv": "Senaste inloggning för mer än 90 dagar sedan",
+    "en": "Last logon more than 90 days ago"
+  },
+  "AD_U_Never": {
+    "sv": "Aldrig inloggade",
+    "en": "Never logged on"
+  },
+  "AD_U_PwdNever": {
+    "sv": "Lösenord som inte går ut",
+    "en": "Password never expires"
+  },
+  "AD_U_Spn": {
+    "sv": "Med tjänstehuvudnamn (SPN)",
+    "en": "With a service principal name (SPN)"
+  },
+  "AD_U_AdminCount": {
+    "sv": "Med adminCount = 1",
+    "en": "With adminCount = 1"
+  },
+  "AD_U_p": {
+    "sv": "Senaste inloggning bygger på attributet lastLogonTimestamp, som replikeras med upp till 14 dagars fördröjning. Siffrorna gäller aktiverade konton.",
+    "en": "Last logon is based on the lastLogonTimestamp attribute, which replicates with up to 14 days of delay. The figures are for enabled accounts."
+  },
+  "AD_U_PerDomain_Cols": {
+    "sv": "Domän|Konton|Aktiverade|Inaktiverade",
+    "en": "Domain|Accounts|Enabled|Disabled"
+  },
+  "AD_Comp_H": {
+    "sv": "Datorer",
+    "en": "Computers"
+  },
+  "AD_Comp_p": {
+    "sv": "Katalogen har {0} datorkonton, varav {1} är aktiverade.",
+    "en": "The directory has {0} computer accounts, of which {1} are enabled."
+  },
+  "AD_Comp_Cols": {
+    "sv": "Operativsystem|Aktiverade|Totalt",
+    "en": "Operating system|Enabled|Total"
+  },
+  "AD_Groups_H": {
+    "sv": "Grupper",
+    "en": "Groups"
+  },
+  "AD_Groups_p": {
+    "sv": "Katalogen har {0} grupper. {1} av dem har inga direkta medlemmar.",
+    "en": "The directory has {0} groups. {1} of them have no direct members."
+  },
+  "AD_Groups_Cols": {
+    "sv": "Omfång|Säkerhetsgrupper|Distributionsgrupper",
+    "en": "Scope|Security groups|Distribution groups"
+  },
+  "AD_Groups_Big_H": {
+    "sv": "Grupper med flest direkta medlemmar",
+    "en": "Groups with the most direct members"
+  },
+  "AD_Groups_Big_Cols": {
+    "sv": "Grupp|Domän|Omfång|Typ|Medlemmar",
+    "en": "Group|Domain|Scope|Type|Members"
+  },
+  "AD_Priv_H": {
+    "sv": "Privilegierade grupper",
+    "en": "Privileged groups"
+  },
+  "AD_Priv_p": {
+    "sv": "Tabellen visar de direkta medlemmarna i de inbyggda administrativa grupperna, identifierade på deras välkända SID.",
+    "en": "The table shows the direct members of the built-in administrative groups, identified by their well-known SID."
+  },
+  "AD_Priv_Cols": {
+    "sv": "Grupp|Domän|Antal|Medlemmar",
+    "en": "Group|Domain|Count|Members"
+  },
+  "AD_Pwd_H": {
+    "sv": "Lösenordspolicyer",
+    "en": "Password policies"
+  },
+  "AD_Pwd_Cols": {
+    "sv": "Policy|Gäller|Minsta längd|Historik|Komplexitet|Högsta ålder|Kontolås efter|Låsningstid",
+    "en": "Policy|Applies to|Min length|History|Complexity|Max age|Lockout after|Lockout duration"
+  },
+  "AD_GPO_H": {
+    "sv": "Grupprinciper",
+    "en": "Group Policy"
+  },
+  "AD_GPO_p": {
+    "sv": "Domänerna har {0} grupprincipobjekt. {1} av dem är länkade till minst en plats, domän eller organisationsenhet.",
+    "en": "The domains have {0} Group Policy objects. {1} of them are linked to at least one site, domain or organizational unit."
+  },
+  "AD_GPO_Cols": {
+    "sv": "Grupprincip|Domän|Status|Länkar|Ändrad",
+    "en": "Group Policy object|Domain|Status|Links|Modified"
+  },
+  "AD_Svc_H": {
+    "sv": "Hanterade tjänstekonton",
+    "en": "Managed service accounts"
+  },
+  "AD_Svc_Cols": {
+    "sv": "Konto|Domän|Typ|Aktiverat|Får hämta lösenordet|Värddatorer",
+    "en": "Account|Domain|Type|Enabled|Allowed to retrieve the password|Host computers"
+  },
+  "AD_Dns_H": {
+    "sv": "AD-integrerade DNS-zoner",
+    "en": "AD-integrated DNS zones"
+  },
+  "AD_Dns_Cols": {
+    "sv": "Zon|Domän|Partition|Omvänd zon",
+    "en": "Zone|Domain|Partition|Reverse zone"
+  },
+  "Srv_intro": {
+    "sv": "Avsnittet beskriver de dokumenterade Windows-servrarna: operativsystem, hårdvara, diskar, nätverk, installerade roller och funktioner, tjänster, uppdateringar, delade mappar, lokala administratörer och installerade program.",
+    "en": "This section describes the documented Windows servers: operating system, hardware, disks, network, installed roles and features, services, updates, shared folders, local administrators and installed programs."
+  },
+  "Srv_Overview_H": {
+    "sv": "Översikt",
+    "en": "Overview"
+  },
+  "Srv_Overview_Cols": {
+    "sv": "Server|Operativsystem|Roll|Logiska processorer|Minne (GB)|Senaste start",
+    "en": "Server|Operating system|Role|Logical processors|Memory (GB)|Last boot"
+  },
+  "Srv_K_Fqdn": {
+    "sv": "Fullständigt namn",
+    "en": "Fully qualified name"
+  },
+  "Srv_K_Domain": {
+    "sv": "Domän",
+    "en": "Domain"
+  },
+  "Srv_K_Role": {
+    "sv": "Roll",
+    "en": "Role"
+  },
+  "Srv_K_OS": {
+    "sv": "Operativsystem",
+    "en": "Operating system"
+  },
+  "Srv_K_Build": {
+    "sv": "Version och build",
+    "en": "Version and build"
+  },
+  "Srv_K_Install": {
+    "sv": "Installerad",
+    "en": "Installed"
+  },
+  "Srv_K_Boot": {
+    "sv": "Senaste start",
+    "en": "Last boot"
+  },
+  "Srv_K_Hw": {
+    "sv": "Tillverkare och modell",
+    "en": "Manufacturer and model"
+  },
+  "Srv_K_Serial": {
+    "sv": "Serienummer",
+    "en": "Serial number"
+  },
+  "Srv_K_Cpu": {
+    "sv": "Processor",
+    "en": "Processor"
+  },
+  "Srv_K_Cores": {
+    "sv": "Socklar / kärnor / logiska",
+    "en": "Sockets / cores / logical"
+  },
+  "Srv_K_Mem": {
+    "sv": "Minne",
+    "en": "Memory"
+  },
+  "Srv_K_Tz": {
+    "sv": "Tidszon",
+    "en": "Time zone"
+  },
+  "Srv_K_Ps": {
+    "sv": "PowerShell",
+    "en": "PowerShell"
+  },
+  "Srv_Disks_H": {
+    "sv": "Diskar",
+    "en": "Disks"
+  },
+  "Srv_Disks_Cols": {
+    "sv": "Enhet|Etikett|Filsystem|Storlek (GB)|Ledigt (GB)",
+    "en": "Drive|Label|File system|Size (GB)|Free (GB)"
+  },
+  "Srv_Net_H": {
+    "sv": "Nätverk",
+    "en": "Network"
+  },
+  "Srv_Net_Cols": {
+    "sv": "Nätverkskort|IP-adress|Nätmask|Gateway|DNS-servrar|DHCP",
+    "en": "Adapter|IP address|Subnet mask|Gateway|DNS servers|DHCP"
+  },
+  "Srv_Roles_H": {
+    "sv": "Roller och funktioner",
+    "en": "Roles and features"
+  },
+  "Srv_Roles_p": {
+    "sv": "{0} roller, rolltjänster och funktioner är installerade.",
+    "en": "{0} roles, role services and features are installed."
+  },
+  "Srv_Svc_H": {
+    "sv": "Tjänster",
+    "en": "Services"
+  },
+  "Srv_Svc_p": {
+    "sv": "Tjänster som startar automatiskt eller kör vid insamlingen: {0}.",
+    "en": "Services that start automatically or were running at the collection: {0}."
+  },
+  "Srv_Svc_Cols": {
+    "sv": "Tjänst|Startläge|Status|Konto",
+    "en": "Service|Start mode|State|Account"
+  },
+  "Srv_Upd_H": {
+    "sv": "Uppdateringar",
+    "en": "Updates"
+  },
+  "Srv_Upd_p": {
+    "sv": "{0} uppdateringar är installerade. Senast installerad: {1}.",
+    "en": "{0} updates are installed. Most recently installed: {1}."
+  },
+  "Srv_Upd_Cols": {
+    "sv": "Uppdatering|Typ|Installerad",
+    "en": "Update|Type|Installed"
+  },
+  "Srv_Share_H": {
+    "sv": "Delade mappar",
+    "en": "Shared folders"
+  },
+  "Srv_Share_Cols": {
+    "sv": "Resurs|Sökväg|Beskrivning",
+    "en": "Share|Path|Description"
+  },
+  "Srv_Share_None": {
+    "sv": "Inga delade mappar utöver de administrativa resurserna.",
+    "en": "No shared folders besides the administrative shares."
+  },
+  "Srv_Admin_H": {
+    "sv": "Lokala administratörer",
+    "en": "Local administrators"
+  },
+  "Srv_Admin_Cols": {
+    "sv": "Medlem|Typ|Källa",
+    "en": "Member|Type|Source"
+  },
+  "Srv_Admin_DC": {
+    "sv": "Servern är domänkontrollant och har ingen lokal administratörsgrupp; se Privilegierade grupper under Active Directory.",
+    "en": "The server is a domain controller and has no local Administrators group; see Privileged groups under Active Directory."
+  },
+  "Srv_Soft_H": {
+    "sv": "Installerade program",
+    "en": "Installed programs"
+  },
+  "Srv_Soft_Cols": {
+    "sv": "Program|Version|Utgivare",
+    "en": "Program|Version|Publisher"
+  },
+  "Adfs_intro": {
+    "sv": "AD FS (Active Directory Federation Services) ger inloggning med lokala Active Directory-konton till applikationer och tjänster genom federation. Avsnittet beskriver federationstjänsten, servrarna, certifikaten och förtroendena.",
+    "en": "AD FS (Active Directory Federation Services) provides sign-in with on-premises Active Directory accounts to applications and services through federation. This section describes the federation service, the servers, the certificates and the trusts."
+  },
+  "Adfs_K_Name": {
+    "sv": "Federationstjänstens namn",
+    "en": "Federation service name"
+  },
+  "Adfs_K_Display": {
+    "sv": "Visningsnamn",
+    "en": "Display name"
+  },
+  "Adfs_K_Id": {
+    "sv": "Identifierare",
+    "en": "Identifier"
+  },
+  "Adfs_K_Level": {
+    "sv": "Farmens beteendenivå",
+    "en": "Farm behavior level"
+  },
+  "Adfs_K_Account": {
+    "sv": "Tjänstekonto",
+    "en": "Service account"
+  },
+  "Adfs_K_Ports": {
+    "sv": "Portar (HTTPS / HTTP)",
+    "en": "Ports (HTTPS / HTTP)"
+  },
+  "Adfs_K_Rollover": {
+    "sv": "Automatisk certifikatförnyelse",
+    "en": "Automatic certificate rollover"
+  },
+  "Adfs_K_Lockout": {
+    "sv": "Extranätsutelåsning",
+    "en": "Extranet lockout"
+  },
+  "Adfs_K_Idp": {
+    "sv": "IdP-initierad inloggningssida",
+    "en": "IdP-initiated sign-on page"
+  },
+  "Adfs_K_Sso": {
+    "sv": "SSO-livslängd (min)",
+    "en": "SSO lifetime (min)"
+  },
+  "Adfs_K_Audit": {
+    "sv": "Granskningsnivå",
+    "en": "Audit level"
+  },
+  "Adfs_Nodes_H": {
+    "sv": "Servrar i farmen",
+    "en": "Servers in the farm"
+  },
+  "Adfs_Nodes_Cols": {
+    "sv": "Server|Beteendenivå|Senaste hjärtslag",
+    "en": "Server|Behavior level|Last heartbeat"
+  },
+  "Adfs_Cert_H": {
+    "sv": "Certifikat",
+    "en": "Certificates"
+  },
+  "Adfs_Cert_Cols": {
+    "sv": "Typ|Primärt|Ämne|Giltigt från|Giltigt till",
+    "en": "Type|Primary|Subject|Valid from|Valid to"
+  },
+  "Adfs_Rp_H": {
+    "sv": "Förlitande parter",
+    "en": "Relying party trusts"
+  },
+  "Adfs_Rp_p": {
+    "sv": "{0} förlitande parter, varav {1} är aktiverade.",
+    "en": "{0} relying party trusts, of which {1} are enabled."
+  },
+  "Adfs_Rp_Cols": {
+    "sv": "Namn|Aktiverad|Åtkomstpolicy|Identifierare|Regler",
+    "en": "Name|Enabled|Access control policy|Identifier|Rules"
+  },
+  "Adfs_Cp_H": {
+    "sv": "Anspråksproviderförtroenden",
+    "en": "Claims provider trusts"
+  },
+  "Adfs_Cp_Cols": {
+    "sv": "Namn|Aktiverad|Identifierare",
+    "en": "Name|Enabled|Identifier"
+  },
+  "Adfs_Ep_H": {
+    "sv": "Aktiverade slutpunkter",
+    "en": "Enabled endpoints"
+  },
+  "Adfs_Ep_Cols": {
+    "sv": "Slutpunkt|Protokoll|Via proxy",
+    "en": "Endpoint|Protocol|Through the proxy"
+  },
+  "Iis_intro": {
+    "sv": "IIS (Internet Information Services) är webbservern i Windows Server. Avsnittet beskriver webbplatserna, bindningarna och certifikaten, applikationerna och applikationspoolerna på varje server.",
+    "en": "IIS (Internet Information Services) is the web server in Windows Server. This section describes the sites, the bindings and certificates, the applications and the application pools on each server."
+  },
+  "Iis_K_Version": {
+    "sv": "IIS-version",
+    "en": "IIS version"
+  },
+  "Iis_K_Sites": {
+    "sv": "Webbplatser",
+    "en": "Sites"
+  },
+  "Iis_K_Pools": {
+    "sv": "Applikationspooler",
+    "en": "Application pools"
+  },
+  "Iis_K_Apps": {
+    "sv": "Applikationer",
+    "en": "Applications"
+  },
+  "Iis_K_Log": {
+    "sv": "Standardmapp för loggar",
+    "en": "Default log folder"
+  },
+  "Iis_Sites_H": {
+    "sv": "Webbplatser",
+    "en": "Sites"
+  },
+  "Iis_Sites_Cols": {
+    "sv": "Webbplats|Status|Applikationspool|Fysisk sökväg|Bindningar",
+    "en": "Site|State|Application pool|Physical path|Bindings"
+  },
+  "Iis_Bind_H": {
+    "sv": "Bindningar och certifikat",
+    "en": "Bindings and certificates"
+  },
+  "Iis_Bind_Cols": {
+    "sv": "Webbplats|Protokoll|IP|Port|Värdnamn|Certifikat|Giltigt till",
+    "en": "Site|Protocol|IP|Port|Host name|Certificate|Valid to"
+  },
+  "Iis_Pool_H": {
+    "sv": "Applikationspooler",
+    "en": "Application pools"
+  },
+  "Iis_Pool_Cols": {
+    "sv": "Pool|.NET CLR|Pipeline|Identitet|Startläge|Webbplatser",
+    "en": "Pool|.NET CLR|Pipeline|Identity|Start mode|Sites"
+  },
+  "Iis_App_H": {
+    "sv": "Applikationer och virtuella kataloger",
+    "en": "Applications and virtual directories"
+  },
+  "Iis_App_Cols": {
+    "sv": "Webbplats|Sökväg|Virtuell katalog|Fysisk sökväg|Pool",
+    "en": "Site|Path|Virtual directory|Physical path|Pool"
+  },
+  "Iis_App_None": {
+    "sv": "Webbplatserna har inga applikationer utöver rotapplikationen.",
+    "en": "The sites have no applications besides the root application."
+  },
+  "Iis_StateUnknown": {
+    "sv": "Webbplatsernas status kunde inte läsas (modulen WebAdministration fanns inte).",
+    "en": "The state of the sites could not be read (the WebAdministration module was not there)."
+  },
+  "Part_Wap": {
+    "sv": "Web Application Proxy",
+    "en": "Web Application Proxy"
+  },
+  "Part_SharePoint": {
+    "sv": "SharePoint Server",
+    "en": "SharePoint Server"
+  },
+  "Brief_WapApps": {
+    "sv": "publicerade applikationer",
+    "en": "published applications"
+  },
+  "Brief_WebApps": {
+    "sv": "webbapplikationer",
+    "en": "web applications"
+  },
+  "Brief_SiteCollections": {
+    "sv": "webbplatssamlingar",
+    "en": "site collections"
+  },
+  "Brief_ContentDbs": {
+    "sv": "innehållsdatabaser",
+    "en": "content databases"
+  },
+  "Wap_intro": {
+    "sv": "Web Application Proxy (WAP) publicerar interna webbapplikationer mot internet och fungerar som AD FS-proxy. Avsnittet beskriver WAP-servrarna och de publicerade applikationerna.",
+    "en": "Web Application Proxy (WAP) publishes internal web applications to the internet and acts as the AD FS proxy. This section describes the WAP servers and the published applications."
+  },
+  "Wap_Srv_H": {
+    "sv": "WAP-servrar",
+    "en": "WAP servers"
+  },
+  "Wap_Srv_Cols": {
+    "sv": "Server|AD FS-adress|Anslutna servrar|Operativsystem",
+    "en": "Server|AD FS address|Connected servers|Operating system"
+  },
+  "Wap_App_H": {
+    "sv": "Publicerade applikationer",
+    "en": "Published applications"
+  },
+  "Wap_App_Cols": {
+    "sv": "Applikation|Extern URL|Intern URL|Förautentisering|Förlitande part i AD FS",
+    "en": "Application|External URL|Backend URL|Pre-authentication|AD FS relying party"
+  },
+  "Wap_Cert_H": {
+    "sv": "Externa certifikat",
+    "en": "External certificates"
+  },
+  "Wap_Cert_Cols": {
+    "sv": "Applikation|Extern URL|Certifikat|Giltigt till",
+    "en": "Application|External URL|Certificate|Valid to"
+  },
+  "Sp_intro": {
+    "sv": "SharePoint Server är plattformen för intranät, dokumenthantering och samarbete i den lokala miljön. Avsnittet beskriver farmen, servrarna, webbapplikationerna, databaserna, webbplatssamlingarna och tjänsteapplikationerna.",
+    "en": "SharePoint Server is the platform for intranet, document management and collaboration in the on-premises environment. This section describes the farm, the servers, the web applications, the databases, the site collections and the service applications."
+  },
+  "Sp_Farm_H": {
+    "sv": "Farm",
+    "en": "Farm"
+  },
+  "Sp_K_Build": {
+    "sv": "Build-version",
+    "en": "Build version"
+  },
+  "Sp_K_ConfigDb": {
+    "sv": "Konfigurationsdatabas",
+    "en": "Configuration database"
+  },
+  "Sp_K_DbServer": {
+    "sv": "Databasserver",
+    "en": "Database server"
+  },
+  "Sp_K_ReadFrom": {
+    "sv": "Läst från",
+    "en": "Read from"
+  },
+  "Sp_Srv_H": {
+    "sv": "Servrar i farmen",
+    "en": "Servers in the farm"
+  },
+  "Sp_Srv_Cols": {
+    "sv": "Server|Roll (MinRole)|Status|Följer MinRole",
+    "en": "Server|Role (MinRole)|Status|Compliant with MinRole"
+  },
+  "Sp_Web_H": {
+    "sv": "Webbapplikationer",
+    "en": "Web applications"
+  },
+  "Sp_Web_Cols": {
+    "sv": "Webbapplikation|URL|Applikationspool (konto)|Anspråksbaserad|Databaser",
+    "en": "Web application|URL|Application pool (account)|Claims based|Databases"
+  },
+  "Sp_Aam_H": {
+    "sv": "Alternativa åtkomstmappningar",
+    "en": "Alternate access mappings"
+  },
+  "Sp_Aam_Cols": {
+    "sv": "Inkommande URL|Zon|Offentlig URL",
+    "en": "Incoming URL|Zone|Public URL"
+  },
+  "Sp_Db_H": {
+    "sv": "Innehållsdatabaser",
+    "en": "Content databases"
+  },
+  "Sp_Db_Cols": {
+    "sv": "Databas|Server|Webbapplikation|Platser|Storlek (GB)",
+    "en": "Database|Server|Web application|Sites|Size (GB)"
+  },
+  "Sp_Site_H": {
+    "sv": "Webbplatssamlingar",
+    "en": "Site collections"
+  },
+  "Sp_Site_Cols": {
+    "sv": "URL|Ägare|Databas|GB|Senast ändrad",
+    "en": "URL|Owner|Database|GB|Last modified"
+  },
+  "Sp_Sa_H": {
+    "sv": "Tjänsteapplikationer",
+    "en": "Service applications"
+  },
+  "Sp_Sa_Cols": {
+    "sv": "Tjänsteapplikation|Typ|Status|Applikationspool",
+    "en": "Service application|Type|Status|Application pool"
+  },
+  "Sp_Si_H": {
+    "sv": "Tjänster som körs",
+    "en": "Services that are online"
+  },
+  "Sp_Si_Cols": {
+    "sv": "Tjänst|Servrar",
+    "en": "Service|Servers"
+  },
+  "Sp_Sol_H": {
+    "sv": "Farmlösningar",
+    "en": "Farm solutions"
+  },
+  "Sp_Sol_Cols": {
+    "sv": "Lösning|Driftsatt|Driftsatt till",
+    "en": "Solution|Deployed|Deployed to"
+  },
+  "Sp_Acc_H": {
+    "sv": "Hanterade konton",
+    "en": "Managed accounts"
+  },
+  "Sp_Acc_Cols": {
+    "sv": "Konto|Automatiskt lösenordsbyte|Lösenordet går ut",
+    "en": "Account|Automatic password change|Password expires"
+  },
+  "Part_Dhcp": {
+    "sv": "DHCP",
+    "en": "DHCP"
+  },
+  "Part_Dns": {
+    "sv": "DNS",
+    "en": "DNS"
+  },
+  "Brief_Scopes": {
+    "sv": "DHCP-scope",
+    "en": "DHCP scopes"
+  },
+  "Brief_Zones": {
+    "sv": "DNS-zoner",
+    "en": "DNS zones"
+  },
+  "Dhcp_intro": {
+    "sv": "Avsnittet beskriver DHCP-servrarna: auktorisering i Active Directory, scope för IPv4 och IPv6 med adressintervall, undantag, lånetid och användning, reservationer, alternativ, failover-relationer, granskningslogg, konfliktdetektering och inställningarna för dynamisk DNS-uppdatering.",
+    "en": "This section describes the DHCP servers: authorization in Active Directory, IPv4 and IPv6 scopes with address range, exclusions, lease time and use, reservations, options, failover relationships, audit log, conflict detection and the dynamic DNS update settings."
+  },
+  "Dhcp_Srv_H": {
+    "sv": "Servrar",
+    "en": "Servers"
+  },
+  "Dhcp_Srv_Cols": {
+    "sv": "Server|Auktoriserad i AD|Version|Scope IPv4|Scope IPv6|Reservationer|Failover",
+    "en": "Server|Authorized in AD|Version|IPv4 scopes|IPv6 scopes|Reservations|Failover"
+  },
+  "Dhcp_K_Auth": {
+    "sv": "Auktoriserad i Active Directory",
+    "en": "Authorized in Active Directory"
+  },
+  "Dhcp_K_AuthList": {
+    "sv": "Auktoriserade DHCP-servrar i AD",
+    "en": "Authorized DHCP servers in AD"
+  },
+  "Dhcp_K_Version": {
+    "sv": "Version",
+    "en": "Version"
+  },
+  "Dhcp_K_Joined": {
+    "sv": "Medlem i domänen",
+    "en": "Domain member"
+  },
+  "Dhcp_K_Conflict": {
+    "sv": "Konfliktdetektering (antal försök)",
+    "en": "Conflict detection (attempts)"
+  },
+  "Dhcp_K_Audit": {
+    "sv": "Granskningslogg",
+    "en": "Audit log"
+  },
+  "Dhcp_K_AuditPath": {
+    "sv": "Granskningsloggens mapp",
+    "en": "Audit log folder"
+  },
+  "Dhcp_K_AuditMax": {
+    "sv": "Maxstorlek per loggfil (MB)",
+    "en": "Maximum size per log file (MB)"
+  },
+  "Dhcp_K_Router": {
+    "sv": "Router (serveralternativ 3)",
+    "en": "Router (server option 3)"
+  },
+  "Dhcp_K_DnsSrv": {
+    "sv": "DNS-servrar (serveralternativ 6)",
+    "en": "DNS servers (server option 6)"
+  },
+  "Dhcp_K_Domain": {
+    "sv": "Domännamn (serveralternativ 15)",
+    "en": "Domain name (server option 15)"
+  },
+  "Dhcp_DynDns_H": {
+    "sv": "Dynamisk DNS-uppdatering",
+    "en": "Dynamic DNS update"
+  },
+  "Dhcp_K_DynUpd": {
+    "sv": "Dynamiska uppdateringar",
+    "en": "Dynamic updates"
+  },
+  "Dhcp_K_DynDelete": {
+    "sv": "Ta bort A- och PTR-poster när lånet går ut",
+    "en": "Delete A and PTR records when the lease expires"
+  },
+  "Dhcp_K_DynOld": {
+    "sv": "Uppdatera för klienter som inte begär det",
+    "en": "Update for clients that do not request it"
+  },
+  "Dhcp_K_DynPtr": {
+    "sv": "PTR-uppdatering avstängd",
+    "en": "PTR update turned off"
+  },
+  "Dhcp_K_DynProt": {
+    "sv": "Namnskydd",
+    "en": "Name protection"
+  },
+  "Dhcp_K_Cred": {
+    "sv": "Eget konto för DNS-registreringar",
+    "en": "Dedicated account for DNS registrations"
+  },
+  "Dhcp_K_CredAcc": {
+    "sv": "Konto",
+    "en": "Account"
+  },
+  "Dhcp_Cred_None": {
+    "sv": "Inget angivet (serverns datorkonto används)",
+    "en": "None set (the computer account of the server is used)"
+  },
+  "Dhcp_Dyn_Always": {
+    "sv": "Alltid",
+    "en": "Always"
+  },
+  "Dhcp_Dyn_OnClientRequest": {
+    "sv": "När klienten begär det",
+    "en": "When the client requests it"
+  },
+  "Dhcp_Dyn_Never": {
+    "sv": "Aldrig",
+    "en": "Never"
+  },
+  "Dhcp_Scope_H": {
+    "sv": "Scope",
+    "en": "Scopes"
+  },
+  "Dhcp_Scope_p": {
+    "sv": "Servern har {0} scope för IPv4 och {1} för IPv6, varav {2} är aktiva.",
+    "en": "The server has {0} IPv4 scopes and {1} IPv6 scopes, of which {2} are active."
+  },
+  "Dhcp_Scope_Cols": {
+    "sv": "Scope|Namn|Intervall|Lånetid|Status|Lediga|Använda|Användning %",
+    "en": "Scope|Name|Range|Lease time|State|Free|In use|Use %"
+  },
+  "Dhcp_Opt_H": {
+    "sv": "Alternativ per scope",
+    "en": "Options per scope"
+  },
+  "Dhcp_Opt_p": {
+    "sv": "Värden märkta (server) kommer från serveralternativen.",
+    "en": "Values marked (server) come from the server options."
+  },
+  "Dhcp_Opt_Cols": {
+    "sv": "Scope|Router|DNS-servrar|Domännamn|Dynamisk DNS",
+    "en": "Scope|Router|DNS servers|Domain name|Dynamic DNS"
+  },
+  "Dhcp_Ex_H": {
+    "sv": "Undantag",
+    "en": "Exclusions"
+  },
+  "Dhcp_Ex_Cols": {
+    "sv": "Scope|Från|Till",
+    "en": "Scope|From|To"
+  },
+  "Dhcp_Ex_None": {
+    "sv": "Inga undantag är angivna.",
+    "en": "No exclusions are set."
+  },
+  "Dhcp_Res_H": {
+    "sv": "Reservationer",
+    "en": "Reservations"
+  },
+  "Dhcp_Res_p": {
+    "sv": "{0} reservationer.",
+    "en": "{0} reservations."
+  },
+  "Dhcp_Res_Cols": {
+    "sv": "Scope|IP-adress|Namn|Klient-ID|Beskrivning",
+    "en": "Scope|IP address|Name|Client ID|Description"
+  },
+  "Dhcp_Res_None": {
+    "sv": "Inga reservationer finns.",
+    "en": "There are no reservations."
+  },
+  "Dhcp_Fo_H": {
+    "sv": "Failover",
+    "en": "Failover"
+  },
+  "Dhcp_Fo_Cols": {
+    "sv": "Relation|Partner|Läge|Roll|Lastdelning / reserv %|Status|Scope",
+    "en": "Relationship|Partner|Mode|Role|Load balance / reserve %|State|Scopes"
+  },
+  "Dhcp_Fo_None": {
+    "sv": "Inga failover-relationer finns.",
+    "en": "There are no failover relationships."
+  },
+  "Dns_intro": {
+    "sv": "Avsnittet beskriver DNS-servrarna: zoner med typ, AD-integrering, replikeringsomfång och tillåtna dynamiska uppdateringar, åldring och rensning, vidarebefordrare och villkorliga vidarebefordrare, rekursion, DNSSEC och blocklistan för globala frågor.",
+    "en": "This section describes the DNS servers: zones with type, AD integration, replication scope and allowed dynamic updates, aging and scavenging, forwarders and conditional forwarders, recursion, DNSSEC and the global query block list."
+  },
+  "Dns_Srv_H": {
+    "sv": "Servrar",
+    "en": "Servers"
+  },
+  "Dns_Srv_Cols": {
+    "sv": "Server|Version|Zoner|Rekursion|Vidarebefordrare|Rensning|DNSSEC-validering",
+    "en": "Server|Version|Zones|Recursion|Forwarders|Scavenging|DNSSEC validation"
+  },
+  "Dns_K_Version": {
+    "sv": "Version",
+    "en": "Version"
+  },
+  "Dns_K_Listen": {
+    "sv": "Lyssnar på",
+    "en": "Listening on"
+  },
+  "Dns_K_Rec": {
+    "sv": "Rekursion",
+    "en": "Recursion"
+  },
+  "Dns_K_RecTimeout": {
+    "sv": "Tidsgräns för rekursion (s)",
+    "en": "Recursion timeout (s)"
+  },
+  "Dns_K_Secure": {
+    "sv": "Säkra svar (cacheskydd)",
+    "en": "Secure responses (cache protection)"
+  },
+  "Dns_K_Fwd": {
+    "sv": "Vidarebefordrare",
+    "en": "Forwarders"
+  },
+  "Dns_K_FwdTimeout": {
+    "sv": "Tidsgräns för vidarebefordrare (s)",
+    "en": "Forwarder timeout (s)"
+  },
+  "Dns_K_RootHints": {
+    "sv": "Rottips används",
+    "en": "Root hints used"
+  },
+  "Dns_K_Cond": {
+    "sv": "Villkorliga vidarebefordrare",
+    "en": "Conditional forwarders"
+  },
+  "Dns_K_Scv": {
+    "sv": "Rensning (scavenging)",
+    "en": "Scavenging"
+  },
+  "Dns_K_ScvInt": {
+    "sv": "Rensningsintervall",
+    "en": "Scavenging interval"
+  },
+  "Dns_K_Refresh": {
+    "sv": "Uppdateringsintervall (standard)",
+    "en": "Refresh interval (default)"
+  },
+  "Dns_K_NoRefresh": {
+    "sv": "Intervall utan uppdatering (standard)",
+    "en": "No-refresh interval (default)"
+  },
+  "Dns_K_LastScv": {
+    "sv": "Senaste rensning",
+    "en": "Last scavenging"
+  },
+  "Dns_K_DnsSec": {
+    "sv": "DNSSEC-validering",
+    "en": "DNSSEC validation"
+  },
+  "Dns_K_Signed": {
+    "sv": "Signerade zoner",
+    "en": "Signed zones"
+  },
+  "Dns_K_Block": {
+    "sv": "Blocklista för globala frågor",
+    "en": "Global query block list"
+  },
+  "Dns_K_BlockList": {
+    "sv": "Namn i blocklistan",
+    "en": "Names in the block list"
+  },
+  "Dns_Zone_H": {
+    "sv": "Zoner",
+    "en": "Zones"
+  },
+  "Dns_Zone_p": {
+    "sv": "Servern har {0} zoner: {1} framåtriktade och {2} omvända. {3} är AD-integrerade.",
+    "en": "The server has {0} zones: {1} forward lookup and {2} reverse lookup. {3} are AD-integrated."
+  },
+  "Dns_Zone_Cols": {
+    "sv": "Zon|Typ|AD-integrerad|Replikeringsomfång|Dynamiska uppdateringar|Signerad",
+    "en": "Zone|Type|AD-integrated|Replication scope|Dynamic updates|Signed"
+  },
+  "Dns_Aging_H": {
+    "sv": "Åldring per zon",
+    "en": "Aging per zone"
+  },
+  "Dns_Aging_Cols": {
+    "sv": "Zon|Åldring|Intervall utan uppdatering|Uppdateringsintervall|Rensande servrar",
+    "en": "Zone|Aging|No-refresh interval|Refresh interval|Scavenging servers"
+  },
+  "Dns_Fwd_H": {
+    "sv": "Vidarebefordrare",
+    "en": "Forwarders"
+  },
+  "Dns_Fwd_Cols": {
+    "sv": "Typ|Zon|Adresser|Tidsgräns (s)|Replikeringsomfång",
+    "en": "Type|Zone|Addresses|Timeout (s)|Replication scope"
+  },
+  "Dns_Fwd_None": {
+    "sv": "Inga vidarebefordrare är angivna.",
+    "en": "No forwarders are set."
+  },
+  "Dns_Fwd_Server": {
+    "sv": "Server",
+    "en": "Server"
+  },
+  "Dns_Fwd_Conditional": {
+    "sv": "Villkorlig",
+    "en": "Conditional"
+  },
+  "Dns_Upd_None": {
+    "sv": "Inga",
+    "en": "None"
+  },
+  "Dns_Upd_Secure": {
+    "sv": "Endast säkra",
+    "en": "Secure only"
+  },
+  "Dns_Upd_NonsecureAndSecure": {
+    "sv": "Osäkra och säkra",
+    "en": "Nonsecure and secure"
+  },
+  "AD_Subnets_H": {
+    "sv": "Subnät per plats",
+    "en": "Subnets per site"
+  },
+  "AD_Subnets_Cols": {
+    "sv": "Subnät|Plats|Placering|Beskrivning",
+    "en": "Subnet|Site|Location|Description"
+  },
+  "AD_Links_H": {
+    "sv": "Platslänkar",
+    "en": "Site links"
+  },
+  "AD_Links_p": {
+    "sv": "En platslänk anger mellan vilka platser domänkontrollanterna replikerar. Replikeringsintervallet är hur ofta ändringar replikeras mellan platserna, i minuter (standard 180). Replikeringskostnaden är ett tal utan enhet: när det finns flera vägar mellan två platser används länken med lägst kostnad (standard 100). Inom en plats replikeras ändringar inom någon minut.",
+    "en": "A site link sets between which sites the domain controllers replicate. The replication interval is how often changes replicate between the sites, in minutes (default 180). The replication cost is a number without unit: when there are several paths between two sites, the link with the lowest cost is used (default 100). Within a site, changes replicate within a minute or so."
+  }
+}

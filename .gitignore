@@ -1,0 +1,13 @@
+# Autodoc - files made by runs (not part of the repository)
+Entra/files/exports/*
+!Entra/files/exports/.gitkeep
+Entra/files/logs/*
+!Entra/files/logs/.gitkeep
+Entra/files/cache/logos/
+Entra/files/cache/StepTimes.json
+Entra/files/cache/ms-licensing-reference.*
+Entra/files/cache/EntraServiceLimits.json
+OnPrem/files/exports/*
+!OnPrem/files/exports/.gitkeep
+OnPrem/files/logs/*
+!OnPrem/files/logs/.gitkeep

@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Resolve-AutodocSource {
+﻿function Resolve-AutodocSource {
     <#
         Resolves which export folder a report should build from: the explicit
         -SourceFolder if given and valid, otherwise the newest export under

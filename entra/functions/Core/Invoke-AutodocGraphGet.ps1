@@ -1,4 +1,3 @@
-# Autodoc v1.0
 function Invoke-AutodocGraphGet {
     <#
         Read-only GET against Microsoft Graph with paging.

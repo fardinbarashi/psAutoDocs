@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Invoke-AutodocGraphBatch {
+﻿function Invoke-AutodocGraphBatch {
     <#
         Sends many GET requests to Microsoft Graph as JSON batches: 20 requests
         per POST /$batch (the Graph limit) instead of one call each, the same

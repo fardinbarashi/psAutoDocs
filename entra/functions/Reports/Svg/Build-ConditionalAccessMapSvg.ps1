@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-ConditionalAccessMapSvg {
+﻿function Build-ConditionalAccessMapSvg {
     <#
         Conditional Access: which common protections exist (and in which
         state), one row per policy, and below that one card per policy with

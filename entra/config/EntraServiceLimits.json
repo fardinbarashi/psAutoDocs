@@ -2,7 +2,7 @@
   "source": "Microsoft Entra service limits and restrictions",
   "sourceUrl": "https://learn.microsoft.com/en-us/entra/identity/users/directory-service-limits-restrictions",
   "sourceMarkdown": "https://raw.githubusercontent.com/MicrosoftDocs/entra-docs/main/docs/includes/entra-service-limits-include.md",
-  "retrieved": "2026-11-24",
+  "retrieved": "2026-11-29",
   "limitsSource": "live (7 of 7 refreshed from Microsoft docs)",
   "note": "Recreated on each export. Numbers refreshed from the Microsoft Entra docs when reachable; edit here to pin values or adjust to your own governance thresholds.",
   "limits": [
@@ -19,8 +19,8 @@
       "area": "Users",
       "label": "Users",
       "limit": 1000000,
-      "type": "Recommended max per tenant",
-      "note": "Microsoft recommends a single tenant holds no more than ~1,000,000 users (~3,000,000 objects)."
+      "type": "Documented tenant size",
+      "note": "Microsoft documents a single tenant with up to about 1,000,000 users (about 3,000,000 objects)."
     },
     {
       "key": "ConditionalAccessPolicies",
@@ -43,8 +43,8 @@
       "area": "Domains",
       "label": "Federated domains",
       "limit": 300,
-      "type": "Recommended (max 2,500)",
-      "note": "Federation with on-premises AD is recommended to stay at or below 300 domains; hard max is 2,500."
+      "type": "Documented (max 2,500)",
+      "note": "Microsoft documents up to 300 domains federated with on-premises AD; the hard maximum is 2,500."
     },
     {
       "key": "LicenseSubscriptions",

@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-EntraHtmlReport {
+﻿function Build-EntraHtmlReport {
     <#
         Builds one self-contained HTML report that gathers every SVG map for an
         export into a single page: a header, a contents menu, and each map inlined
@@ -62,10 +61,10 @@ function Build-EntraHtmlReport {
     }
     $cards = @()
     if ($tenant) {
-        if ($tenant.Users)            { $cards += @{ L = 'Users';             V = $tenant.Users } }
-        if ($tenant.Groups)           { $cards += @{ L = 'Groups';            V = $tenant.Groups } }
-        if ($tenant.AppRegistrations) { $cards += @{ L = 'App registrations'; V = $tenant.AppRegistrations } }
-        if ($eappN)                   { $cards += @{ L = 'Enterprise apps';   V = $eappN } }
+        if ($tenant.Users)            { $cards += @{ L = 'Users';             V = $tenant.Users; T = 'tbl-org' } }
+        if ($tenant.Groups)           { $cards += @{ L = 'Groups';            V = $tenant.Groups; T = 'tbl-grp' } }
+        if ($tenant.AppRegistrations) { $cards += @{ L = 'App registrations'; V = $tenant.AppRegistrations; T = 'tbl-areg' } }
+        if ($eappN)                   { $cards += @{ L = 'Enterprise apps';   V = $eappN; T = 'tbl-eapp' } }
     }
 
     # ---- filterable data tables (licenses, groups) ----
@@ -205,6 +204,8 @@ function Build-EntraHtmlReport {
   .summary .card { background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); border-radius:8px; padding:10px 16px; min-width:120px; }
   .summary .card .v { font-size:20px; font-weight:700; }
   .summary .card .l { font-size:12px; opacity:.9; }
+  .summary a.card { color:#fff; text-decoration:none; cursor:pointer; transition:background .15s; }
+  .summary a.card:hover, .summary a.card:focus { background:rgba(255,255,255,.28); border-color:rgba(255,255,255,.6); outline:none; }
   .wrap { max-width:1680px; margin:0 auto; padding:24px 32px 24px; display:flex; gap:28px; align-items:flex-start; }
   nav.toc { flex:0 0 250px; width:250px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; }
   nav.toc h2 { margin:0 0 10px; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
@@ -254,7 +255,13 @@ function Build-EntraHtmlReport {
     [void]$sb.AppendLine("  <div class='sub'>$(HtmlEnc ($subBits -join '  |  '))</div>")
     if ($cards.Count) {
         [void]$sb.AppendLine('  <div class="summary">')
-        foreach ($c in $cards) { [void]$sb.AppendLine("    <div class='card'><div class='v'>$('{0:N0}' -f [int]$c.V)</div><div class='l'>$(HtmlEnc $c.L)</div></div>") }
+        # a card opens the Tables tab at the table with the same rows; a card without a table stays plain
+        $tableIds = @($tableSections | ForEach-Object { $_.Id })
+        foreach ($c in $cards) {
+            $inner = "<div class='v'>$('{0:N0}' -f [int]$c.V)</div><div class='l'>$(HtmlEnc $c.L)</div>"
+            if ($c.T -and $tableIds -contains $c.T) { [void]$sb.AppendLine("    <a class='card' href='#$($c.T)' title='Show the table' onclick=""showTab('tables')"">$inner</a>") }
+            else { [void]$sb.AppendLine("    <div class='card'>$inner</div>") }
+        }
         [void]$sb.AppendLine('  </div>')
     }
     [void]$sb.AppendLine('</header>')
@@ -366,8 +373,8 @@ function tblSort(tid,col,th){
     $stamp = Get-Date -Format 'yyyy-MM-dd_HH.mm.ss'
     $htmlDir = Join-Path $SourceFolder 'Report\html'
     if (-not (Test-Path $htmlDir)) { New-Item -Path $htmlDir -ItemType Directory -Force | Out-Null }
-    $out = Join-Path $htmlDir "Entra ID - Full report $stamp.html"
-    Set-Content -LiteralPath $out -Value $sb.ToString() -Encoding UTF8
+    $out = Join-Path $htmlDir "$(ConvertTo-AdLang 'Entra ID - Full report') $stamp.html"
+    Set-Content -LiteralPath $out -Value (Convert-AdHtmlLang $sb.ToString()) -Encoding UTF8
 
     Write-Host "  HTML report: $(@($sections).Count) maps -> $out" -ForegroundColor DarkGreen
     return $out

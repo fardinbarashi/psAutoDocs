@@ -1,9 +1,7 @@
-﻿# Autodoc v1.0
-function Build-KpiDashboardSvg {
+﻿function Build-KpiDashboardSvg {
     <#
         One-page dashboard of the tenant: four headline figures and eight
-        area cards. Facts only - recommendations live in the separate
-        Rekommendation files. Values come from Get-AdFacts so the dashboard,
+        area cards. Facts only. Values come from Get-AdFacts so the dashboard,
         the Excel dashboard and the Word summary show the same numbers.
     #>
     [CmdletBinding()]
@@ -74,7 +72,7 @@ function Build-KpiDashboardSvg {
     if ($a) {
         $cards += @{ T = 'App registrations'; M = 'Entra ID - App registrations'; N = (& $n $a.Total); R = @(
                 @{ L = 'Single-tenant'; V = (& $n $a.SingleTenant); N = $a.SingleTenant; C = $AC.Primary }
-                @{ L = 'Multi-tenant'; V = (& $n $a.MultiTenant); N = $a.MultiTenant; C = $AC.Light }); No = "$(& $n $a.HighRisk) marked high risk"; NC = $(if ($a.HighRisk) { $AC.Bad } else { '' }) }
+                @{ L = 'Multi-tenant'; V = (& $n $a.MultiTenant); N = $a.MultiTenant; C = $AC.Light }); No = "$(& $n $a.PublicClient) public client"; NC = '' }
     }
     $e = $f.EntApps
     if ($e) {

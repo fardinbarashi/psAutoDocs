@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Connect-AutodocGraph {
+﻿function Connect-AutodocGraph {
     <#
         Signs in to Microsoft Graph before any data is downloaded (Start ›
         Microsoft Graph › Connect). Checks the modules the same way a collection

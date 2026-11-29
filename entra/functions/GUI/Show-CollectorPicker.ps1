@@ -1,16 +1,17 @@
-﻿# Autodoc v1.0
-function Show-CollectorPicker {
+﻿function Show-CollectorPicker {
     <#
         Shows the Autodoc window (layout in Config\CollectorPicker.xaml). The
         window stays open after a run, so several actions can be done in one
         session; close it with Close or the window X.
 
-        Left menu: Start; Collect data › Entra ID; Generate documents; Tools,
-        History, Settings. The page decides the request passed to -OnRun:
+        Left menu: Start; Collect data › Entra ID, On-premises; Generate
+        documents; Tools, History, Settings. The page decides the request
+        passed to -OnRun:
+          Collect data › On-premises -> @{ Action='CollectOnPrem'; Parts=@(...); servers...; WordLanguage }
           Start › Microsoft Graph › Connect -> @{ Action='Connect' }
           Collect data › Entra ID         -> @{ Action='Collect'; Collectors=@(...); Formats=@(...) }
           Generate documents              -> @{ Action='ReportDocs'; Formats=@(ticked); SourceFolder=... }
-          Tools                           -> @{ Action='UpdatePowerShell' }
+          Tools                           -> @{ Action='UpdatePowerShell' } or @{ Action='InstallModules' }
 
         While a run is going the window shows the Running page: one row per
         step (taken from the section headers the run writes), a progress bar,
@@ -49,13 +50,15 @@ function Show-CollectorPicker {
     $window = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 
     $ui = @{}
-    foreach ($n in @('NavStart', 'NavEntra', 'NavGenerate', 'NavTools', 'NavHistory', 'NavSettings',
+    foreach ($n in @('NavStart', 'NavEntra', 'NavOnPrem', 'NavGenerate', 'NavTools', 'NavHistory', 'NavSettings',
             'ConnTenant', 'ConnDomain', 'ConnStatus', 'BtnDisconnect', 'Crumb', 'PageTitle', 'PageTabs', 'PageTabsLine', 'TabDownload', 'TabGenerate',
-            'SideColumn', 'SidePanel', 'PageStart', 'PageEntraDownload', 'PageEntraGenerate', 'PageTools', 'PageHistory', 'PageSettings', 'PageRunning',
+            'SideColumn', 'SidePanel', 'PageStart', 'PageEntraDownload', 'PageEntraGenerate', 'PageOnPrem', 'PageTools', 'PageHistory', 'PageSettings', 'PageRunning',
             'StepDownload', 'StepGenerate', 'GraphState', 'BtnGraphConnect', 'BtnGraphDisconnect', 'LatestTitle', 'LatestMeta', 'LatestKpis', 'LatestEmpty', 'StartExports', 'BtnShowHistory',
             'BtnAll', 'BtnNone', 'BtnQuick', 'SearchBox', 'SearchHint', 'CollectorGroups',
-            'DocExcel', 'DocSvg', 'DocHtml', 'DocWord', 'DocRecommendations', 'WordLanguage', 'WordCompanyLogo', 'BtnCompanyLogo', 'WordClientLogo', 'BtnClientLogo',
-            'PsSession', 'PsInstalled', 'PsLatest', 'PsWinget', 'PsHint', 'BtnPsCheck', 'BtnPsUpdate',
+            'OnPremAD', 'OnPremServer', 'OnPremDhcp', 'OnPremDns', 'OnPremAdfs', 'OnPremIis', 'OnPremWap', 'OnPremSharePoint', 'OnPremAdServer', 'OnPremServers', 'OnPremDhcpServers', 'OnPremDnsServers', 'OnPremAdfsServers', 'OnPremIisServers', 'OnPremWapServers', 'OnPremSharePointServer', 'OnPremResult',
+            'GenSecEntra', 'GenSecOnPrem', 'TileExcelHint', 'TileSvgHint', 'TileHtmlHint', 'TileWordHint', 'GenAreaCard', 'GenAreaAD', 'GenAreaServers', 'GenAreaSharePoint', 'GenAreaHint',
+            'DocExcel', 'DocSvg', 'DocHtml', 'DocWord', 'WordLanguage', 'WordCompanyLogo', 'BtnCompanyLogo', 'WordClientLogo', 'BtnClientLogo',
+            'PsSession', 'PsInstalled', 'PsLatest', 'PsWinget', 'PsHint', 'BtnPsCheck', 'BtnPsUpdate', 'BtnModCheck', 'ModSummary', 'ToolModules', 'BtnModInstall', 'SetModules',
             'HistoryExports', 'HistoryLogs', 'BtnOpenLogs', 'SetExports', 'SetConfig', 'SetTemplates', 'BtnOpenExports', 'BtnOpenConfig', 'BtnOpenTemplates', 'SetScopes', 'SetAbout',
             'RunTitle', 'RunElapsed', 'RunProgress', 'RunSteps', 'RunLog', 'BtnCopyLog', 'BtnOpenOutput',
             'SideSummary', 'SumSelected', 'SumSlow', 'SumP1', 'SideFormats', 'ExportCsv', 'ExportExcel', 'ExportJson',
@@ -68,7 +71,7 @@ function Show-CollectorPicker {
     $vis = { param($b) if ($b) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed } }
     $settingsData = Get-Variable -Name Settings -ValueOnly -ErrorAction SilentlyContinue
     $logsDir = Join-Path $entraRoot 'files\logs'
-    $state = @{ Product = 'Start'; Tab = 'Download'; Running = $false; Cancel = $false; LastPage = 'Entra'; OutputFolder = $null; Pressed = $null; RunGuardUntil = $null }
+    $state = @{ Product = 'Start'; Tab = 'Download'; Running = $false; Cancel = $false; LastPage = 'Entra'; OutputFolder = $null; Pressed = $null; RunGuardUntil = $null; GenSection = 'Entra' }
 
     # ------------------------------------------------------------------
     # small builders for rows made in code
@@ -129,6 +132,12 @@ function Show-CollectorPicker {
         if (-not $ExportsRoot -or -not (Test-Path $ExportsRoot)) { return @() }
         @(Get-ChildItem -Path $ExportsRoot -Directory | Sort-Object LastWriteTime -Descending)
     }
+    # on-premises exports live next to Entra: <root>\OnPrem\files\exports
+    $onPremExports = if ($ExportsRoot) { Join-Path (Split-Path (Split-Path (Split-Path $ExportsRoot))) 'OnPrem\files\exports' } else { '' }
+    $getOnPremExports = {
+        if (-not $onPremExports -or -not (Test-Path $onPremExports)) { return @() }
+        @(Get-ChildItem -Path $onPremExports -Directory | Sort-Object LastWriteTime -Descending)
+    }
     $exportInfo = {
         param($folder)
         $raw = Join-Path $folder.FullName 'rawDataJson'
@@ -147,14 +156,15 @@ function Show-CollectorPicker {
         param([switch]$SelectNewest)
         $prev = if ($sourceList.SelectedItem) { "$($sourceList.SelectedItem.Tag)" } else { '' }
         $sourceList.Items.Clear()
-        foreach ($f in (& $getExports)) {
+        $kind = if ($state.GenSection -eq 'OnPrem') { 'On-premises' } else { 'Entra ID' }
+        foreach ($f in $(if ($state.GenSection -eq 'OnPrem') { & $getOnPremExports } else { & $getExports })) {
             $item = New-Object System.Windows.Controls.ListBoxItem
             $item.Tag = $f.FullName
             $item.Padding = [System.Windows.Thickness]::new(8, 6, 8, 6)
             $sp = New-Object System.Windows.Controls.StackPanel
             [void]$sp.Children.Add((& $newText $f.Name 13 '#1B1F24' -Bold))
             $n = @(Get-ChildItem -Path (Join-Path $f.FullName 'rawDataJson') -Filter '*.json' -ErrorAction SilentlyContinue).Count
-            [void]$sp.Children.Add((& $newText "$($f.LastWriteTime.ToString('yyyy-MM-dd HH:mm')) · $n datasets" 11 '#5B6472'))
+            [void]$sp.Children.Add((& $newText "$kind · $($f.LastWriteTime.ToString('yyyy-MM-dd HH:mm')) · $n datasets" 11 '#5B6472'))
             $item.Content = $sp
             [void]$sourceList.Items.Add($item)
         }
@@ -388,25 +398,73 @@ function Show-CollectorPicker {
     $ui.BtnCompanyLogo.Add_Click({ & $pickLogo $ui.WordCompanyLogo 'companylogo' })
     $ui.BtnClientLogo.Add_Click({ & $pickLogo $ui.WordClientLogo 'clientlogo' })
 
+    # On-premises: which areas the chosen export has data for (the others are turned off)
+    $areaBoxes = @(@($ui.GenAreaAD, 'AD', @('ADForest', 'ADDomains')), @($ui.GenAreaServers, 'Servers', @('ServerInfo', 'DhcpServers', 'DnsServers', 'AdfsFarm', 'IisServers', 'WapServers')), @($ui.GenAreaSharePoint, 'SharePoint', @('SPFarm')))
+    $updateAreas = {
+        $src = & $chosenSource
+        $missing = @()
+        foreach ($ab in $areaBoxes) {
+            $has = $false
+            if ($src) { foreach ($n in $ab[2]) { if (Get-ChildItem -LiteralPath (Join-Path $src 'rawDataJson') -Filter "$n *.json" -ErrorAction SilentlyContinue | Select-Object -First 1) { $has = $true; break } } }
+            $ab[0].IsEnabled = $has
+            $ab[0].ToolTip = if ($has) { $null } else { 'No data for this area in the chosen export' }
+            if (-not $has) { $missing += "$($ab[0].Content)" }
+        }
+        $ui.GenAreaHint.Text = if (-not $src) { 'No on-premises export yet - collect data under Collect data › On-premises first.' } elseif ($missing.Count) { "No data in this export for: $($missing -join ', ')." } else { 'Each area gets its own files.' }
+    }
+    $areasChosen = { @(foreach ($ab in $areaBoxes) { if ($ab[0].IsEnabled -and $ab[0].IsChecked) { $ab[1] } }) }
     $updateFiles = {
         $now = Get-Date
-        $recName = if ("$($wordLang.SelectedItem)" -eq 'sv') { 'Rekommendation' } else { 'Recommendation' }
         $lines = @()
-        if ($ui.DocExcel.IsChecked) { $lines += "excelkpi\KPI $($now.ToString('yyyy-MM-dd_HH.mm.ss')).xlsx" }
-        if ($ui.DocSvg.IsChecked) { $lines += 'svg\  one file per map'; $lines += 'pdf\  a PDF copy of each map' }
-        if ($ui.DocHtml.IsChecked) { $lines += 'html\  one report with every map' }
-        if ($ui.DocWord.IsChecked) { $lines += 'word\  system documentation (.docx)' }
-        if ($ui.DocRecommendations.IsChecked) { $lines += "recommendations\$recName $($now.ToString('yyyy-MM-dd HHmm')).docx"; $lines += "recommendations\$recName $($now.ToString('yyyy-MM-dd HHmm')).xlsx" }
+        $onPremSec = ($state.GenSection -eq 'OnPrem')
+        if ($onPremSec) { & $updateAreas }
+        $docLang = if ("$($wordLang.SelectedItem)" -eq 'en') { 'en' } else { 'sv' }
+        $chosenAreas = if ($onPremSec) { @(& $areasChosen) } else { @() }
+        if ($onPremSec) {
+            foreach ($a in $chosenAreas) {
+                if ($ui.DocExcel.IsChecked) { $lines += "excelkpi\$(Get-OnPremAreaName -Area $a) KPI $($now.ToString('yyyy-MM-dd_HH.mm.ss')).xlsx" }
+                if ($ui.DocWord.IsChecked) { $lines += "word\$(if ($docLang -eq 'en') { 'System documentation' } else { 'Systemdokumentation' }) $(Get-OnPremAreaName -Area $a -Language $docLang) $($now.ToString('yyyy-MM-dd_HH.mm.ss')).docx + .pdf" }
+            }
+            if ($ui.DocSvg.IsChecked) { $lines += 'svg\  the maps of each area'; $lines += 'pdf\  a PDF copy of each map' }
+            if ($ui.DocHtml.IsChecked) { $lines += 'html\  one report per area' }
+            if (-not $chosenAreas.Count) { $lines = @() }
+        }
+        else {
+            if ($ui.DocExcel.IsChecked) { $lines += "excelkpi\KPI $($now.ToString('yyyy-MM-dd_HH.mm.ss')).xlsx" }
+            if ($ui.DocSvg.IsChecked) { $lines += 'svg\  one file per map'; $lines += 'pdf\  a PDF copy of each map' }
+            if ($ui.DocHtml.IsChecked) { $lines += 'html\  one report with every map' }
+            if ($ui.DocWord.IsChecked) { $lines += 'word\  system documentation (.docx)'; $lines += 'pdf\   the system documentation as PDF' }
+        }
         $ui.FilesPreview.Text = if ($lines) { "In <export>\Report:`n" + ($lines -join "`n") } else { 'Nothing selected.' }
         if ($state.Product -eq 'Generate') {
-            $n = @($ui.DocExcel, $ui.DocSvg, $ui.DocHtml, $ui.DocWord, $ui.DocRecommendations | Where-Object { $_.IsChecked }).Count
+            $n = @($ui.DocExcel, $ui.DocSvg, $ui.DocHtml, $ui.DocWord | Where-Object { $_.IsChecked }).Count
             $src = & $chosenSource
-            $ui.StatusText.Text = "$n of 5 outputs selected · source: $(if ($src) { Split-Path $src -Leaf } else { 'none' })"
+            $ui.StatusText.Text = "$n of 4 outputs selected · $(if ($state.GenSection -eq 'OnPrem') { "on-premises · $(@(& $areasChosen).Count) area(s)" } else { 'Entra ID' }) · source: $(if ($src) { Split-Path $src -Leaf } else { 'none' })"
         }
     }
-    foreach ($d in @($ui.DocExcel, $ui.DocSvg, $ui.DocHtml, $ui.DocWord, $ui.DocRecommendations)) { $d.Add_Checked({ & $updateFiles }); $d.Add_Unchecked({ & $updateFiles }) }
+    foreach ($d in @($ui.DocExcel, $ui.DocSvg, $ui.DocHtml, $ui.DocWord)) { $d.Add_Checked({ & $updateFiles }); $d.Add_Unchecked({ & $updateFiles }) }
     $wordLang.Add_SelectionChanged({ & $updateFiles })
     $sourceList.Add_SelectionChanged({ & $updateFiles })
+    foreach ($ab in $areaBoxes) { $ab[0].Add_Checked({ & $updateFiles }); $ab[0].Add_Unchecked({ & $updateFiles }) }
+
+    # Generate documents: section Entra ID and Microsoft 365, or On-premises
+    $primaryStyle = $window.FindResource('PrimaryButton'); $secondaryStyle = $window.FindResource('SecondaryButton')
+    $setSection = {
+        param([string]$Section, [switch]$SelectNewest)
+        $state.GenSection = $Section
+        $on = ($Section -eq 'OnPrem')
+        $ui.GenSecOnPrem.Style = if ($on) { $primaryStyle } else { $secondaryStyle }
+        $ui.GenSecEntra.Style = if ($on) { $secondaryStyle } else { $primaryStyle }
+        $ui.GenAreaCard.Visibility = & $vis $on
+        $ui.TileExcelHint.Text = if ($on) { 'Excel · one workbook per area' } else { 'Excel · dashboard and sheets 01-10' }
+        $ui.TileSvgHint.Text = if ($on) { 'The maps of each area with PDF copies' } else { '17 maps with PDF copies' }
+        $ui.TileHtmlHint.Text = if ($on) { 'One file per area with its maps and tables' } else { 'One file with every map' }
+        $ui.TileWordHint.Text = if ($on) { 'One document per area, with a PDF copy' } else { 'Cover, summary and chapters, with a PDF copy' }
+        & $populateSource -SelectNewest:$SelectNewest
+        & $updateFiles
+    }
+    $ui.GenSecEntra.Add_Click({ if (-not $state.Running) { & $setSection 'Entra' -SelectNewest } })
+    $ui.GenSecOnPrem.Add_Click({ if (-not $state.Running) { & $setSection 'OnPrem' -SelectNewest } })
 
     # ------------------------------------------------------------------
     # Tools: PowerShell 7 (version here, install or update with winget)
@@ -433,6 +491,50 @@ function Show-CollectorPicker {
         if ($state.Running) { return }
         & $runRequest ([pscustomobject]@{ Action = 'UpdatePowerShell' }) 'PowerShell 7 · install or update'
         & $fillPs -Online
+    })
+
+    # ------------------------------------------------------------------
+    # Tools and Settings: the PowerShell modules Autodoc uses
+    # ------------------------------------------------------------------
+    # one module row: name and what it is used for on the left, a status or the source on the right
+    $newModRow = {
+        param($m, [string]$right, [string]$rightColor = '#5B6472')
+        $line = New-Object System.Windows.Controls.Border
+        $line.BorderBrush = & $brush '#F0F2F5'; $line.BorderThickness = [System.Windows.Thickness]::new(0, 0, 0, 1)
+        $line.Padding = [System.Windows.Thickness]::new(0, 6, 0, 6)
+        $g = New-Object System.Windows.Controls.Grid
+        foreach ($w in @(260, 0, 260)) { $c = New-Object System.Windows.Controls.ColumnDefinition; $c.Width = if ($w) { [System.Windows.GridLength]::new($w) } else { [System.Windows.GridLength]::new(1, [System.Windows.GridUnitType]::Star) }; [void]$g.ColumnDefinitions.Add($c) }
+        $n = & $newText "$($m.Name)" 13 '#1B1F24' -Bold
+        $u = & $newText "$($m.UsedFor)" 12 '#5B6472'; $u.TextWrapping = [System.Windows.TextWrapping]::Wrap; $u.Margin = [System.Windows.Thickness]::new(0, 0, 12, 0)
+        $r = & $newText $right 12 $rightColor; $r.TextWrapping = [System.Windows.TextWrapping]::Wrap; $r.TextAlignment = [System.Windows.TextAlignment]::Right
+        [System.Windows.Controls.Grid]::SetColumn($u, 1); [System.Windows.Controls.Grid]::SetColumn($r, 2)
+        foreach ($e in @($n, $u, $r)) { [void]$g.Children.Add($e) }
+        $line.Child = $g
+        $line
+    }
+    $fillModules = {
+        $ui.ToolModules.Children.Clear(); $ui.SetModules.Children.Clear()
+        $mods = @()
+        try { $mods = @(Get-AutodocModuleStatus -Settings $settingsData) }
+        catch { $ui.ModSummary.Text = "The modules could not be read: $(Get-AutodocErrorDetail $_)"; return }
+        $local = @($mods | Where-Object { $_.Install -ne 'Role' })
+        $missing = @($local | Where-Object { -not $_.Installed })
+        foreach ($m in $mods) {
+            $status = if ($m.Install -eq 'Role') { if ($m.Installed) { "On the server · here $($m.Installed)" } else { "On the server ($($m.Source))" } } elseif ($m.Installed) { "Installed $($m.Installed)" } else { 'Not installed' }
+            $col = if ($m.Install -ne 'Role' -and -not $m.Installed) { '#9A5A12' } elseif ($m.Installed) { '#1E7F4F' } else { '#5B6472' }
+            [void]$ui.ToolModules.Children.Add((& $newModRow $m $status $col))
+            [void]$ui.SetModules.Children.Add((& $newModRow $m "$($m.Source) · $($m.Location)"))
+        }
+        $ui.ModSummary.Text = "$($local.Count - $missing.Count) of $($local.Count) modules for this computer are installed$(if ($missing.Count) { " · missing: $(($missing | ForEach-Object { $_.Name }) -join ', ')" })."
+        $ui.BtnModInstall.Content = if ($missing.Count) { "Install missing modules ($($missing.Count))" } else { 'All modules are installed' }
+        $ui.BtnModInstall.IsEnabled = [bool]$missing.Count
+        $state.ModulesRead = $true
+    }
+    $ui.BtnModCheck.Add_Click({ & $fillModules })
+    $ui.BtnModInstall.Add_Click({
+        if ($state.Running) { return }
+        & $runRequest ([pscustomobject]@{ Action = 'InstallModules' }) 'PowerShell modules · install'
+        & $fillModules
     })
 
     # ------------------------------------------------------------------
@@ -470,8 +572,18 @@ function Show-CollectorPicker {
     # ------------------------------------------------------------------
     # navigation
     # ------------------------------------------------------------------
-    $navItems = @($ui.NavStart, $ui.NavEntra, $ui.NavGenerate, $ui.NavTools, $ui.NavHistory, $ui.NavSettings)
-    $titles = @{ Start = 'Start'; Entra = 'Entra ID'; Generate = 'Generate documents'; Tools = 'Tools'; History = 'History'; Settings = 'Settings' }
+    $navItems = @($ui.NavStart, $ui.NavEntra, $ui.NavOnPrem, $ui.NavGenerate, $ui.NavTools, $ui.NavHistory, $ui.NavSettings)
+    $titles = @{ Start = 'Start'; Entra = 'Entra ID'; OnPrem = 'On-premises'; Generate = 'Generate documents'; Tools = 'Tools'; History = 'History'; Settings = 'Settings' }
+
+    # On-premises page: how many parts are chosen and where the latest on-premises export is
+    $updateOnPrem = {
+        $n = @($ui.OnPremAD, $ui.OnPremServer, $ui.OnPremDhcp, $ui.OnPremDns, $ui.OnPremAdfs, $ui.OnPremIis, $ui.OnPremWap, $ui.OnPremSharePoint | Where-Object { $_.IsChecked }).Count
+        $last = @(& $getOnPremExports) | Select-Object -First 1
+        $ui.OnPremResult.Text = "The data is saved in OnPrem\files\exports. Build the documents under Generate documents › On-premises: KPI workbook, maps, HTML and Word for Active Directory, Servers and SharePoint Server." +
+            $(if ($last) { " Latest on-premises export: $($last.Name)." } else { '' })
+        if ($state.Product -eq 'OnPrem') { $ui.StatusText.Text = "$n of 8 parts selected" }
+    }
+    foreach ($c in @($ui.OnPremAD, $ui.OnPremServer, $ui.OnPremDhcp, $ui.OnPremDns, $ui.OnPremAdfs, $ui.OnPremIis, $ui.OnPremWap, $ui.OnPremSharePoint)) { $c.Add_Checked({ & $updateOnPrem }); $c.Add_Unchecked({ & $updateOnPrem }) }
 
     # Collect data › Entra ID only collects; Generate documents builds every document from an export
     $updateLayout = {
@@ -480,11 +592,12 @@ function Show-CollectorPicker {
         $isGen = ($p -eq 'Generate')
         $ui.PageTabs.Visibility = & $vis $false; $ui.PageTabsLine.Visibility = & $vis $false
         $ui.PageTitle.Text = $titles[$p]
-        $ui.Crumb.Text = if ($p -eq 'Entra') { "Collect data  ›  $($titles[$p])" } else { 'Autodoc' }
+        $ui.Crumb.Text = if ($p -in 'Entra', 'OnPrem') { "Collect data  ›  $($titles[$p])" } else { 'Autodoc' }
 
         $ui.PageStart.Visibility         = & $vis ($p -eq 'Start')
         $ui.PageEntraDownload.Visibility = & $vis ($p -eq 'Entra')
         $ui.PageEntraGenerate.Visibility = & $vis $isGen
+        $ui.PageOnPrem.Visibility        = & $vis ($p -eq 'OnPrem')
         $ui.PageTools.Visibility         = & $vis ($p -eq 'Tools')
         $ui.PageHistory.Visibility       = & $vis ($p -eq 'History')
         $ui.PageSettings.Visibility      = & $vis ($p -eq 'Settings')
@@ -509,6 +622,7 @@ function Show-CollectorPicker {
             'Settings' { $ui.StatusText.Text = 'Folders, permissions and version' }
             'Tools' { $ui.StatusText.Text = 'PowerShell 7: version, check for updates, install or update' }
             'Generate' { & $updateFiles }
+            'OnPrem' { & $updateOnPrem }
             default { & $updateSummary }
         }
         # the action button changes its job on the same spot: the second click of a double click must not start it
@@ -518,6 +632,8 @@ function Show-CollectorPicker {
     $selectPage = {
         param([string]$product)
         if ($state.Running) { return }
+        # leaving the result page through the menu or a step card: the action button is no longer 'Back'
+        $state.ShowingResult = $false
         $state.Product = $product
         foreach ($n in $navItems) {
             $on = ("$($n.Tag)" -eq $product)
@@ -532,22 +648,23 @@ function Show-CollectorPicker {
         if ($product -eq 'Start') { & $refreshStart }
         if ($product -eq 'History') { & $refreshHistory }
         if ($product -eq 'Tools' -and -not $state.PsInfo) { & $fillPs }
+        if ($product -in 'Tools', 'Settings' -and -not $state.ModulesRead) { & $fillModules }
         & $updateLayout
     }
     # a menu item or a step card acts only when the mouse button went down AND up on it: a release that
     # started somewhere else (a double click, a click in a sign-in window above this one) changes nothing
     $window.Add_PreviewMouseLeftButtonDown({ $state.Pressed = $null })
-    $pressStart = { param($sender, $e) $state.Pressed = $sender }
-    $pressEnd = { param($sender) $ok = [object]::ReferenceEquals($state.Pressed, $sender); $state.Pressed = $null; $ok }
+    $pressStart = { param($ctl, $e) $state.Pressed = $ctl }
+    $pressEnd = { param($ctl) $ok = [object]::ReferenceEquals($state.Pressed, $ctl); $state.Pressed = $null; $ok }
     foreach ($n in $navItems) {
         $n.Add_MouseLeftButtonDown($pressStart)
-        $n.Add_MouseLeftButtonUp({ param($sender, $e) if (& $pressEnd $sender) { & $selectPage "$($sender.Tag)" } })
-        $n.Add_MouseEnter({ param($sender, $e) if ("$($sender.Tag)" -ne $state.Product) { $sender.Background = & $brush '#12304F' } })
-        $n.Add_MouseLeave({ param($sender, $e) if ("$($sender.Tag)" -ne $state.Product) { $sender.Background = [System.Windows.Media.Brushes]::Transparent } })
+        $n.Add_MouseLeftButtonUp({ param($ctl, $e) if (& $pressEnd $ctl) { & $selectPage "$($ctl.Tag)" } })
+        $n.Add_MouseEnter({ param($ctl, $e) if ("$($ctl.Tag)" -ne $state.Product) { $ctl.Background = & $brush '#12304F' } })
+        $n.Add_MouseLeave({ param($ctl, $e) if ("$($ctl.Tag)" -ne $state.Product) { $ctl.Background = [System.Windows.Media.Brushes]::Transparent } })
     }
     foreach ($c in @($ui.StepDownload, $ui.StepGenerate)) { $c.Add_MouseLeftButtonDown($pressStart) }
-    $ui.StepDownload.Add_MouseLeftButtonUp({ param($sender, $e) if (& $pressEnd $sender) { & $selectPage 'Entra' } })
-    $ui.StepGenerate.Add_MouseLeftButtonUp({ param($sender, $e) if (& $pressEnd $sender) { & $selectPage 'Generate' } })
+    $ui.StepDownload.Add_MouseLeftButtonUp({ param($ctl, $e) if (& $pressEnd $ctl) { & $selectPage 'Entra' } })
+    $ui.StepGenerate.Add_MouseLeftButtonUp({ param($ctl, $e) if (& $pressEnd $ctl) { & $selectPage 'Generate' } })
 
     # ------------------------------------------------------------------
     # running a request: Running page, steps, log, progress
@@ -657,10 +774,15 @@ function Show-CollectorPicker {
                 }
             }
             'ReportDocs' {
-                $names = @{ Excel = 'KPI workbook'; Svg = 'SVG maps'; Html = 'HTML report'; Word = 'Word system documentation'; Recommendations = 'Recommendation' }
+                $names = @{ Excel = 'KPI workbook'; Svg = 'SVG maps'; Html = 'HTML report'; Word = 'Word system documentation' }
                 foreach ($f in @($request.Formats)) { $steps += @{ Name = $(if ($names[$f]) { $names[$f] } else { $f }); Match = "^Report run: $([regex]::Escape($f))\b" } }
             }
             'UpdatePowerShell' { $steps += @{ Name = 'PowerShell 7'; Match = '.' } }
+            'InstallModules' { $steps += @{ Name = 'PowerShell modules'; Match = '.' } }
+            'CollectOnPrem' {
+                $names = [ordered]@{ AD = 'Active Directory'; Server = 'Windows servers'; Dhcp = 'DHCP'; Dns = 'DNS'; Adfs = 'AD FS'; Iis = 'IIS'; Wap = 'Web Application Proxy'; SharePoint = 'SharePoint Server' }
+                foreach ($k in $names.Keys) { if (@($request.Parts) -contains $k) { $steps += @{ Name = $names[$k]; Match = "^=+ $([regex]::Escape($names[$k])) =+" } } }
+            }
             'Connect' {
                 $steps += @{ Name = 'Microsoft Graph modules'; Match = '^-> Checking required modules' }
                 $steps += @{ Name = 'Sign-in and check'; Match = '^(Connecting to|Checking the) Microsoft Graph' }
@@ -709,7 +831,7 @@ function Show-CollectorPicker {
 
         $state.Running = $true; $state.Cancel = $false; $state.OutputFolder = $null
         $state.LastPage = $state.Product
-        foreach ($el in @($ui.PageStart, $ui.PageEntraDownload, $ui.PageEntraGenerate, $ui.PageTools, $ui.PageHistory, $ui.PageSettings)) { $el.Visibility = & $vis $false }
+        foreach ($el in @($ui.PageStart, $ui.PageEntraDownload, $ui.PageEntraGenerate, $ui.PageOnPrem, $ui.PageTools, $ui.PageHistory, $ui.PageSettings)) { $el.Visibility = & $vis $false }
         $ui.PageRunning.Visibility = & $vis $true
         $ui.SidePanel.Visibility = & $vis $false; $ui.SideColumn.Width = [System.Windows.GridLength]::new(0)
         $ui.PageTabs.Visibility = & $vis $false; $ui.PageTabsLine.Visibility = & $vis $false
@@ -719,7 +841,7 @@ function Show-CollectorPicker {
         $ui.BtnRun.Visibility = & $vis $false
         $ui.BtnCancel.Content = 'Cancel run'
         # the running text: sign-in hint only for runs that sign in; after the sign-in it names tenant and account
-        $runStatus = if ($request.Action -in 'ReportDocs', 'UpdatePowerShell') { 'Running' }
+        $runStatus = if ($request.Action -in 'ReportDocs', 'UpdatePowerShell', 'InstallModules', 'CollectOnPrem') { 'Running' }
                      else { 'Running · if a question or a sign-in window appears, answer it (it may be behind this window)' }
         $ui.StatusText.Text = $runStatus
         & $doEvents
@@ -828,7 +950,7 @@ function Show-CollectorPicker {
         }
 
         try {
-            if ($rows.Count -and $request.Action -eq 'UpdatePowerShell') { & $setRow $rows[0] 'run'; $current = 0 }
+            if ($rows.Count -and $request.Action -in 'UpdatePowerShell', 'InstallModules') { & $setRow $rows[0] 'run'; $current = 0 }
             $script:AutodocInGui = $true
             & $OnRun $request *>&1 | ForEach-Object { . $onItem $_ }
         }
@@ -869,7 +991,8 @@ function Show-CollectorPicker {
             }
             if (-not $state.OutputFolder -or -not (Test-Path $state.OutputFolder)) { $state.OutputFolder = (& $getExports | Select-Object -First 1).FullName }
         }
-        & $populateSource -SelectNewest:($request.Action -eq 'Collect' -and -not $request.TargetFolder)
+        if ($request.Action -eq 'CollectOnPrem') { & $setSection 'OnPrem' -SelectNewest }
+        else { & $populateSource -SelectNewest:($request.Action -eq 'Collect' -and -not $request.TargetFolder) }
         & $updateConnection
         }
         catch { & $showError $_ }
@@ -898,17 +1021,32 @@ function Show-CollectorPicker {
         $chosen = & $chosenSource
         $langSel = [string]$wordLang.SelectedItem
         $request = $null; $label = ''
+        if ($product -eq 'OnPrem') {
+            $parts = @(); foreach ($pp in @(@($ui.OnPremAD, 'AD'), @($ui.OnPremServer, 'Server'), @($ui.OnPremDhcp, 'Dhcp'), @($ui.OnPremDns, 'Dns'), @($ui.OnPremAdfs, 'Adfs'), @($ui.OnPremIis, 'Iis'), @($ui.OnPremWap, 'Wap'), @($ui.OnPremSharePoint, 'SharePoint'))) { if ($pp[0].IsChecked) { $parts += $pp[1] } }
+            if (-not $parts) { $ui.StatusText.Text = 'Select at least one part.'; return }
+            $split = { param($t) @("$t" -split '[,;\s]+' | Where-Object { $_ }) }
+            $request = [pscustomobject]@{ Action = 'CollectOnPrem'; Parts = $parts; AdServer = "$($ui.OnPremAdServer.Text)".Trim()
+                Servers = (& $split $ui.OnPremServers.Text); DhcpServers = (& $split $ui.OnPremDhcpServers.Text); DnsServers = (& $split $ui.OnPremDnsServers.Text); AdfsServers = (& $split $ui.OnPremAdfsServers.Text); IisServers = (& $split $ui.OnPremIisServers.Text)
+                WapServers = (& $split $ui.OnPremWapServers.Text); SharePointServer = "$($ui.OnPremSharePointServer.Text)".Trim()
+                Formats = @('Json', 'Csv', 'Excel') }
+            & $runRequest $request 'On-premises · download data'
+            return
+        }
         if ($product -eq 'Generate') {
             $formats = @()
             if ($ui.DocExcel.IsChecked) { $formats += 'Excel' }
             if ($ui.DocSvg.IsChecked) { $formats += 'Svg' }
             if ($ui.DocWord.IsChecked) { $formats += 'Word' }
             if ($ui.DocHtml.IsChecked) { $formats += 'Html' }
-            if ($ui.DocRecommendations.IsChecked) { $formats += 'Recommendations' }
             if (-not $formats) { $ui.StatusText.Text = 'Select at least one output.'; return }
             if (-not $chosen) { $ui.StatusText.Text = 'No export to build from - collect data first.'; return }
-            $request = [pscustomobject]@{ Action = 'ReportDocs'; Formats = $formats; SourceFolder = $chosen; WordLanguage = $langSel; WordCompanyLogo = [string]$ui.WordCompanyLogo.Text; WordClientLogo = [string]$ui.WordClientLogo.Text }
-            $label = 'Generate documents'
+            $areas = @()
+            if ($state.GenSection -eq 'OnPrem') {
+                $areas = @(& $areasChosen)
+                if (-not $areas.Count) { $ui.StatusText.Text = 'Select at least one area that has data in the chosen export.'; return }
+            }
+            $request = [pscustomobject]@{ Action = 'ReportDocs'; Formats = $formats; SourceFolder = $chosen; Areas = $areas; WordLanguage = $langSel; WordCompanyLogo = [string]$ui.WordCompanyLogo.Text; WordClientLogo = [string]$ui.WordClientLogo.Text }
+            $label = if ($state.GenSection -eq 'OnPrem') { 'On-premises · generate documents' } else { 'Entra ID · generate documents' }
         }
         else {
             $selectedCollectors = @(foreach ($c in $checks) { if ($c.Box.IsChecked) { [string]$c.Box.Tag } })

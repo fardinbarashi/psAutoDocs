@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-ManagerInfo {
+﻿function Get-ManagerInfo {
     <#
         Returns a user's manager (id / UPN / display name), using the expanded
         manager property when available and falling back to a Graph call.

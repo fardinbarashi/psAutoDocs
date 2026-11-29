@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Get-MsLearnConfig {
+﻿function Get-MsLearnConfig {
     <#
         Reads AzureDocs.json and downloads each data source into the cache
         folder (e.g. the Microsoft licensing reference CSV).

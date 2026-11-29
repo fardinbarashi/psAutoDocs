@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Resolve-CaIdsToNames {
+﻿function Resolve-CaIdsToNames {
     <#
         Resolves a set of CA condition IDs (users/groups/roles/apps/locations)
         to display names, using an optional special-values map first

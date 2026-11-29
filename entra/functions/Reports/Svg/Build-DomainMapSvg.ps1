@@ -1,5 +1,4 @@
-﻿# Autodoc v1.0
-function Build-DomainMapSvg {
+﻿function Build-DomainMapSvg {
     <#
         Domains: type, default domain and the users signing in with the domain.
     #>
